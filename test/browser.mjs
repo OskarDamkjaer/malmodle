@@ -1,6 +1,8 @@
+import { after, before } from 'node:test';
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { SAVE_KEY } from '../app/storage.mts';
 import { shiftClock, shiftTo } from '../scripts/lib/clock.mts';
 
 const loaded = await import('playwright-core').catch(() => null);
@@ -63,6 +65,45 @@ export async function underway(page, options) {
   await page.waitForSelector(':is(#question, #guest):not([hidden])', options);
   if (await page.isVisible('#guest')) await page.click('#begin');
   await page.waitForSelector('#question:not([hidden])', options);
+}
+
+const NEEDED = ['build/style.json', 'build/data/quiz.json', 'build/data/quiz-all.json', 'data/cache/malmo.pmtiles', 'app/vendor/maplibre-gl.mjs', 'app/glyphs', 'app/sprite'];
+
+export function site() {
+  process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
+  const missing = NEEDED.filter((p) => !existsSync(p));
+  const skip = !chromium ? 'playwright is not installed'
+    : missing.length ? `missing: ${missing.join(', ')}` : false;
+  const port = 10000 + process.pid % 900;
+  const at = { skip, port, url: `http://127.0.0.1:${port}/`, clock: clockOn(), browser: null, open };
+  let server;
+
+  before(async () => {
+    if (skip) return;
+    server = await serve(port, at.clock);
+    at.browser = await launch();
+  });
+
+  after(async () => {
+    await at.browser?.close();
+    server?.kill();
+  });
+
+  async function open(viewport, path = '/', saved, device = {}) {
+    const context = await at.browser.newContext({ viewport, ...device, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
+    await at.clock.pin(context);
+    if (saved !== undefined) await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [SAVE_KEY, saved]);
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.goto(new URL(path, at.url).href);
+    await page.waitForSelector('#boot.done', { state: 'attached', timeout: 60000 });
+    await underway(page);
+    return { page, context, errors };
+  }
+
+  return at;
 }
 
 const FIREFOX = ['/usr/bin/firefox', '/snap/bin/firefox', '/Applications/Firefox.app/Contents/MacOS/firefox'];

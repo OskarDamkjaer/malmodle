@@ -155,7 +155,13 @@ For the owner. Each is in a doc and rests on something outside the repo.
   itself. The data would then have to refresh on its own at the turn of the day.
 - The Worker's errors read from Cloudflare into Watch (issue 26).
 - The "Open" sections of the plans as issues, so they are tracked in one place.
-- Faster browser tests: the suite takes four minutes, most of it in the browser.
+- The browser tests take a minute and a half, in four files that run side by
+  side, and wait on the page more than they work.
+- `test/offline.test.mjs` and `test/browsers.test.mjs` each release a new
+  version by touching `app/palette.mts`, which every local server running
+  then serves as a new version. The two run at once, so one can release in
+  the middle of the other. That may be the WebKit failure below, and is not
+  shown to be.
 - Types for `geo` and the map pipeline, in a pull request that is meant to
   rebuild the map data.
 - The Check builds the map data itself when a pull request changes its
