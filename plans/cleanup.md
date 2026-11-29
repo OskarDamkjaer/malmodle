@@ -116,7 +116,7 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
 
 ### 5. Releases
 
-- [ ] Every push to `main` builds a release candidate: the tested site, kept
+- [x] Every push to `main` builds a release candidate: the tested site, kept
       as an artifact under the commit it was built from.
 - [ ] A nightly run releases the newest candidate if it is newer than what is
       live, at midnight in Malmö, before the new day's first player, and checks the live site after.

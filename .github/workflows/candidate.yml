@@ -1,0 +1,64 @@
+name: Candidate
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate
+  cancel-in-progress: false
+
+jobs:
+  map-data:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/map-data.yml
+
+  build:
+    needs: map-data
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build what the tests need
+        run: node scripts/prepare.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install the tools
+        run: npm ci --no-fund --no-audit
+
+      - name: Install Firefox and WebKit
+        run: npx playwright-core install --with-deps firefox webkit
+
+      - name: Test
+        shell: bash
+        run: |
+          xvfb-run -a node --test --test-reporter=tap 'test/*.test.mjs' | tee test.log
+          if grep '# SKIP' test.log; then
+            echo '::error::tests skipped in a release candidate'
+            exit 1
+          fi
+        env:
+          HEADED: '1'
+
+      - name: Assemble the site
+        run: node scripts/build-site.mjs
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.sha }}
+          path: build/site
+          retention-days: 30
+          if-no-files-found: error
