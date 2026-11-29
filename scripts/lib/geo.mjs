@@ -75,7 +75,7 @@ export class PolygonIndex {
   }
 }
 
-function flatCoords(geometry) {
+export function flatCoords(geometry) {
   const out = [];
   const polys = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
   for (const rings of polys) for (const ring of rings) for (const c of ring) out.push(c);
