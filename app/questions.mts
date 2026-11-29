@@ -110,7 +110,7 @@ const together = (a: Option, b: Option): boolean => contains(a.geometry, b.point
 
 const sameLabel = (target: Item) => (it: Option): boolean => (target.category ? it.category === target.category : it.label === target.label);
 
-const decoy = (d: Decoy): Option => ({ ...d, kind: 'landmark', geometry: { type: 'Point', coordinates: d.point } });
+export const asOption = (d: Decoy): Option => ({ ...d, kind: 'landmark', geometry: { type: 'Point', coordinates: d.point } });
 
 const identify = {
   input: 'choice' as const,
@@ -121,7 +121,7 @@ const identify = {
     const kin = items.filter(fits);
     if (kin.length < 3) return null;
     const alike = (it: Option) => !target.category || it.category === target.category;
-    const extra = target.kind === 'landmark' ? decoys.map(decoy).filter(fits) : [];
+    const extra = target.kind === 'landmark' ? decoys.map(asOption).filter(fits) : [];
     const others = [
       ...nearest([...kin, ...extra].filter(alike)),
       ...nearest(kin.filter((it) => !alike(it))),

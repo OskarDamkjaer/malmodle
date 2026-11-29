@@ -13,6 +13,7 @@ const docs = readInputs({
   core: arg('--core', 'learn/core.json'),
   pending: arg('--pending', 'learn/pending.json'),
   days: arg('--days', 'learn/days.json'),
+  played: arg('--played', 'learn/played.json'),
 });
 
 const problems = [];
@@ -20,6 +21,7 @@ const game = assemble(docs, { archive, everything }, (msg) => problems.push(msg)
 quitOn(problems);
 
 const items = chosenFrom(game, everything);
-const { decoys, dates } = decoysFor(game, docs, everything);
+const decoys = decoysFor(game, docs, everything);
 const made = Object.keys(game.made).length ? game.made : undefined;
-await writeQuiz(outFile, { items, decoys, ...(made && { made }) }, dates);
+const played = !everything && Object.keys(game.played).length ? game.played : undefined;
+await writeQuiz(outFile, { items, decoys, ...(made && { made }), ...(played && { played }) });

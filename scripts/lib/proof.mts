@@ -6,7 +6,7 @@ import { sourceFor } from './strip.mts';
 import type { Item, Position, Question, QuestionType } from '../../types/game.ts';
 import type { Quiz } from '../../types/data.ts';
 
-type Game = { dailySet: (items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
+type Game = { dailySet: (items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made'], played?: Quiz['played']) => Question[], TYPES: Record<string, QuestionType> };
 type Proof = { quiz: string, all: string, days: Record<string, string> };
 
 const AHEAD = 365;
@@ -21,8 +21,7 @@ function plain(value: any): unknown {
 }
 
 function day({ dailySet, TYPES }: Game, quiz: Quiz, key: string) {
-  const items = quiz.items.filter((it) => !it.since || it.since <= key);
-  return dailySet(quiz.items, key, quiz.decoys ?? [], quiz.made).map((q) => {
+  return dailySet(quiz.items, key, quiz.decoys ?? [], quiz.made, quiz.played).map((q) => {
     const type = TYPES[q.type];
     const answers = type.input === 'map'
       ? TAPS.map(([x, y]): Position => [q.target.point[0] + x, q.target.point[1] + y])
@@ -32,12 +31,10 @@ function day({ dailySet, TYPES }: Game, quiz: Quiz, key: string) {
       prompt: type.prompt(q),
       view: type.view(q),
       showing: type.showing(q),
-      grades: answers.map((a: Position | string) => type.grade(q, a, items)),
+      grades: answers.map((a: Position | string) => type.grade(q, a, quiz.items)),
     });
   });
 }
-
-export const DATA = ['learn/', 'places/', 'landmarks/', 'config/'];
 
 export async function proofOf(root: string, today: string): Promise<Proof> {
   const load = (file: string) => import(pathToFileURL(sourceFor(resolve(root, file))!).href);

@@ -42,16 +42,14 @@ export function undescribed(picked: Picked, docs: Docs): string[] {
   return found;
 }
 
-export function move({ core, pending, places }: Files, picked: Picked, day: string): Files {
+export function move({ core, pending, places }: Files, picked: Picked): Files {
   const joining = Object.values(picked).flat();
   const leaving = new Set(joining);
-  const since = { ...core.since, [day]: [...(core.since?.[day] ?? []), ...joining] };
   const coming = (pending.landmarks ?? []).filter((p) => leaving.has(p.name));
   return {
     core: {
       ...core,
       core: { ...core.core, ...Object.fromEntries(Object.entries(picked).map(([s, names]) => [s, [...(core.core[s] ?? []), ...names]])) },
-      since: Object.fromEntries(Object.entries(since).sort(([a], [b]) => (a < b ? -1 : 1))),
     },
     pending: Object.fromEntries(Object.entries(pending).map(([s, list]: [string, (string | PlaceEntry)[]]) => [s, list.filter((e) => !leaving.has(nameOf(e)))])),
     places: coming.length ? { ...places, places: [...places.places, ...coming] } : places,

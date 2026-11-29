@@ -1,18 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DECKS, GROUP, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, SOON_DAYS, SOON_SHARE, SPACED, SPLITS, dailySet, decoysOn, lasting, setId, dateKey, guestDay, hash, laterKey, plan, practiceSet, random, shareText, square, upcoming, issue } from '../app/daily.mts';
+import { DECKS, GROUP, LAUNCH, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, SOON_DAYS, SOON_SHARE, SPLITS, WAIT as HELD, dailySet, setId, dateKey, guestDay, hash, laterKey, plan, practiceSet, random, shareText, square, targetsOn, upcoming, issue } from '../app/daily.mts';
 import { recall, remember, carry, arrive, played } from '../app/saved.mts';
 import { MAX_SCORE, TYPES } from '../app/questions.mts';
-import { metersBetween } from '../app/geo.mjs';
+import { record, recordOf } from '../scripts/lib/record.mts';
+import { SOONEST } from '../scripts/lib/made.mts';
 import { fixture } from './fixture.mjs';
 
 const items = fixture();
-const JOINS = laterKey(SPACED, 40);
+const LAST = laterKey(LAUNCH, 40);
+const NEXT = laterKey(LAST, 1);
 const joining = new Set(['Område 5-0', 'Område 5-1', 'Område 5-2', 'Område 5-3', 'Område 5-4', 'Område 5-5', 'Gata 11']);
 const WAIT = { area: 5, street: 3, place: 2 };
-const grown = fixture().map((it) => (joining.has(it.name) ? { ...it, since: JOINS } : it));
+const without = fixture().filter((it) => !joining.has(it.name));
 const full = (set) => JSON.stringify(set.map((q) => [q.type, q.target.name, q.options, q.from?.name, q.to?.name, q.side]));
 const days = Array.from({ length: 60 }, (_, i) => dateKey(new Date(2027, 0, 1 + i)));
+const recordedThrough = (list, last, decoys = [], made) => record({}, (day) => dailySet(list, day, decoys, made), laterKey(last, -SOONEST));
+const before = recordedThrough(without, LAST);
+const NONE = {};
 
 test('the date key is the local calendar day', () => {
   assert.equal(dateKey(new Date(2026, 9, 10, 23, 59)), '2026-10-10');
@@ -32,29 +37,11 @@ test('the same day gives the same set', () => {
   assert.deepEqual(describe(dailySet(items, '2026-10-10')), describe(dailySet(items, '2026-10-10')));
 });
 
-test('the days before the spaced deal keep the sets they were played with', () => {
-  const played = [
-    ['2026-10-10', '6c675d36'],
-    ['2026-10-11', '34f968ca'],
-    ['2026-10-12', 'c60ec4c4'],
-    ['2026-10-13', '16f6f239'],
-    ['2026-10-14', 'f14deab8'],
-    ['2026-10-15', '1b82f48'],
-    ['2026-10-16', '94fa6bf4'],
-    ['2026-10-17', 'aeec37a8'],
-    ['2026-10-18', '2fe3685c'],
-    ['2026-10-19', 'd0e04b1c'],
-    ['2026-10-20', '7e12f4db'],
-  ];
-  for (const [day, id] of played) assert.equal(setId(dailySet(items, day)), id, day);
-  assert.equal(laterKey(played.at(-1)[0], 1), SPACED);
-});
-
-test('a target waits before it is asked again, from the spaced deal on and across a day items join', () => {
-  for (const list of [items, grown]) {
+test('a target waits before it is asked again, also across the last day recorded', () => {
+  for (const record of [NONE, before]) {
     const last = new Map();
     for (let n = 0; n < 120; n++) {
-      for (const q of dailySet(list, laterKey(SPACED, n))) {
+      for (const q of dailySet(items, laterKey(LAUNCH, n), [], NONE, record)) {
         const since = n - (last.get(q.target.name) ?? -Infinity);
         assert.ok(since >= WAIT[GROUP[q.target.kind]], `${q.target.name} again after ${since} days`);
         last.set(q.target.name, n);
@@ -63,55 +50,77 @@ test('a target waits before it is asked again, from the spaced deal on and acros
   }
 });
 
-test('items that join on a date leave every day before it as it was', () => {
-  const without = fixture().filter((it) => !joining.has(it.name));
-  for (let day = '2026-10-10'; day < JOINS; day = laterKey(day, 1)) {
-    assert.equal(full(dailySet(grown, day)), full(dailySet(without, day)), day);
-  }
-  for (let seed = 0; seed < 20; seed++) {
-    for (const q of practiceSet(grown, { key: laterKey(JOINS, -1), category: 'area', seed })) {
-      for (const name of [q.target.name, ...(q.options ?? [])]) assert.ok(!joining.has(name), name);
+test('the record holds every day from launch through its last, ten questions each', () => {
+  assert.deepEqual(Object.keys(before), Array.from({ length: 41 }, (_, n) => laterKey(LAUNCH, n)));
+  for (const day of Object.values(before)) assert.equal(day.length, SET_SIZE);
+  assert.deepEqual(before[LAUNCH].map((r) => r.target), dailySet(without, LAUNCH).map((q) => q.target.name));
+});
+
+test('a recorded day is played as recorded, whatever the data holds now', () => {
+  const moved = items.map((it) => (it.kind === 'area' ? { ...it, neighbours: [], beside: {} } : it));
+  for (const list of [items, moved]) {
+    for (let day = LAUNCH; day <= LAST; day = laterKey(day, 1)) {
+      const set = dailySet(list, day, [], NONE, before);
+      assert.equal(full(set), full(dailySet(without, day)), day);
+      assert.equal(setId(set), setId(dailySet(without, day)), day);
+      assert.deepEqual(recordOf(set), before[day], day);
+      assert.deepEqual(targetsOn(list, day, NONE, before).map((it) => it.name), before[day].map((r) => r.target), day);
+      for (const q of set) assert.equal(q.target, list.find((it) => it.name === q.target.name) ?? q.target, day);
     }
   }
 });
 
-test('items that join on a date are all asked in the first round after it, among the ones already there', () => {
+test('a change of data deals every day after the record anew, and none before', () => {
+  const kept = recordedThrough(items, LAST);
+  let moved = 0;
+  for (let n = 0; n < 60; n++) {
+    const day = laterKey(LAUNCH, n);
+    const same = full(dailySet(items, day, [], NONE, before)) === full(dailySet(without, day, [], NONE, before));
+    if (day <= LAST) assert.ok(same, day);
+    else if (!same) moved++;
+  }
+  assert.ok(moved > 10, `${moved} days dealt anew`);
+  for (let day = LAUNCH; day <= laterKey(LAST, 30); day = laterKey(day, 1)) {
+    if (day <= LAST) assert.equal(full(dailySet(items, day, [], NONE, kept)), full(dailySet(items, day)), day);
+  }
+});
+
+test('recording further keeps the days recorded and adds the days as they are dealt', () => {
+  const deal = (day) => dailySet(items, day, [], NONE, before);
+  const longer = record(before, deal, LAST);
+  assert.deepEqual(Object.keys(longer).slice(0, 41), Object.keys(before));
+  assert.equal(Object.keys(longer).at(-1), laterKey(LAST, SOONEST));
+  for (const day of Object.keys(before)) assert.equal(longer[day], before[day], day);
+  for (const day of Object.keys(longer)) assert.equal(full(dailySet(items, day, [], NONE, longer)), full(deal(day)), day);
+  assert.deepEqual(record(longer, deal, laterKey(LAST, -5)), longer);
+});
+
+test('a recorded day leaves out what is gone, and the rest of it stands', () => {
+  const gone = before[LAUNCH][3].target;
+  const fewer = items.filter((it) => it.name !== gone);
+  const set = dailySet(fewer, LAUNCH, [], NONE, before);
+  const shown = (q) => [q.target.name, q.from?.name, q.to?.name];
+  assert.ok(set.length < SET_SIZE && set.length >= SET_SIZE - 3, String(set.length));
+  assert.ok(!set.some((q) => shown(q).includes(gone)));
+  assert.deepEqual(recordOf(set), before[LAUNCH].filter((r) => ![r.target, r.from, r.to].includes(gone)));
+  assert.equal(dailySet(fewer, NEXT, [], NONE, before).length, SET_SIZE);
+});
+
+test('names never asked in the record are all asked in the first round after it, among the ones already there', () => {
   const asked = new Set();
   for (let n = 0; n < 12; n++) {
-    const areas = dailySet(grown, laterKey(JOINS, n)).filter((q) => q.target.kind === 'area').map((q) => q.target.name);
-    assert.ok(areas.some((name) => !joining.has(name)), `only new areas on ${laterKey(JOINS, n)}`);
+    const areas = dailySet(items, laterKey(NEXT, n), [], NONE, before).filter((q) => q.target.kind === 'area').map((q) => q.target.name);
+    assert.ok(areas.some((name) => !joining.has(name)), `only new areas on ${laterKey(NEXT, n)}`);
     for (const name of areas) asked.add(name);
   }
-  for (let n = 0; n < 40; n++) for (const q of dailySet(grown, laterKey(JOINS, n))) asked.add(q.target.name);
+  for (let n = 0; n < 40; n++) for (const q of dailySet(items, laterKey(NEXT, n), [], NONE, before)) asked.add(q.target.name);
   for (const name of joining) assert.ok(asked.has(name), name);
 });
 
-const TURNS = laterKey(SPACED, 30);
-const branches = [[12.957, 55.586], [12.99, 55.6], [12.96, 55.575]];
-const built = fixture().map((it) => (it.kind === 'landmark' ? { ...it, category: 'byggnad' } : it));
-const turned = built.map((it) => (it.name === 'Plats 5' ? {
-  ...it,
-  changes: [{ on: TURNS, asked: 'en Plats 5', point: branches[0], geometry: { type: 'MultiPoint', coordinates: branches } }],
-} : it));
-
-test('a place that changes on a date leaves every day before it as it was, and the deal as it was', () => {
-  const names = (set) => set.map((q) => q.target.name).sort().join();
-  let asked = 0;
-  for (let day = '2026-10-10'; day < laterKey(TURNS, 60); day = laterKey(day, 1)) {
-    if (day < TURNS) assert.equal(full(dailySet(turned, day)), full(dailySet(built, day)), day);
-    else assert.equal(names(dailySet(turned, day)), names(dailySet(built, day)), day);
-    for (const q of dailySet(turned, day).filter((x) => x.target.name === 'Plats 5')) {
-      assert.equal(q.target.asked, day < TURNS ? undefined : 'en Plats 5', day);
-      assert.equal(q.target.geometry.type, day < TURNS ? 'Point' : 'MultiPoint', day);
-      if (day >= TURNS) asked++;
-    }
-  }
-  assert.ok(asked > 0);
-  for (const [key, type] of [[laterKey(TURNS, -1), 'Point'], [TURNS, 'MultiPoint']]) {
-    for (let seed = 0; seed < 20; seed++) {
-      const q = practiceSet(turned, { key, category: 'byggnad', seed }).find((x) => x.target.name === 'Plats 5');
-      if (q) assert.equal(q.target.geometry.type, type, key);
-    }
+test('what was asked last in the record is asked last in the round after it', () => {
+  const lately = new Set(before[LAST].map((r) => r.target));
+  for (let n = 0; n < 2; n++) {
+    for (const q of dailySet(items, laterKey(NEXT, n), [], NONE, before)) assert.ok(!lately.has(q.target.name), `${q.target.name} on ${laterKey(NEXT, n)}`);
   }
 });
 
@@ -121,31 +130,24 @@ const beside = (name, east) => {
   return { point: p, geometry: { type: 'Point', coordinates: p } };
 };
 const partners = [
-  { name: 'Ubåten', kind: 'landmark', label: 'Sevärdhet', apart: 'Plats 5', ...beside('Plats 5', 0.002), since: JOINS },
-  { name: 'Krogen', kind: 'landmark', label: 'Krog', category: 'krog', apart: 'Plats 7', ...beside('Plats 7', 0.002), since: JOINS },
+  { name: 'Ubåten', kind: 'landmark', label: 'Sevärdhet', apart: 'Plats 5', ...beside('Plats 5', 0.002) },
+  { name: 'Krogen', kind: 'landmark', label: 'Krog', category: 'krog', apart: 'Plats 7', ...beside('Plats 7', 0.002) },
 ];
 const paired = [...fixture(), ...partners];
 
-test('a place that names a live place as its partner leaves every day before it as it was', () => {
-  for (let day = '2026-10-10'; day < JOINS; day = laterKey(day, 1)) {
-    assert.equal(full(dailySet(paired, day)), full(dailySet(items, day)), day);
-  }
-});
-
-test('from its date, a place is never asked on the same day as the live place it names, which joins its group', () => {
-  const asked = new Set();
-  for (let n = 0; n < 200; n++) {
-    const day = laterKey(JOINS, n);
-    const set = dailySet(paired, day);
-    const names = set.map((q) => q.target.name);
-    assert.ok(!(names.includes('Ubåten') && names.includes('Plats 5')), day);
-    assert.ok(!(names.includes('Krogen') && names.includes('Plats 7')), day);
-    for (const q of set.filter((x) => x.target.name === 'Plats 5')) assert.equal(q.target.apart, 'Plats 5', day);
-    names.forEach((name) => asked.add(name));
-  }
-  for (const name of ['Ubåten', 'Krogen', 'Plats 5', 'Plats 7']) assert.ok(asked.has(name), name);
-  for (let n = 1; n <= 60; n++) {
-    for (const q of dailySet(paired, laterKey(JOINS, -n)).filter((x) => x.target.name === 'Plats 5')) assert.equal(q.target.apart, undefined);
+test('a place is never asked on the same day as the place it names, which joins its group, also after a record without it', () => {
+  for (const record of [NONE, recordedThrough(items, LAST)]) {
+    const asked = new Set();
+    for (let n = 0; n < 200; n++) {
+      const day = laterKey(NEXT, n);
+      const set = dailySet(paired, day, [], NONE, record);
+      const names = set.map((q) => q.target.name);
+      assert.ok(!(names.includes('Ubåten') && names.includes('Plats 5')), day);
+      assert.ok(!(names.includes('Krogen') && names.includes('Plats 7')), day);
+      for (const q of set.filter((x) => x.target.name === 'Plats 5')) assert.equal(q.target.apart, 'Plats 5', day);
+      names.forEach((name) => asked.add(name));
+    }
+    for (const name of ['Ubåten', 'Krogen', 'Plats 5', 'Plats 7']) assert.ok(asked.has(name), name);
   }
 });
 
@@ -156,34 +158,23 @@ test('a krog that belongs with a place is dealt with the places, so the deck kee
   assert.equal(DECKS.food({ ...krogen, apart: undefined }), true);
 });
 
-const dated = items.filter((it) => it.kind === 'landmark').flatMap((it) => [
-  { name: `Förr ${it.name}`, category: 'byggnad', ...beside(it.name, 0.001), until: JOINS },
-  { name: `Sedan ${it.name}`, category: 'byggnad', ...beside(it.name, -0.001), since: JOINS },
-  { name: `Alltid ${it.name}`, category: 'byggnad', ...beside(it.name, 0.0015) },
-]).map(({ geometry, ...d }) => d);
-const undated = (d) => { const { since, until, ...rest } = d; return rest; };
+const built = fixture().map((it) => (it.kind === 'landmark' ? { ...it, category: 'byggnad' } : it));
+const decoys = items.filter((it) => it.kind === 'landmark').map((it) => ({ name: `Intill ${it.name}`, category: 'byggnad', point: beside(it.name, 0.001).point }));
 
-test('a decoy is offered from the day it comes until the day it leaves', () => {
-  assert.deepEqual(decoysOn(dated, laterKey(JOINS, -1)).map((d) => d.name.split(' ')[0]).sort(), [...Array(16).fill('Alltid'), ...Array(16).fill('Förr')]);
-  assert.deepEqual(decoysOn(dated, JOINS).map((d) => d.name.split(' ')[0]).sort(), [...Array(16).fill('Alltid'), ...Array(16).fill('Sedan')]);
-  assert.deepEqual(lasting(dated).map((d) => d.name.split(' ')[0]).sort(), [...Array(16).fill('Alltid'), ...Array(16).fill('Sedan')]);
-  const before = dated.filter((d) => !d.since).map(undated);
-  const after = dated.filter((d) => !d.until).map(undated);
-  const offered = new Set();
-  for (let n = -60; n < 60; n++) {
-    const day = laterKey(JOINS, n);
-    const set = dailySet(built, day, dated);
-    assert.equal(full(set), full(dailySet(built, day, n < 0 ? before : after)), day);
-    for (const q of set) for (const name of q.options ?? []) offered.add(`${n < 0 ? 'before' : 'after'} ${name.split(' ')[0]}`);
-    for (const q of practiceSet(built, { key: day, category: 'byggnad', seed: n + 100, decoys: dated })) {
-      for (const name of q.options ?? []) assert.ok(!name.startsWith(n < 0 ? 'Sedan' : 'Förr'), `${day}: ${name}`);
-    }
+test('a recorded day keeps the decoys it offered, when the data offers none of them', () => {
+  const kept = recordedThrough(built, LAST, decoys);
+  let offered = 0;
+  for (const day of Object.keys(kept)) {
+    const was = dailySet(built, day, decoys);
+    const now = dailySet(built, day, [], NONE, kept);
+    assert.equal(full(now), full(was), day);
+    assert.deepEqual(now.map((q) => q.decoys), was.map((q) => q.decoys), day);
+    for (const q of now) for (const d of q.decoys ?? []) offered += Number(TYPES.identify.grade(q, d.name, built).choice === d.name);
   }
-  assert.ok(offered.has('before Förr') && offered.has('after Sedan'), [...offered].join());
-  assert.ok(!offered.has('before Sedan') && !offered.has('after Förr'), [...offered].join());
+  assert.ok(offered > 0);
 });
 
-const MADE_ON = laterKey(SPACED, 45);
+const MADE_ON = laterKey(LAUNCH, 45);
 const lately = (group) => new Set(Array.from({ length: Math.max(WAIT[group], SHOWN_GAP) }, (_, n) => dailySet(items, laterKey(MADE_ON, -1 - n))).flat()
   .flatMap((q) => [q.target, q.from, q.to]).filter((it) => it && GROUP[it.kind] === group).map((it) => it.name));
 const free = (kind) => items.filter((it) => it.kind === kind && !lately(GROUP[kind]).has(it.name)).map((it) => it.name);
@@ -195,13 +186,29 @@ const madeSlots = [
 ].map(([target, type], i) => ({ target, type, seed: 100 + i }));
 const made = { [MADE_ON]: { by: 'Anna', slots: madeSlots } };
 
-test('a day made by hand is played as it was made, and the days before it keep their deal', () => {
+test('a day made by hand is played as it was made, and the days around it are dealt around it', () => {
   const set = dailySet(items, MADE_ON, [], made);
   assert.deepEqual(set.map((q) => [q.target.name, q.type]), madeSlots.map((s) => [s.target, s.type]));
   assert.equal(full(dailySet(items, MADE_ON, [], made)), full(set));
-  for (let day = '2026-10-10'; day < MADE_ON; day = laterKey(day, 1)) {
+  const kind = new Map(items.map((it) => [it.name, GROUP[it.kind]]));
+  for (let n = -20; n <= 20; n++) {
+    if (!n) continue;
+    const day = laterKey(MADE_ON, n);
+    const around = dailySet(items, day, [], made);
+    assert.equal(around.length, SET_SIZE, day);
+    for (const { target } of madeSlots) {
+      if (Math.abs(n) < HELD[kind.get(target)]) assert.ok(!around.some((q) => q.target.name === target), `${target} on ${day}`);
+    }
+  }
+  for (let day = LAUNCH; day < laterKey(MADE_ON, -HELD.place); day = laterKey(day, 1)) {
     assert.equal(full(dailySet(items, day, [], made)), full(dailySet(items, day)), day);
   }
+});
+
+test('a day made by hand on a day recorded is played as recorded', () => {
+  const day = laterKey(LAUNCH, 5);
+  const record = recordedThrough(items, LAST);
+  assert.equal(full(dailySet(items, day, [], { [day]: made[MADE_ON] }, record)), full(dailySet(items, day)));
 });
 
 const unordered = (set) => set.map((q) => (q.options ? { ...q, options: [...q.options].sort() } : q));
@@ -229,27 +236,29 @@ test('a day made by hand puts each answer in a place of its own that day, and th
   assert.ok(firsts.size >= 4, `the first answer took ${firsts.size} places`);
 });
 
-test('after a day made by hand, its targets wait like any other, and the days around it keep what they show apart', () => {
+test('around a day made by hand, its targets wait like any other, and the days around it keep what they show apart', () => {
   const last = new Map();
   for (let n = 0; n < 120; n++) {
-    for (const q of dailySet(items, laterKey(SPACED, n), [], made)) {
+    for (const q of dailySet(items, laterKey(LAUNCH, n), [], made)) {
       const since = n - (last.get(q.target.name) ?? -Infinity);
       assert.ok(since >= WAIT[GROUP[q.target.kind]], `${q.target.name} again after ${since} days`);
       last.set(q.target.name, n);
     }
   }
-  checkShown(items, made, MADE_ON);
+  checkShown(items, made, NONE, MADE_ON);
 });
 
-test('what a question names on the map is not asked days before or after, also across a day items join', () => {
-  for (const list of [items, grown]) checkShown(list);
+test('what a question names on the map is not asked days before or after, also across the last day recorded', () => {
+  checkShown(items);
+  checkShown(items, undefined, before);
 });
 
-function checkShown(list, made, madeOn) {
-  const sets = Array.from({ length: 60 }, (_, n) => dailySet(list, laterKey(SPACED, n), [], made));
-  const byHand = madeOn ? Math.round((Date.parse(madeOn) - Date.parse(SPACED)) / 86400000) : -1;
+function checkShown(list, made, record, madeOn) {
+  const sets = Array.from({ length: 60 }, (_, n) => dailySet(list, laterKey(LAUNCH, n), [], made, record));
+  const byHand = madeOn ? Math.round((Date.parse(madeOn) - Date.parse(LAUNCH)) / 86400000) : -1;
+  const dealt = (n) => n !== byHand && !record?.[laterKey(LAUNCH, n)];
   sets.forEach((set, n) => {
-    if (n === byHand) return;
+    if (!dealt(n)) return;
     for (const q of set) {
       for (const shown of [q.from, q.to].filter(Boolean)) {
         for (let m = Math.max(0, n - SHOWN_GAP); m <= Math.min(sets.length - 1, n + SHOWN_GAP); m++) {
@@ -328,7 +337,7 @@ test('places that sit together are never asked on the same day', () => {
 });
 
 test('both special questions turn up over a year', () => {
-  const year = Array.from({ length: 365 }, (_, n) => laterKey(SPACED, n));
+  const year = Array.from({ length: 365 }, (_, n) => laterKey(LAUNCH, n));
   const seen = new Set(year.flatMap((d) => dailySet(items, d).map((q) => q.type)));
   assert.ok(seen.has('neighbour') && seen.has('route'));
 });

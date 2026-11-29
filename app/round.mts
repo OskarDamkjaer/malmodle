@@ -1,8 +1,8 @@
-import { dateKey, inPlay, onDay } from './daily.mts';
+import { dateKey } from './daily.mts';
 import { TYPES } from './questions.mts';
 import { arrive, remember } from './saved.mts';
 import { GREETED_KEY, SAVE_KEY, readJson, readText, writeJson, writeText } from './storage.mts';
-import type { Decoy, Item, Made, MadeDay, Question, QuestionType, Result } from '../types/game.ts';
+import type { Decoy, Item, Made, MadeDay, Played as Days, Question, QuestionType, Result } from '../types/game.ts';
 
 export type Played = { q: Question, result: Result };
 export type Practice = { id: string, label: string };
@@ -13,6 +13,7 @@ export const round = {
   today: [] as Item[],
   decoys: [] as Decoy[],
   made: undefined as Made | undefined,
+  played: undefined as Days | undefined,
   byName: new Map<string, Item>(),
   key: '',
   set: [] as Question[],
@@ -29,7 +30,7 @@ export const scores = (): number[] => round.results.map((r) => r.result.score);
 
 export function setKey(): void {
   round.key = dateKey();
-  round.today = onDay(inPlay(round.items, round.key), round.key);
+  round.today = round.items;
   round.byName = new Map(round.today.map((it) => [it.name, it]));
 }
 

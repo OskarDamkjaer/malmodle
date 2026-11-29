@@ -1,4 +1,4 @@
-import { lasting, laterKey, settled } from '/daily.mts';
+import { grouped, laterKey } from '/daily.mts';
 import { FOOD_MOST, GROUP_NAMES, TYPE_NAMES, WHAT, assemble, flags, typical } from '/bygg/handmade.mts';
 import { el } from '/dom.mts';
 
@@ -30,9 +30,9 @@ function unusual(entries) {
 
 function start() {
   const inGame = new Set(quiz.items.map((it) => it.name));
-  const items = settled(quiz.items);
-  const decoys = lasting(quiz.decoys ?? []);
-  const others = new Map(settled((all?.items ?? []).filter((it) => !inGame.has(it.name))).map((it) => [it.name, it]));
+  const items = grouped(quiz.items);
+  const decoys = quiz.decoys ?? [];
+  const others = new Map(grouped((all?.items ?? []).filter((it) => !inGame.has(it.name))).map((it) => [it.name, it]));
   const find = ({ target, at }) => (at ? null : others.get(target) ?? null);
 
   const tried = review.days.filter((d) => d.date && !d.taken).map((d) => ['dag', `${d.date}.${d.pack}`]);

@@ -31,9 +31,9 @@ const env = { DB: db, LIVE: localR2(), LIVE_URL: '/live', ASSETS: assets };
 const ctx = { waitUntil: (promise) => promise.catch((err) => console.error(err)) };
 
 function fakePlayers() {
-  const { items, decoys, made } = readJson('build/data/quiz.json');
+  const { items, decoys, made, played } = readJson('build/data/quiz.json');
   const key = dateKey();
-  const set = dailySet(items, key, decoys, made);
+  const set = dailySet(items, key, decoys, made, played);
   const rng = random(set.length);
   const ease = set.map(() => 0.15 + rng() * 0.8);
   let p = 0;

@@ -84,8 +84,8 @@ street was named.
 ## Going live
 
 A street joins with `node scripts/join.mjs streets`, which moves it from
-`streets` in `learn/pending.json` to `core.streets` and under a date in
-`since` (`plans/release.md`). No date is needed while it waits.
+`streets` in `learn/pending.json` to `core.streets`
+(`plans/release.md`).
 
 ## Open
 

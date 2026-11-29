@@ -14,8 +14,6 @@ export type Side = 'norr' | 'söder' | 'öster' | 'väster';
 
 export type Region = { name: string, point: Position, geometry: Geometry };
 
-type Change = { on: string } & Partial<Omit<Item, 'changes'>>;
-
 export type Item = {
   name: string,
   kind: Kind,
@@ -27,18 +25,16 @@ export type Item = {
   streetview?: Position,
   neighbours?: string[],
   beside?: Partial<Record<Side, string>>,
-  since?: string,
   category?: string,
   osm?: string[],
   apart?: string,
   asked?: string,
   regions?: Region[],
-  changes?: Change[],
 };
 
 export type Option = Pick<Item, 'name' | 'kind' | 'point' | 'geometry' | 'category'> & { label?: string };
 
-export type Decoy = { name: string, category: string, point: Position, since?: string, until?: string };
+export type Decoy = { name: string, category: string, point: Position };
 
 export type TypeName = 'point' | 'identify' | 'neighbour' | 'route';
 
@@ -46,6 +42,18 @@ export type Slot = { target: string, type: TypeName, seed: number };
 export type MadeDay = { by?: string | null, title?: string, slots: Slot[] };
 export type Made = Record<string, MadeDay>;
 
+export type Recorded = {
+  target: string,
+  type: TypeName,
+  options?: string[],
+  decoys?: Decoy[],
+  mixed?: true,
+  from?: string,
+  to?: string,
+  side?: Side,
+  region?: string,
+};
+export type Played = Record<string, Recorded[]>;
 
 export type Rng = () => number;
 export type Own = (name: string) => Rng;

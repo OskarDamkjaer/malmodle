@@ -114,14 +114,14 @@ a day that was sent in, which gives it a date, and releases it.
   Friday from a week ahead that fits, a week or more from every other made
   day, so each Friday can have one, and not next to another day by the same
   sender while a day by someone else waits. A date given to `take` can be any
-  day `LEAD` days ahead or more.
+  day `LEAD` days ahead or more that is after the last day recorded.
   `/dev/review.html` shows them with the name as players will see it, the
   remark, the suggestions, the questions with the builder's flags, what is
   unusual about the day, links to it in the builder and among the days
   around its date. It chooses nothing: the owner looks, and says what to
   change. A scheduled day is shown as it stands in `learn/days.json`, so a
   date, a name or a question changed there by hand shows too.
-  `take all`, or `take <id>[@date] …`, checks the days together, pins the days played and
+  `take all`, or `take <id>[@date] …`, checks the days together and
   writes them into `learn/days.json` with their number as `sent`; `decline`
   writes numbers into `learn/declined.json`. Neither writes to D1, so
   `handmade` keeps everything ever sent. The `review-days` skill walks through it to
@@ -136,20 +136,20 @@ a day that was sent in, which gives it a date, and releases it.
   "Börja" at the bottom. A tab that has asked one of the day's questions does
   not show it again, so a reload or "Spela igen" goes straight to them. The
   questions look like any other day's, and the end screen says "Inskickat
-  av …" under the date. A day sent in with a title shows it on both. The days before it are dealt and built as if it were
-  not there, and every deck is dealt anew from the day after, with what was
-  asked lately at the back, so its targets wait like any other and the dealt targets it
-  replaced come soon.
+  av …" under the date. A day sent in with a title shows it on both. The days around it are
+  dealt around it: no card is drawn on the day, and what it asks is left out
+  of the days nearer to it than a name waits, so its targets wait like any
+  other (`plans/freeze.md`).
 - **A date has to fit.** Its targets must all be in the game by then, a place
   picked from the long list counting once the game has one of that name
   within 50 metres of it, every
   question must build with its type, no other made day may have the date or
   be the same day over again,
-  and the game must ask each question as the builder showed it. What a made
-  day asks or shows may also be asked on the days around it: the waits
-  between questions hold among the days the game deals, and a made day's
-  choices win over them. `scripts/lib/made.mts` and `scripts/handmade.mjs` check this for `take`, and
-  the data tests check the waits over a year around every made day in
+  and the game must ask each question as the builder showed it. The date
+  must be after the last day recorded, since a recorded day is played as
+  recorded. What a made day shows may also be asked on the days around it.
+  `scripts/lib/made.mts` and `scripts/handmade.mjs` check this for `take`, and
+  the data tests check the waits over a year, around every made day in
   `learn/days.json`.
 - **The link is the day.** The address holds the target, type and seed of
   each question and the suggestions, so a link gives someone else exactly the
@@ -162,10 +162,10 @@ a day that was sent in, which gives it a date, and releases it.
   entry there. `plans/pending.md` says how a waiting name goes live.
   Nothing does that from what is sent in yet, and a made day with a target
   outside the game cannot be scheduled until that target is in `core.json`.
-- **The preview against a dated change.** The builder builds from every
-  item as it is today. A target that changes on a date before the day is
-  played, or a neighbour that has not joined by then, gives another question,
-  and `take` then refuses the date and names the questions.
+- **The preview against a change of data.** The builder builds from every
+  item as it is today. A change of data before the day is played can give
+  another question, and nothing checks a made day ahead against it but the
+  build, which only holds that its targets are in the game.
 - **Opened from an older version of the game.** A browser whose offline
   worker predates the builder serves it the old `daily.mts`, and the page
   fails until the game has updated.

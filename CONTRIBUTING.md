@@ -56,15 +56,16 @@ skill in `.claude/skills/` takes the waiting days to a pull request.
 
 ## The data
 
-- `learn/core.json`: which names the game asks about, and under `since` the
-  date each later name joined.
+- `learn/core.json`: which names the game asks about.
 - `learn/pending.json`: what is on its way in. `areas`, `streets` and
   `bridges` list names the curated data already has, and `landmarks` holds
   whole place entries, shaped like those in `places/places.json`. The build
   checks every one, gives them to the day builder, and leaves them out of the
   game.
-- `learn/played.json`: the set id of every day already played. A test deals
-  each of them from the built data and fails if one differs.
+- `learn/played.json`: the ten questions of every day from launch through
+  a last day, as they were built. A recorded day is played from it, and
+  every day after is dealt from the data as it is. `scripts/record.mjs`
+  writes it, and nothing else should.
 - `learn/days.json`: days made by hand, under the date they are played, with
   the name to credit and each question's target, type and seed.
 - `learn/declined.json`: the numbers of the days sent in that are left out.
@@ -81,9 +82,8 @@ skill in `.claude/skills/` takes the waiting days to a pull request.
   build merges them into the outlines a chain is asked within.
 - `places/places.json`: the places the game asks about, each with its
   `category` and OpenStreetMap ids. `apart` names the place a place belongs
-  with, a chain lists its `branches` and says how it is asked under `asked`,
-  and `changes` maps a date to the fields that change on it (`CHANGEABLE` in
-  `scripts/lib/quiz/places.mts`).
+  with, and a chain lists its `branches` and says how it is asked under
+  `asked`.
 - `places/longlist.json`: the wider pool the places came from, by category.
   The build takes the ones the game does not ask about as decoys for "Vad
   ligger här?" (`scripts/lib/quiz/decoys.mts`).
@@ -93,40 +93,46 @@ skill in `.claude/skills/` takes the waiting days to a pull request.
 `build-quiz.mjs --all` builds every place rather than only the ones in
 `core.json`, for the builder.
 
-## Dating something
+## Changing the data
 
-Whatever gets a date changes what a day asks, so it has to reach players
-before that day: a browser on the old version deals the old set, and its
-result is not counted.
+Whatever changes under `learn/`, `places/`, `landmarks/` or `config/` is in
+play from the first day after the last one recorded, and every day after
+that is dealt anew. The days up to then are recorded first, so the day a
+release lands on is asked as it was before it.
 
 ```
-node scripts/join.mjs areas streets bridges          # every waiting name of those kinds, a week from today
-node scripts/join.mjs landmarks --on 2026-12-08      # every waiting place, on that date, if it is far enough ahead
+node scripts/join.mjs areas streets bridges          # every waiting name of those kinds
+node scripts/join.mjs landmarks                      # every waiting place
 node scripts/join.mjs --names "Kroksbäck, Hamngatan" # only these
 node scripts/join.mjs areas --dry                    # say what would happen, write nothing
+node scripts/record.mjs                              # record the days through SOONEST days ahead
 ```
 
-`join.mjs` moves names from `learn/pending.json` to `learn/core.json` under a
-date, and a place's entry to `places/places.json`. It writes nothing if a day
-already played would change, or a day before the date would ask something
-else. `plans/release.md` has what it guards against.
+`join.mjs` moves names from `learn/pending.json` to `learn/core.json`, and a
+place's entry to `places/places.json`. `record.mjs` builds `main` beside the
+working tree and writes the days the record lacks, through `SOONEST` days
+ahead (`scripts/lib/made.mts`), as `main` deals them. `plans/release.md` has
+what they guard against.
 
-After `join.mjs` or `handmade.mjs take`: rebuild the quiz, run the tests,
-open a pull request, and once it is merged start a release (below) at least
-`SOONEST` days before the first date (`scripts/lib/made.mts`).
+After a change of data, by hand, by `join.mjs` or by `handmade.mjs take`:
+run `node scripts/record.mjs`, rebuild the quiz, run the tests, open a pull
+request, and once it is merged start a release (below) before the last
+recorded day has passed.
 
 Three checks hold this together:
 
-- `node scripts/check-dates.mjs`, in the Check: a date that is new, changed
-  or removed since `main` has to be `SOONEST` days ahead or more, and after
-  the last day in `learn/played.json`.
+- `node scripts/record.mjs --check`, in the Check: when the data differs
+  from `main`, every recorded day has to be what `main` deals for it, the
+  record has to reach `SOONEST` days ahead or more, and no recorded day
+  still to be played may ask a name that is gone.
 - `node scripts/proof.mjs`, in the Check: a pull request that changes nothing
   under `learn/`, `places/`, `landmarks/` or `config/` has to build the game
   `main` builds. One that means to change the game without touching the data
   carries the label `changes the game`.
 - `node scripts/check-live.mjs`, in the Watch: the live site has to deal the
-  sets `main` deals for the days closest ahead, so a release that was
-  forgotten is noticed.
+  days `main` deals for the days closest ahead, so a release that was
+  forgotten is noticed. With `--release`, as the first step of a release:
+  today and tomorrow have to be asked as the live site asks them.
 
 ## Rebuilding the map data
 
@@ -186,11 +192,13 @@ results, and an R2 bucket at data.malmodle.se for the day's numbers the end
 screen polls. Setting up the bucket is in `plans/live.md`.
 
 A release is started by hand: the Deploy workflow
-(`.github/workflows/deploy.yml`), run on `main`, builds and tests the site
-once, migrates the database, deploys the Worker, publishes the same build to
+(`.github/workflows/deploy.yml`), run on `main`, checks that the release
+leaves the day being played as the live site deals it, builds and tests the
+site once, migrates the database, deploys the Worker, publishes the same build to
 GitHub Pages at malmoe.damk.eu, and then runs `test/live` against both.
 Nothing is released by a push. A failure after the release means fixing
-forward; nothing is rolled back.
+forward; nothing is rolled back. Run with `redeal` set, it releases although
+the day being played changes (`plans/freeze.md`).
 
 Every push to `main` builds a release candidate
 (`.github/workflows/candidate.yml`): the site as tested in three browsers,

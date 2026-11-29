@@ -43,6 +43,7 @@ window.map = map;
 let items = [];
 let decoys = [];
 let made;
+let played;
 let byName = new globalThis.Map();
 let baseLabels = [];
 let rows = [];
@@ -52,7 +53,7 @@ await new Promise((resolve) => map.on('load', resolve));
 applyPalette(map);
 baseLabels = map.getStyle().layers.filter((l) => l.type === 'symbol').map((l) => l.id);
 setupLayers(map);
-({ items, decoys = [], made } = await fetch('/data/quiz.json').then((r) => r.json()));
+({ items, decoys = [], made, played } = await fetch('/data/quiz.json').then((r) => r.json()));
 if (tried.size) made = { ...made, ...Object.fromEntries([...tried].map(([key, { slots }]) => [key, { by: null, slots }])) };
 
 for (const [layer, prop] of [['focus-fill', 'fill-color'], ['focus-line', 'line-color'], ['focus-circle', 'circle-color'], ['focus-label', 'text-color']]) {
@@ -109,7 +110,7 @@ function build() {
   history.replaceState(null, '', `?${new URLSearchParams([['from', from], ['days', count], ...trying.map((t) => ['dag', t])])}`);
   const days = Array.from({ length: count }, (_, n) => {
     const key = laterKey(from, n);
-    return { key, set: dailySet(items, key, decoys, made) };
+    return { key, set: dailySet(items, key, decoys, made, played) };
   });
   const seen = new globalThis.Map();
   const onMap = new globalThis.Map();

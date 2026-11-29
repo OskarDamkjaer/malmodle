@@ -1,20 +1,10 @@
-import type { Decoy, Geometry, Item, Made, MadeDay, Position } from './game.ts';
+import type { Decoy, Geometry, Item, Made, MadeDay, Played, Position } from './game.ts';
 
-export type Quiz = { items: Item[], decoys?: Decoy[], made?: Made };
+export type Quiz = { items: Item[], decoys?: Decoy[], made?: Made, played?: Played };
 
 export type Text = { text?: string, description?: string | null, source?: string | null, verified?: boolean };
 type Named = Text & { name: string };
 export type Spot = { lat: number, lon: number };
-type PlaceChange = {
-  asked?: string | null,
-  osm?: string[] | null,
-  lat?: number | null,
-  lon?: number | null,
-  branches?: Spot[] | null,
-  district?: string | null,
-  description?: string | null,
-  source?: string | null,
-};
 export type PlaceEntry = Named & Partial<Spot> & {
   category: string,
   osm?: string[],
@@ -22,16 +12,14 @@ export type PlaceEntry = Named & Partial<Spot> & {
   asked?: string,
   district?: string,
   branches?: Spot[],
-  changes?: Record<string, PlaceChange>,
 };
 export type StreetEntry = Named & { near?: Position };
 type BridgeEntry = Named & Spot;
 
-export type Core = { core: Record<string, string[]>, since?: Record<string, string[]> };
+export type Core = { core: Record<string, string[]> };
 export type Pending = { areas?: string[], streets?: string[], bridges?: string[], landmarks?: PlaceEntry[] };
 export type Places = { places: PlaceEntry[] };
 export type Days = { days: Record<string, MadeDay & { sent?: unknown }> };
-export type Played = Record<string, string>;
 
 export type Docs = {
   about: { areas: Record<string, Text> },
@@ -60,4 +48,5 @@ export type Inputs = Docs & {
   bbox: { bbox: Bounds },
   regions: { regions: Record<string, string[]> },
   days: Days,
+  played: { days: Played },
 };

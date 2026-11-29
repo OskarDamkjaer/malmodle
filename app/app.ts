@@ -38,13 +38,13 @@ function renderDots(): void {
 function start(): void {
   setKey();
   round.practicing = null;
-  play(dailySet(round.items, round.key, round.decoys, round.made));
+  play(dailySet(round.items, round.key, round.decoys, round.made, round.played));
 }
 
 function resume(): void {
   setKey();
   round.practicing = null;
-  const questions = dailySet(round.items, round.key, round.decoys, round.made);
+  const questions = dailySet(round.items, round.key, round.decoys, round.made, round.played);
   const before = recall(arrived(questions), round.key, questions);
   if (!before.length) forget(SAVE_KEY);
   try {
@@ -59,8 +59,8 @@ function resume(): void {
 function practise(kind: Practice): void {
   setKey();
   round.practicing = kind;
-  const { items, key, decoys, made } = round;
-  play(practiceSet(items, { key, category: kind.id, seed: Math.floor(Math.random() * 2 ** 32), decoys, made }));
+  const { items, key, decoys, made, played } = round;
+  play(practiceSet(items, { key, category: kind.id, seed: Math.floor(Math.random() * 2 ** 32), decoys, made, played }));
 }
 
 function play(questions: Question[], before: Played[] = []): void {
@@ -323,6 +323,7 @@ loaded.then(async () => {
     round.items = quiz.items;
     round.decoys = quiz.decoys ?? [];
     round.made = quiz.made;
+    round.played = quiz.played;
     setupLayers(map);
   } catch (err) {
     fail('Frågorna kunde inte laddas', err);

@@ -37,7 +37,8 @@ game before a day can ask it:
   "<names>"` gathers what there is to write from; look the rest up on the
   web. `plans/descriptions.md` has the style. A missing fact is left out,
   never guessed.
-- `node scripts/join.mjs areas streets landmarks` dates them a week ahead.
+- `node scripts/join.mjs areas streets landmarks` moves them into the game,
+  and `node scripts/record.mjs` records the days dealt so far.
   New places change the map data's inputs: run
   `node scripts/build-shapes.mjs`, and publish the release the Check asks
   for as `CONTRIBUTING.md` describes. Ask the owner before publishing.
@@ -53,15 +54,16 @@ node scripts/handmade.mjs take all
 Each day gets the first free Friday that fits, a week ahead or more, in
 the order they were sent, except that one sender does not get two Fridays
 in a row while someone else's day waits. A day that cannot be played yet is left waiting
-and named. `take` pins the played days and writes nothing if a played day
-or a day before the first date would change.
+and named. A day is placed after the last day recorded.
 
 Then:
 
 ```
+node scripts/record.mjs
+node scripts/build-quiz.mjs
 node scripts/handmade.mjs review
 node --test 'test/*.test.mjs'
-node scripts/check-dates.mjs
+node scripts/record.mjs --check
 ```
 
 Read the skip count as well as the failures.

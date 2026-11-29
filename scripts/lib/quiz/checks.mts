@@ -1,7 +1,7 @@
-import { SET_SIZE } from '../../../app/daily.mts';
+import { LAUNCH, SET_SIZE, laterKey } from '../../../app/daily.mts';
 import { TYPES } from '../../../app/questions.mts';
-import { DATE, curatedOf } from './places.mts';
-import type { Item, Kind, Made, Slot } from '../../../types/game.ts';
+import { curatedOf } from './places.mts';
+import type { Item, Kind, Made, Played, Slot } from '../../../types/game.ts';
 import type { Core, Days, Pending, PlaceEntry, Places } from '../../../types/data.ts';
 import type { Fail } from './inputs.mts';
 
@@ -11,6 +11,7 @@ type Credit = { by: string | null, title: string | null, sent: unknown };
 const CORE_KIND: Record<string, Kind> = { areas: 'area', streets: 'street', bridges: 'bridge', landmarks: 'landmark' };
 const BY_MOST = 80;
 const TITLE_MOST = 60;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UNSEEN = /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/;
 
 export function coreNames(coreDoc: Core, byName: ByName, fail: Fail): Set<string> {
@@ -46,17 +47,6 @@ export function checkPending(pendingDoc: Pending, placesDoc: Places, byName: ByN
   }
 }
 
-export function joinDates(coreDoc: Core, byName: ByName, core: Set<string>, fail: Fail): void {
-  for (const [day, names] of Object.entries(coreDoc.since ?? {})) {
-    if (!DATE.test(day)) fail(`core.json: since ${day} is not a date`);
-    for (const name of names) {
-      if (!core.has(name)) { fail(`core.json: ${name} has a since date but is not in core`); continue; }
-      if (byName.get(name)!.since) fail(`core.json: ${name} has two since dates`);
-      byName.get(name)!.since = day;
-    }
-  }
-}
-
 function checkCredit(where: string, { by, title, sent }: Credit, sentOn: Map<unknown, string>, fail: Fail): void {
   if (by !== null && (typeof by !== 'string' || !by.trim() || by.length > BY_MOST || UNSEEN.test(by))) fail(`${where} has no usable name to credit`);
   if (title !== null && (typeof title !== 'string' || !title.trim() || title.length > TITLE_MOST || UNSEEN.test(title))) fail(`${where} has no usable title`);
@@ -64,12 +54,10 @@ function checkCredit(where: string, { by, title, sent }: Credit, sentOn: Map<unk
   else if (sent !== null && sentOn.has(sent)) fail(`${where} is day ${sent} sent in, which is also played on ${sentOn.get(sent)}`);
 }
 
-function checkSlots(where: string, day: string, slots: Slot[], byName: ByName, core: Set<string>, fail: Fail): void {
+function checkSlots(where: string, slots: Slot[], core: Set<string>, fail: Fail): void {
   const seen = new Set<string>();
   for (const { target, type, seed } of slots) {
-    const it = byName.get(target);
     if (!core.has(target)) fail(`${where}: ${target} is not in core.json`);
-    else if (it!.since && it!.since > day) fail(`${where}: ${target} joins only on ${it!.since}`);
     if (seen.has(target)) fail(`${where}: ${target} is asked twice`);
     seen.add(target);
     if (!Object.hasOwn(TYPES, type)) fail(`${where}: ${type} is not a question type`);
@@ -77,7 +65,7 @@ function checkSlots(where: string, day: string, slots: Slot[], byName: ByName, c
   }
 }
 
-export function madeDays(daysDoc: Days, byName: ByName, core: Set<string>, fail: Fail): Made {
+export function madeDays(daysDoc: Days, core: Set<string>, fail: Fail): Made {
   const made: Made = {};
   const sentOn = new Map<unknown, string>();
   for (const [day, { by = null, title = null, sent = null, slots, ...rest }] of Object.entries(daysDoc.days)) {
@@ -87,7 +75,7 @@ export function madeDays(daysDoc: Days, byName: ByName, core: Set<string>, fail:
     checkCredit(where, { by, title, sent }, sentOn, fail);
     if (sent !== null) sentOn.set(sent, day);
     if (!Array.isArray(slots) || slots.length !== SET_SIZE) { fail(`${where} needs ${SET_SIZE} questions`); continue; }
-    checkSlots(where, day, slots, byName, core, fail);
+    checkSlots(where, slots, core, fail);
     made[day] = { by, ...(title && { title }), slots: slots.map(({ target, type, seed }) => ({ target, type, seed })) };
   }
   const askedOn = new Map<string, string>();
@@ -97,6 +85,23 @@ export function madeDays(daysDoc: Days, byName: ByName, core: Set<string>, fail:
     else askedOn.set(asked, day);
   }
   return made;
+}
+
+export function playedDays(playedDoc: { days: Played }, made: Made, fail: Fail): Played {
+  const days = Object.keys(playedDoc.days);
+  days.forEach((day, n) => {
+    const where = `played.json: ${day}`;
+    if (day !== laterKey(LAUNCH, n)) fail(`${where} is not the day after the one before it, counted from ${LAUNCH}`);
+    const asked = playedDoc.days[day];
+    if (!Array.isArray(asked) || asked.length !== SET_SIZE) { fail(`${where} needs ${SET_SIZE} questions`); return; }
+    for (const { target, type } of asked) {
+      if (typeof target !== 'string' || !target) fail(`${where} has a question without a target`);
+      if (!Object.hasOwn(TYPES, type)) fail(`${where}: ${type} is not a question type`);
+    }
+    const slots = made[day]?.slots;
+    if (slots && slots.some((s, i) => s.target !== asked[i].target || s.type !== asked[i].type)) fail(`days.json: ${day} is recorded in played.json as another day`);
+  });
+  return playedDoc.days;
 }
 
 export function checkWhere(items: Item[], fail: Fail): void {

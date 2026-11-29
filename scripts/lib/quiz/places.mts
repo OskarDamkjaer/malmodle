@@ -5,7 +5,6 @@ import type { Geometry, Item, Position, Region } from '../../../types/game.ts';
 import type { District, Pending, PlaceEntry, Places, Shapes, Spot } from '../../../types/data.ts';
 import type { Fail } from './inputs.mts';
 
-export type Version = { on: string, item: Item, osm: string[] };
 type World = { shapes: Shapes['shapes'], districtByName: Map<string, District>, regions: Region[], everything: boolean, fail: Fail };
 type Where = { geometry: Geometry, point: Position };
 
@@ -14,9 +13,7 @@ export const PLACE_LABEL: Record<string, string> = {
   konst: 'Konstverk', idrott: 'Idrott', handel: 'Handel', krog: 'Krog', kafe: 'Kafé', vatten: 'Vatten', omrade: 'Område', skola: 'Skola',
 };
 
-export const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const OSM_ID = /^(node|way|relation)\/\d+$/;
-const CHANGEABLE = new Set(['asked', 'osm', 'lat', 'lon', 'branches', 'district', 'description', 'source']);
 const REGION_MOST = 3;
 
 function branchGeometry(name: string, branches: Spot[], fail: Fail): Where {
@@ -72,21 +69,9 @@ function placeItem(p: PlaceEntry, world: World): Item | null {
   };
 }
 
-function versionsOf(p: PlaceEntry, curated: Set<string>, world: World): Version[] {
-  const { fail } = world;
-  if (!curated.has(p.name)) { fail(`pending.json: ${p.name} is not live yet, so change it instead of dating it`); return []; }
-  let entry = p;
-  return Object.entries(p.changes!).sort(([a], [b]) => (a < b ? -1 : 1)).map(([on, change]) => {
-    if (!DATE.test(on)) fail(`${p.name}: change ${on} is not a date`);
-    for (const field of Object.keys(change)) if (!CHANGEABLE.has(field)) fail(`${p.name}: ${field} cannot change on a date`);
-    entry = Object.fromEntries(Object.entries({ ...entry, ...change }).filter(([, v]) => v !== null)) as PlaceEntry;
-    return { on, item: placeItem(entry, world), osm: entry.osm ?? [] };
-  }).filter((v): v is Version => Boolean(v.item));
-}
-
 function checkIds(all: PlaceEntry[], fail: Fail): void {
   for (const p of all) {
-    for (const id of [p.osm, ...Object.values(p.changes ?? {}).map((c) => c.osm)].flat().filter(Boolean) as string[]) {
+    for (const id of p.osm ?? []) {
       if (!OSM_ID.test(id)) fail(`${p.name}: ${id} is not an OpenStreetMap id`);
     }
   }
@@ -105,16 +90,10 @@ function checkApart(all: PlaceEntry[], fail: Fail): void {
 export const placesOf = (placesDoc: Places, pendingDoc: Pending): PlaceEntry[] => [...placesDoc.places, ...pendingDoc.landmarks!];
 export const curatedOf = (placesDoc: Places): Set<string> => new Set(placesDoc.places.map((p) => p.name));
 
-export function placeItems(placesDoc: Places, pendingDoc: Pending, world: World): { landmarks: Item[], versions: Map<string, Version[]> } {
-  const curated = curatedOf(placesDoc);
+export function placeItems(placesDoc: Places, pendingDoc: Pending, world: World): Item[] {
   const all = placesOf(placesDoc, pendingDoc);
-  const versions = new Map<string, Version[]>();
-  const landmarks = all.map((p) => {
-    const it = placeItem(p, world);
-    if (it && p.changes) versions.set(p.name, versionsOf(p, curated, world));
-    return it;
-  }).filter((it): it is Item => Boolean(it));
+  const landmarks = all.map((p) => placeItem(p, world)).filter((it): it is Item => Boolean(it));
   checkIds(all, world.fail);
   checkApart(all, world.fail);
-  return { landmarks, versions };
+  return landmarks;
 }
