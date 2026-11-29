@@ -2,7 +2,7 @@ import { FEWEST_TO_RANK } from '../app/crowd.mts';
 import type { Database, DayFile, DayRow, Env, Statement } from '../types/worker.ts';
 
 const WRITE_GAP = 15000;
-export const CACHE = 'public, max-age=15';
+const CACHE = 'public, max-age=15';
 
 export const fileKey = (day: string, set: string): string => `${day}/${set}.json`;
 export const fileUrl = (env: Env, day: string, set: string): string | null => (env.LIVE && env.LIVE_URL ? `${env.LIVE_URL}/${fileKey(day, set)}` : null);

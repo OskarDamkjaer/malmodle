@@ -12,7 +12,7 @@ export type Database = {
   batch(statements: Statement[]): Promise<{ results: any[] }[]>,
 };
 
-export type Bucket = { put(key: string, body: string, options?: object): Promise<unknown> };
+type Bucket = { put(key: string, body: string, options?: object): Promise<unknown> };
 export type Assets = { fetch(request: Request): Promise<Response> };
 export type Env = { DB: Database, LIVE?: Bucket, LIVE_URL?: string, ASSETS?: Assets };
 export type Context = { waitUntil(promise: Promise<unknown>): void };

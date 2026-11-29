@@ -9,7 +9,7 @@ import type { Quiz } from '../../types/data.ts';
 type Game = { dailySet: (items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
 type Proof = { quiz: string, all: string, days: Record<string, string> };
 
-export const AHEAD = 365;
+const AHEAD = 365;
 const TAPS: Position[] = [[0, 0], [0.002, 0.001], [0.01, -0.006], [-0.04, 0.02]];
 
 const sha = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 16);
