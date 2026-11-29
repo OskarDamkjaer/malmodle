@@ -108,7 +108,9 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
       `map.ts` and `confetti.ts` are typed too.
 - [x] The chart on the comparison card is split into its drawing, its
       reading by hover and keyboard, and its states, in `app/chart.mts`.
-- [ ] `builder.js` is split the same way, and its colours come from variables.
+- [x] The day builder is split the same way, around one object that holds
+      the day being built (`bygg/state.js`), and its colours are named in
+      `bygg/names.js`. It stays JavaScript: see "Ideas for a later pass".
 
 Checkpoint: a release by hand, watched on a phone and a desktop.
 
@@ -180,3 +182,10 @@ For the owner. Each is in a doc and rests on something outside the repo.
   them renames every command in the docs and the workflows.
 - A test that the Worker still bundles (`wrangler deploy --dry-run`), so a
   bad import is found by the Check and not by the deploy.
+- Types for the day builder. Its modules import each other in circles, which
+  works because only the first five (`make`, `names`, `atlas`, `state`,
+  `layers`) do work when loaded, and those import in one direction.
+- `make` is written three times: in `app/dom.mts`, `bygg/make.js` and
+  `dev/review.js`. The last two are the same and take other arguments than
+  the first.
+- The builder's map colours repeat four of the game's (`app/palette.mts`).
