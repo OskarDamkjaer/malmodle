@@ -1,0 +1,58 @@
+import { shareText } from './daily.mts';
+import { el } from './dom.mts';
+import { round, scores } from './round.mts';
+
+const resultText = (): string => shareText({ key: round.key, scores: scores(), url: `${location.origin}/` });
+
+async function copy(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text;
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  }
+}
+
+let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function share(): Promise<void> {
+  const ok = await copy(resultText());
+  const button = el('share');
+  button.textContent = ok ? 'Kopierat ✓' : 'Kunde inte kopiera';
+  button.dataset.state = ok ? 'done' : 'failed';
+  clearTimeout(copiedTimer);
+  copiedTimer = setTimeout(() => {
+    button.textContent = 'Kopiera resultat';
+    delete button.dataset.state;
+  }, 2500);
+}
+
+async function shareNative(): Promise<void> {
+  try {
+    await navigator.share({ text: resultText() });
+  } catch (err: any) {
+    if (err.name !== 'AbortError') share();
+  }
+}
+
+export function reportLink(): string {
+  const body = [
+    `Datum: ${round.key}`,
+    `Webbläsare: ${navigator.userAgent}`,
+    '',
+    'Vad blev fel?',
+    '',
+  ].join('\n');
+  const url = new URL('https://github.com/OskarDamkjaer/malmodle/issues/new');
+  url.searchParams.set('body', body);
+  return url.href;
+}
+
+el('share').addEventListener('click', share);
+el('sharenative').addEventListener('click', shareNative);

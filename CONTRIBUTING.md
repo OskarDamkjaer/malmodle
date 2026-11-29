@@ -197,7 +197,7 @@ API: the post is refused, and the end screen leaves the comparison out.
 
 A player gets a new build the next time they open the site: the page switches
 to it and reloads if nothing has been answered since it loaded, or else once
-it is hidden (`app/sw.js`, and the handshake at the top of `app/app.js`).
+it is hidden (`app/sw.js`, and the handshake in `app/boot.mts`).
 
 `.github/workflows/watch.yml` checks the live site: that the page and
 `quiz.json` load, that the Worker answers a bad post with 400, that the live

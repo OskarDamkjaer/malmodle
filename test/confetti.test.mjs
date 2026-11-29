@@ -1,7 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { chromium, launch } from './browser.mjs';
+import { built } from '../scripts/lib/strip.mts';
 
 const ORIGIN = 'http://confetti.test';
 const browser = chromium ? await launch().catch(() => null) : null;
@@ -15,7 +15,7 @@ async function open(options = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 700 }, deviceScaleFactor: 2, ...options });
   await context.route(`${ORIGIN}/**`, (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path === '/confetti.js') return route.fulfill({ contentType: 'text/javascript', body: readFileSync('app/confetti.js') });
+    if (path === '/confetti.js') return route.fulfill({ contentType: 'text/javascript', body: built('app/confetti.ts') });
     return route.fulfill({ contentType: 'text/html', body: '<!doctype html><style>.confetti { position: fixed; inset: 0; width: 100%; height: 100%; }</style><body></body>' });
   });
   const page = await context.newPage();

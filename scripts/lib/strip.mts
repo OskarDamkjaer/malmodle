@@ -15,7 +15,9 @@ export const typedName = (file: string): string | null => {
   return end ? `${file.slice(0, -end.length)}${TYPED[end]}` : null;
 };
 
-export const isTyped = (file: string): boolean => END.test(file) && !file.endsWith('.d.ts') && !file.endsWith('.d.mts');
+export const declares = (file: string): boolean => file.endsWith('.d.ts') || file.endsWith('.d.mts');
+
+export const isTyped = (file: string): boolean => END.test(file) && !declares(file);
 
 export const untyped = (source: string): string => stripTypeScriptTypes(source, { mode: 'strip' });
 

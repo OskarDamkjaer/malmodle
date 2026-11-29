@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, rmSync, statSync, readdirSync, readFileS
 import { resolve, join } from 'node:path';
 import { MOUNTS, MOVED, movedPage } from './lib/site.mts';
 import { codeHash, mapHash, stampWorker } from './lib/stamp.mts';
-import { built, builtName, isTyped } from './lib/strip.mts';
+import { built, builtName, declares, isTyped } from './lib/strip.mts';
 import { arg } from './lib/args.mts';
 
 const out = arg('--out', 'build/site');
@@ -33,6 +33,7 @@ for (const m of MOUNTS) {
 for (const entry of readdirSync(tmp, { recursive: true, withFileTypes: true })) {
   const file = join(entry.parentPath, entry.name);
   if (!entry.isFile() || entry.parentPath.includes('vendor')) continue;
+  if (declares(file)) { rmSync(file); continue; }
   const body = built(file);
   if (isTyped(file)) rmSync(file);
   if (typeof body === 'string') writeFileSync(builtName(file), body);
