@@ -56,7 +56,7 @@ jobs:
       - name: Build the map data
         if: steps.release.outputs.missing == 'true'
         run: |
-          scripts/build-basemap.sh
+          node scripts/build-basemap.mjs
           node scripts/build-districts.mjs
           node scripts/build-streets.mjs
           node scripts/build-shapes.mjs

@@ -1,5 +1,5 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { distance } from './lib/geo.mjs';
+import { distance } from './lib/geo.mts';
 import { args, readJson } from './lib/args.mts';
 
 const refresh = args.includes('--refresh');

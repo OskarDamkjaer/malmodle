@@ -1,4 +1,4 @@
-import { closest } from './geo.mjs';
+import { closest } from './geo.mts';
 import type { Option, Position } from '../types/game.ts';
 
 type Tile = { z: number, x: number, y: number };

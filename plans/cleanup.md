@@ -82,10 +82,9 @@ Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
       and `questions` is typed with them. A typed module is the JavaScript it
       was: without its types it differs from before only by blanks.
 - [x] The pure modules are typed: `daily`, `crowd`, `tiles` and
-      `bygg/handmade`. `geo` and the scripts that
-      build the map data stay as they are, with their types written beside
-      them: they name the map data's release, so changing them rebuilds it
-      from fresh OpenStreetMap data.
+      `bygg/handmade`, and `geo` and the scripts that
+      build the map data, which waited for the OpenStreetMap they read to
+      be pinned (`plans/map-data.md`).
 - [x] The Worker is typed, against the few parts of Cloudflare it uses,
       written out in `types/worker.ts`.
 - [x] `scripts/lib` is typed, with the shapes of the data files in
@@ -191,5 +190,4 @@ For the owner. Each is in a doc and rests on something outside the repo.
   `plans/freeze.md`. Planned, not built, and waits for the nightly release.
 - Map data that is built the same twice: the OpenStreetMap extract pinned,
   the Check building the map data, and types for `geo` and the build
-  scripts. `plans/map-data.md`. The extract is pinned and the Check builds;
-  the types are planned.
+  scripts. `plans/map-data.md`. Built; what is open is in the plan.

@@ -2,6 +2,6 @@
   "entry": ["app/app.ts", "app/sw.js", "bygg/builder.ts", "dev/*.js", "scripts/*.mjs", "test/**/*.mjs"],
   "project": ["app/**/*.{ts,mts,mjs,js}", "bygg/**/*.{js,ts,mts}", "dev/**/*.js", "worker/**/*.mts", "scripts/**/*.{mjs,mts}", "types/**/*.ts", "test/**/*.mjs"],
   "ignoreBinaries": ["osmium"],
-  "ignoreIssues": { "scripts/lib/geo.mjs": ["exports"] },
+  "ignoreIssues": { "scripts/lib/geo.mts": ["exports"] },
   "paths": { "/bygg/*": ["bygg/*"], "/dev/*": ["dev/*"], "/*": ["app/*"] }
 }

@@ -1,7 +1,7 @@
 import { Map, addProtocol } from '/vendor/maplibre-gl.mjs';
 import { BAND_COLORS, GROUP, SHOWN_GAP, dailySet, dateKey, issue, laterKey } from '/daily.mts';
 import { TYPES, formatDistance } from '/questions.mts';
-import { bounds } from '/geo.mjs';
+import { bounds } from '/geo.mts';
 import { applyPalette, setupLayers, show } from '/map.ts';
 import { LEVELS, addFalloff, reach } from '/bygg/falloff.js';
 import { unpack } from '/bygg/handmade.mts';

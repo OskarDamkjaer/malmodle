@@ -38,7 +38,7 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   - `questions.mts`: the question types (`TYPES`): how each is built, asked, shown and graded.
   - `daily.mts`: the day's set from the date, the deal and the share text. `saved.mts`: the saved round.
   - `dom.mts`: an element by its id. `storage.mts`: every storage key, and storage that may fail.
-  - `geo.mjs`: distances and containment.
+  - `geo.mts`: distances and containment.
   - `tiles.mts`: the streets read from the map's own tiles.
   - `crowd.mts`: the day's numbers as the end screen reads them, and what unlocks the builder.
   - `crowd-view.ts`: the comparison card on the end screen. `chart.mts`: its chart.
@@ -58,7 +58,7 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   `handmade.mts` stores a day sent in, `migrations/` is the schema.
 - `learn/`, `places/`, `landmarks/`, `config/`: the data. `CONTRIBUTING.md` says what each file holds.
 - `scripts/`: the build, the local server and the commands above. `scripts/lib/` is what they share,
-  and `scripts/lib/quiz/` the steps of `build-quiz.mjs`.
+  `scripts/lib/quiz/` the steps of `build-quiz.mjs`, and `scripts/lib/map/` those of the map data.
 - `dev/`: pages for looking at things, served only by `serve.mjs`:
   `/dev/crowd.html`, `/dev/week.html`, `/dev/frame.html`, `/dev/review.html`.
 - `test/`: `*.test.mjs` is the Check, `live/` checks a deployed site, `ahead/` plays the coming week.
@@ -66,7 +66,7 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   `plans/cleanup.md` is the plan under way and holds what is left to do.
 - `.claude/skills/review-days`: takes the days players sent in to a pull request.
 
-`questions.mts`, `daily.mts`, `crowd.mts`, `geo.mjs` and `bygg/handmade.mts` are
+`questions.mts`, `daily.mts`, `crowd.mts`, `geo.mts` and `bygg/handmade.mts` are
 pure and tested without a browser. To add a question type, add it to `TYPES`
 and give it slots in `plan` in `daily.mts`.
 
@@ -107,7 +107,7 @@ or a browser skip instead of failing, so a green run can be an empty one.
 In a web session `.claude/hooks/session-start.sh` runs `prepare.mjs`, so
 nothing should skip but Firefox and WebKit in `test/browsers.test.mjs`, which
 the sandbox cannot download and the Check runs. Do not run the heavy pipeline
-there (`build-basemap.sh`, `build-districts.mjs`, `build-streets.mjs`,
+there (`build-basemap.mjs`, `build-districts.mjs`, `build-streets.mjs`,
 `build-shapes.mjs`): it needs osmium, Java and hosts the sandbox cannot reach.
 
 ## Conventions

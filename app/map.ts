@@ -1,5 +1,5 @@
 import { Marker } from './vendor/maplibre-gl.mjs';
-import { around, bounds, union } from './geo.mjs';
+import { around, bounds, union } from './geo.mts';
 import { PALETTE, paintFor } from './palette.mts';
 import type { Box, Geometry, Item, Position } from '../types/game.ts';
 

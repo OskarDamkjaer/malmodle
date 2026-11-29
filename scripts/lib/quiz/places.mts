@@ -1,5 +1,5 @@
-import { contains, metersBetween } from '../../../app/geo.mjs';
-import { interiorPoint } from '../geo.mjs';
+import { contains, metersBetween } from '../../../app/geo.mts';
+import { interiorPoint } from '../geo.mts';
 import { roundCoords, shapeOr, simplifyPolygonal } from './shapes.mts';
 import type { Geometry, Item, Position, Region } from '../../../types/game.ts';
 import type { District, Pending, PlaceEntry, Places, Shapes, Spot } from '../../../types/data.ts';

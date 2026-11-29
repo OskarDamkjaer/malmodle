@@ -4,7 +4,7 @@ import { register } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LAUNCH, dailySet, dateKey, lasting, laterKey, settled } from '../app/daily.mts';
-import { metersBetween } from '../app/geo.mjs';
+import { metersBetween } from '../app/geo.mts';
 import { localD1 } from './lib/d1.mts';
 import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';

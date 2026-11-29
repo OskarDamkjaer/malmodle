@@ -1,4 +1,4 @@
-import { closest, contains, distanceTo, gap, meanDistance, metersBetween, offset, radius } from './geo.mjs';
+import { closest, contains, distanceTo, gap, meanDistance, metersBetween, offset, radius } from './geo.mts';
 import type { BuildInput, Built, Decoy, Geometry, Item, Kind, Option, Own, Position, Prompt, Result, Rng, Showing, Side, View } from '../types/game.ts';
 
 type Choice = Built & { options: string[] };

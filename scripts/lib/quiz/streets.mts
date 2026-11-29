@@ -1,5 +1,5 @@
-import { metersBetween } from '../../../app/geo.mjs';
-import { bboxGap, bboxOf, distance } from '../geo.mjs';
+import { metersBetween } from '../../../app/geo.mts';
+import { bboxGap, bboxOf, distance } from '../geo.mts';
 import { layerFeatures, tiles } from '../pmtiles.mjs';
 import { roundCoords, simplifyLine } from './shapes.mts';
 import type { Geometry, Item, Position } from '../../../types/game.ts';

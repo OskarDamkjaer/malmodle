@@ -1,5 +1,5 @@
-import { closest } from '../../../app/geo.mjs';
-import { interiorPoint } from '../geo.mjs';
+import { closest } from '../../../app/geo.mts';
+import { interiorPoint } from '../geo.mts';
 import type { Geometry, Position } from '../../../types/game.ts';
 import type { Polygonal, Shape } from '../../../types/data.ts';
 
