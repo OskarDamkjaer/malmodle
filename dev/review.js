@@ -1,4 +1,4 @@
-import { lasting, laterKey, settled } from '/daily.mjs';
+import { lasting, laterKey, settled } from '/daily.mts';
 import { FOOD_MOST, GROUP_NAMES, TYPE_NAMES, WHAT, assemble, flags, typical } from '/bygg/handmade.mjs';
 
 const el = (id) => document.getElementById(id);

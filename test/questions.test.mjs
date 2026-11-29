@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAX_SCORE, NEAR_SCORE, TYPES, answerOf, distanceScore, falloff, formatDistance, nearScore, readMore, tappedOn } from '../app/questions.mts';
-import { dailySet, laterKey, random } from '../app/daily.mjs';
-import { band } from '../app/daily.mjs';
+import { dailySet, laterKey, random } from '../app/daily.mts';
+import { band } from '../app/daily.mts';
 import { fixture } from './fixture.mjs';
 
 const items = fixture();

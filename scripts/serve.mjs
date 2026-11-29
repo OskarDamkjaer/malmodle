@@ -8,7 +8,7 @@ import { shiftClock } from './lib/clock.mjs';
 import { built, sourceFor } from './lib/strip.mjs';
 import { localD1 } from './lib/d1.mjs';
 import { localR2 } from './lib/r2.mjs';
-import { dailySet, dateKey, random, setId } from '../app/daily.mjs';
+import { dailySet, dateKey, random, setId } from '../app/daily.mts';
 import worker from '../worker/index.mjs';
 import { catchUp } from '../worker/live.mjs';
 

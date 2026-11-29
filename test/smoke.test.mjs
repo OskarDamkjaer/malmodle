@@ -2,9 +2,9 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync, utimesSync } from 'node:fs';
 import { PALETTE } from '../app/palette.mts';
-import { SAVE_KEY, dailySet, guestDay, laterKey } from '../app/daily.mjs';
+import { SAVE_KEY, dailySet, guestDay, laterKey } from '../app/daily.mts';
 import { TYPES } from '../app/questions.mts';
-import { BUILDER_KEY, unlockedText } from '../app/crowd.mjs';
+import { BUILDER_KEY, unlockedText } from '../app/crowd.mts';
 import { chromium, clockOn, guess, launch, playThrough, serve, underway } from './browser.mjs';
 
 const NEEDED = ['build/style.json', 'build/data/quiz.json', 'build/data/quiz-all.json', 'data/cache/malmo.pmtiles', 'app/vendor/maplibre-gl.mjs', 'app/glyphs', 'app/sprite'];

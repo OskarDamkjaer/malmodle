@@ -1,4 +1,4 @@
-import { random } from '/daily.mjs';
+import { random } from '/daily.mts';
 import { NEAR_SCORE, MAX_SCORE, TYPES, distanceScore } from '/questions.mts';
 
 export const sum = (xs) => xs.reduce((a, b) => a + b, 0);

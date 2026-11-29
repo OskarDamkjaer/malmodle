@@ -1,4 +1,4 @@
-import { LAUNCH, dailySet, laterKey, setId } from '../../app/daily.mjs';
+import { LAUNCH, dailySet, laterKey, setId } from '../../app/daily.mts';
 
 export const PLAYED = 'learn/played.json';
 

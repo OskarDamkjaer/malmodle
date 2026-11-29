@@ -1,5 +1,5 @@
 import { Map, addProtocol } from '/vendor/maplibre-gl.mjs';
-import { BAND_COLORS, GROUP, SHOWN_GAP, dailySet, dateKey, issue, laterKey } from '/daily.mjs';
+import { BAND_COLORS, GROUP, SHOWN_GAP, dailySet, dateKey, issue, laterKey } from '/daily.mts';
 import { TYPES, formatDistance } from '/questions.mts';
 import { bounds } from '/geo.mjs';
 import { applyPalette, setupLayers, show } from '/map.js';

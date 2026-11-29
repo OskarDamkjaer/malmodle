@@ -1,4 +1,4 @@
-import { SAVE_KEY } from '/daily.mjs';
+import { SAVE_KEY } from '/daily.mts';
 
 const SIZES = [['phone', 'Telefon', 390, 844], ['small', 'Liten telefon', 375, 667], ['tablet', 'Platta', 1100, 800], ['desktop', 'Dator', 1440, 900]];
 

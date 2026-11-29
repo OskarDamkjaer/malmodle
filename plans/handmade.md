@@ -16,7 +16,7 @@ a day that was sent in, which gives it a date, and releases it.
 - **Hosted, and earned.** The page is part of the site at malmodle.se/bygg.
   The end screen links to it once the player has a full 1000, has played
   fifteen days in a row or every tenth after that, or is in the top percent of a day with at least a
-  hundred players (`UNLOCK` in `app/crowd.mjs`). The link is shown only on
+  hundred players (`UNLOCK` in `app/crowd.mts`). The link is shown only on
   the day that happens, in a highlight under the score and the comparison
   that says why, and is gone the next day until it is earned again. The
   streak comes back with each posted result, counted back a day at a time by
@@ -48,7 +48,7 @@ a day that was sent in, which gives it a date, and releases it.
   the first question points at an area, and a table of how many areas,
   streets and places a day has and of which types, with the restaurants
   among the places, beside the ranges the game deals. It is worked out from
-  the splits and mixes `plan` in `daily.mjs` uses, with the builder's own
+  the splits and mixes `plan` in `daily.mts` uses, with the builder's own
   ranges for the places (`bygg/handmade.mjs`), and a test checks that every day
   the game plans for itself is usual. A count is marked only when it is over
   its range, or under it once the day has ten questions, and nothing unusual
@@ -167,7 +167,7 @@ a day that was sent in, which gives it a date, and releases it.
   played, or a neighbour that has not joined by then, gives another question,
   and `take` then refuses the date and names the questions.
 - **Opened from an older version of the game.** A browser whose offline
-  worker predates the builder serves it the old `daily.mjs`, and the page
+  worker predates the builder serves it the old `daily.mts`, and the page
   fails until the game has updated.
 - **Knowing a day came in.** `scripts/handmade.mjs` lists what is there.
   Nothing says when something new arrives.

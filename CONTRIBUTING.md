@@ -32,7 +32,7 @@ game at a phone's, a tablet's or a desktop's size) and `/dev/review.html`
 ## The day builder
 
 `/bygg/` is the day builder, also at malmodle.se/bygg. The end screen links to
-it on a day a player earns it (`UNLOCK` in `app/crowd.mjs`). A finished day
+it on a day a player earns it (`UNLOCK` in `app/crowd.mts`). A finished day
 is sent to the Worker, which stores it in the `handmade` table under the same
 player key as that browser's results. The builder stays out of the offline
 worker and out of the name of the game's code cache, so changing it never

@@ -34,10 +34,10 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
 
 - `app/`: the game, loaded by the browser as written, less its types.
   - `questions.mts`: the question types (`TYPES`): how each is built, asked, shown and graded.
-  - `daily.mjs`: the day's set from the date, the deal, the saved round and the share text.
+  - `daily.mts`: the day's set from the date, the deal, the saved round and the share text.
   - `geo.mjs`: distances and containment.
   - `tiles.mjs`: the streets read from the map's own tiles.
-  - `crowd.mjs`: the day's numbers as the end screen reads them, and what unlocks the builder.
+  - `crowd.mts`: the day's numbers as the end screen reads them, and what unlocks the builder.
   - `crowd-view.js`: the comparison card on the end screen.
   - `map.js`: layers, labels, framing and the pin. `palette.mts`: the colours of the map.
   - `app.js`: boot, the offline worker's handshake, and the screens. `sw.js`: the offline worker.
@@ -55,9 +55,9 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   `plans/cleanup.md` is the plan under way and holds what is left to do.
 - `.claude/skills/review-days`: takes the days players sent in to a pull request.
 
-`questions.mts`, `daily.mjs`, `crowd.mjs`, `geo.mjs` and `bygg/handmade.mjs` are
+`questions.mts`, `daily.mts`, `crowd.mts`, `geo.mjs` and `bygg/handmade.mjs` are
 pure and tested without a browser. To add a question type, add it to `TYPES`
-and give it slots in `plan` in `daily.mjs`.
+and give it slots in `plan` in `daily.mts`.
 
 ## What must hold
 

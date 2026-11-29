@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { dailySet, laterKey } from '../app/daily.mjs';
+import { dailySet, laterKey } from '../app/daily.mts';
 import { APART, WEEKDAY, fitTogether, problems, schedule, weekdayOf } from '../scripts/lib/made.mjs';
 
 const QUIZ = 'build/data/quiz.json';

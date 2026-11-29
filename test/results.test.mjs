@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { parseResult, playerKey, postResult } from '../worker/results.mjs';
 import { catchUp, fileKey } from '../worker/live.mjs';
 import { localR2 } from '../scripts/lib/r2.mjs';
-import { FEWEST_TO_RANK, UNLOCK, summarize, tally } from '../app/crowd.mjs';
+import { FEWEST_TO_RANK, UNLOCK, summarize, tally } from '../app/crowd.mts';
 import { localD1 } from '../scripts/lib/d1.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import worker from '../worker/index.mjs';
-import { dailySet, laterKey, setId } from '../app/daily.mjs';
+import { dailySet, laterKey, setId } from '../app/daily.mts';
 import { fixture } from './fixture.mjs';
 
 const NOW = Date.parse('2026-10-13T12:00:00Z');

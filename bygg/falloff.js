@@ -1,4 +1,4 @@
-import { BAND_COLORS } from '/daily.mjs';
+import { BAND_COLORS } from '/daily.mts';
 import { distanceScore } from '/questions.mts';
 import { around, bounds, closest } from '/geo.mjs';
 

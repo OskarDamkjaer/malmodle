@@ -1,4 +1,4 @@
-import { dailySet, setId } from '../app/daily.mjs';
+import { dailySet, setId } from '../app/daily.mts';
 
 const QUIZ = '/data/quiz.json';
 const loaded = new WeakMap();

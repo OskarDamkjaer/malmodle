@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ALL_DAY, LIMITS, LONGEST, PER_DAY, parseHandmade, postHandmade } from '../worker/handmade.mjs';
 import { playerKey } from '../worker/results.mjs';
 import { localD1 } from '../scripts/lib/d1.mjs';
-import { dailySet, setId } from '../app/daily.mjs';
+import { dailySet, setId } from '../app/daily.mts';
 import worker from '../worker/index.mjs';
 import { fixture } from './fixture.mjs';
 

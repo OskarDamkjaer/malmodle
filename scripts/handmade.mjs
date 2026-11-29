@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { LAUNCH, dailySet, dateKey, lasting, laterKey, settled } from '../app/daily.mjs';
+import { LAUNCH, dailySet, dateKey, lasting, laterKey, settled } from '../app/daily.mts';
 import { metersBetween } from '../app/geo.mjs';
 import { localD1 } from './lib/d1.mjs';
 import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mjs';

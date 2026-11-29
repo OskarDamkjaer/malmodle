@@ -96,3 +96,15 @@ export interface QuestionType {
   view(q: Built): View;
   grade(q: Built, answer: Position | string, items?: Item[], street?: Item | null): Result;
 }
+
+export type Counts = Record<string, number>;
+export type DayNumbers = { players: number, totals: Counts, questions: Counts[], finished: number[] | null };
+export type You = { total: number, scores: number[], at?: number, streak?: number };
+export type Crowd = {
+  players: number,
+  you: { total: number, scores: number[], above: number, below: number },
+  histogram: number[],
+  totals: number[] | null,
+  atLeast: number[],
+  better: number[],
+};

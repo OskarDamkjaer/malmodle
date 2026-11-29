@@ -19,7 +19,7 @@ and nothing a player notices except new questions.
 
 - A name under a date in `since` in `learn/core.json` joins on that date.
   Every day before it is dealt as if the name were not there
-  (`app/daily.mjs`).
+  (`app/daily.mts`).
 - `learn/played.json` pins the set id of every day played. A test fails if
   the data or the deal changes one, or if a date in `since` or `changes`
   falls on or before the last pinned day, or a made day does that is not

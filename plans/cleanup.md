@@ -81,8 +81,8 @@ Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
 - [x] The shapes everything shares are written once, in `types/game.ts`,
       and `questions` is typed with them. A typed module is the JavaScript it
       was: without its types it differs from before only by blanks.
-- [ ] The pure modules are typed, one pull request each: `questions`,
-      `crowd`, `daily`, `tiles`, `bygg/handmade`. `geo` and the scripts that
+- [ ] The pure modules are typed: `daily` and `crowd` (done), `tiles`,
+      `bygg/handmade`. `geo` and the scripts that
       build the map data stay as they are, with their types written beside
       them: they name the map data's release, so changing them rebuilds it
       from fresh OpenStreetMap data.
@@ -148,7 +148,7 @@ For the owner. Each is in a doc and rests on something outside the repo.
 - The Worker's errors read from Cloudflare into Watch (issue 26).
 - The "Open" sections of the plans as issues, so they are tracked in one place.
 - Faster browser tests: the suite takes four minutes, most of it in the browser.
-- `NBSP` in `app/crowd.mjs` is a plain space, so "30 %" can break over two
+- `NBSP` in `app/crowd.mts` is a plain space, so "30 %" can break over two
   lines. Making it a real one changes what a player sees.
 - Types for `geo` and the map pipeline, in a pull request that is meant to
   rebuild the map data.
