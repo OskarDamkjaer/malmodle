@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dailySet, laterKey } from '../app/daily.mts';
 import { APART, WEEKDAY, fitTogether, problems, schedule, weekdayOf } from '../scripts/lib/made.mts';
+import { readJson } from '../scripts/lib/args.mts';
 
 const QUIZ = 'build/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;
-const quiz = skip ? { items: [], decoys: [] } : JSON.parse(readFileSync(QUIZ, 'utf8'));
+const quiz = skip ? { items: [], decoys: [] } : readJson(QUIZ);
 const FROM = '2027-06-01';
 
 const entryFrom = (day) => ({ by: null, slots: dailySet(quiz.items, day, quiz.decoys, quiz.made).map((q) => ({ target: q.target.name, type: q.type, seed: 1 })) });

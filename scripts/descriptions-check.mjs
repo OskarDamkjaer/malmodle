@@ -1,4 +1,5 @@
-import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { writeFile, readdir } from 'node:fs/promises';
+import { readJson } from './lib/args.mts';
 
 const DIR = 'places/descriptions';
 const MAX = 220;
@@ -55,10 +56,10 @@ async function main() {
   const batches = (await readdir(DIR)).filter((f) => /^[\w-]+\.json$/.test(f) && !/\.(check|verdict)\.json$/.test(f));
   let pass = 0, fail = 0, none = 0;
   for (const f of batches) {
-    const entries = JSON.parse(await readFile(`${DIR}/${f}`, 'utf8'));
+    const entries = readJson(`${DIR}/${f}`);
     const out = [];
     for (const e of entries) {
-      const facts = JSON.parse(await readFile(`places/facts/${slug(e.name)}.json`, 'utf8'));
+      const facts = readJson(`places/facts/${slug(e.name)}.json`);
       const reasons = check(e, facts);
       if (e.text == null) none++;
       else if (reasons.length) fail++;

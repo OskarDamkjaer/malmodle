@@ -3,10 +3,10 @@ import { BAND_COLORS, SET_SIZE, lasting, settled } from '/daily.mts';
 import { MAX_SCORE, TYPES, answerOf, formatDistance, several } from '/questions.mts';
 import { around, bounds, metersBetween, union } from '/geo.mjs';
 import { applyPalette, clear, setupLayers, show, showTap } from '/map.js';
+import { el } from '/dom.mts';
+import { DRAFT_KEY, GUIDE_KEY, VIEW_KEY, playerId, readJson, readText, writeJson, writeText } from '/storage.mts';
 import { LEVELS, reach } from '/bygg/falloff.js';
 import { GROUP_NAMES, LIMITS, TYPE_NAMES, WHAT, another, assemble, flags, pack, proposals, ready, sending, typical, unpack } from '/bygg/handmade.mts';
-
-const el = (id) => document.getElementById(id);
 
 function make(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -20,9 +20,6 @@ function make(tag, props = {}, ...children) {
   return node;
 }
 
-const DRAFT = 'malmodle-bygg';
-const GUIDE_KEY = 'malmodle-bygg-riktlinjer';
-const VIEW_KEY = 'malmodle-bygg-visa';
 const KINDS = { area: 'Områden', street: 'Gator', bridge: 'Broar', landmark: 'Platser' };
 const KIND_ONE = { area: 'område', street: 'gata', bridge: 'bro', landmark: 'plats' };
 const COLOR = { area: '#2b6cb0', street: '#7b3fa6', bridge: '#0f7f7a', landmark: '#a0521d' };
@@ -42,7 +39,6 @@ const TYPE_TIPS = {
 const POOL_COLOR = { decoy: '#6f6a62', long: '#b9b2a5' };
 const SAME_PLACE = 50;
 const DECOY_SAY = 'Kan stå bland svarsalternativen i ”Vad ligger här?”.';
-const PLAYER_KEY = 'malmodle-player';
 const SENT = { 413: 'long', 429: 'many' };
 const SENT_SAY = {
   sending: 'Skickar …',
@@ -125,7 +121,7 @@ const DEFAULT_VIEW = {
 
 function loadView() {
   try {
-    const saved = JSON.parse(localStorage.getItem(VIEW_KEY));
+    const saved = readJson(VIEW_KEY);
     if (!saved) return DEFAULT_VIEW;
     const kept = (group) => Object.fromEntries(Object.entries(DEFAULT_VIEW[group]).map(([k, v]) => [k, typeof saved[group]?.[k] === 'boolean' ? saved[group][k] : v]));
     return { tiers: kept('tiers'), kinds: kept('kinds'), cats: kept('cats'), catsOpen: saved.catsOpen === true };
@@ -141,7 +137,6 @@ let credit = '';
 let dayTitle = '';
 let remark = '';
 let outcome = null;
-let sessionPlayer;
 let entries = [];
 let flagged = [];
 let aboutOpen = false;
@@ -309,7 +304,7 @@ function applyView() {
   for (const id of [...DAY_LAYERS, ...TOP_LAYERS].map((l) => l.id)) visible(id, !playing);
   fade();
   renderFilters();
-  try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch {}
+  writeJson(VIEW_KEY, view);
 }
 
 function fade() {
@@ -767,13 +762,12 @@ function select(i, { moveMap = true } = {}) {
 
 function save() {
   const sent = outcome?.state === 'sent' ? outcome.draft : undefined;
-  try { localStorage.setItem(DRAFT, JSON.stringify({ day: pack({ slots, notes }), credit, title: dayTitle, remark, sent })); } catch {}
+  try { writeJson(DRAFT_KEY, { day: pack({ slots, notes }), credit, title: dayTitle, remark, sent }); } catch {}
   history.replaceState(null, '', slots.length || notes.length ? `#dag=${pack({ slots, notes })}` : location.pathname);
 }
 
 function restore() {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(DRAFT)); } catch {}
+  const saved = readJson(DRAFT_KEY);
   credit = typeof saved?.credit === 'string' ? saved.credit : '';
   dayTitle = typeof saved?.title === 'string' ? saved.title : '';
   remark = typeof saved?.remark === 'string' ? saved.remark : '';
@@ -915,24 +909,6 @@ function renderNotes() {
   }));
   const shown = notes.map((n) => n.at ?? (core.get(n.target) ?? find(n))?.point).filter(Boolean);
   map.getSource('noted').setData(collection(shown.map((point) => feature({ type: 'Point', coordinates: point }, {}))));
-}
-
-function newPlayer() {
-  return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function playerId() {
-  try {
-    let id = localStorage.getItem(PLAYER_KEY);
-    if (!/^[0-9a-f]{32}$/.test(id ?? '')) {
-      id = newPlayer();
-      localStorage.setItem(PLAYER_KEY, id);
-    }
-    return id;
-  } catch {
-    sessionPlayer ??= newPlayer();
-    return sessionPlayer;
-  }
 }
 
 const draft = (player) => JSON.stringify(sending({ slots, entries, notes, name: credit, title: dayTitle, remark, player }));
@@ -1174,7 +1150,7 @@ el('remark').addEventListener('input', (e) => { remark = e.target.value; save();
 el('submit').addEventListener('click', send);
 el('sendopen').addEventListener('click', () => { renderSend(); el('sendbox').showModal(); el('daytitle').focus(); });
 el('sendclose').addEventListener('click', () => el('sendbox').close());
-el('guide').addEventListener('toggle', () => { try { localStorage.setItem(GUIDE_KEY, el('guide').open ? 'open' : 'closed'); } catch {} });
+el('guide').addEventListener('toggle', () => { writeText(GUIDE_KEY, el('guide').open ? 'open' : 'closed'); });
 el('keyshelp').addEventListener('click', toggleKeys);
 map.on('moveend', updateOsm);
 el('undo').addEventListener('click', undo);
@@ -1220,7 +1196,7 @@ addEventListener('keydown', (e) => {
 });
 
 ({ slots, notes } = restore());
-try { el('guide').open = localStorage.getItem(GUIDE_KEY) !== 'closed'; } catch {}
+el('guide').open = readText(GUIDE_KEY) !== 'closed';
 const heads = el('mix').tHead.rows[0].cells;
 heads[1].dataset.tip = 'Hur många frågor av varje slag. Den lilla siffran är vad dagarna brukar ha.';
 heads[2].dataset.tip = TYPE_TIPS.point;

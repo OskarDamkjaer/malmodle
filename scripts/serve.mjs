@@ -11,9 +11,8 @@ import { localR2 } from './lib/r2.mts';
 import { dailySet, dateKey, random, setId } from '../app/daily.mts';
 import worker from '../worker/index.mts';
 import { catchUp } from '../worker/live.mts';
+import { arg, readJson } from './lib/args.mts';
 
-const args = process.argv.slice(2);
-const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const port = Number(arg('--port', 8080));
 const host = arg('--host', '127.0.0.1');
 const root = resolve(process.cwd());
@@ -32,7 +31,7 @@ const env = { DB: db, LIVE: localR2(), LIVE_URL: '/live', ASSETS: assets };
 const ctx = { waitUntil: (promise) => promise.catch((err) => console.error(err)) };
 
 function fakePlayers() {
-  const { items, decoys, made } = JSON.parse(readFileSync('build/data/quiz.json', 'utf8'));
+  const { items, decoys, made } = readJson('build/data/quiz.json');
   const key = dateKey();
   const set = dailySet(items, key, decoys, made);
   const rng = random(set.length);

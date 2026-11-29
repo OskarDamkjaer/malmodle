@@ -1,14 +1,16 @@
 import { Map, AttributionControl, NavigationControl, addProtocol } from './vendor/maplibre-gl.mjs';
-import { BAND_COLORS, PRACTICE, SAVE_KEY, SET_SIZE, band, dailySet, dateKey, guestDay, inPlay, onDay, practiceSet, recall, remember, setId, shareText, carry, arrive, verdict, issue, played } from './daily.mts';
+import { BAND_COLORS, PRACTICE, SET_SIZE, band, dailySet, dateKey, guestDay, inPlay, onDay, practiceSet, setId, shareText, verdict, issue } from './daily.mts';
+import { arrive, carry, played, recall, remember } from './saved.mts';
 import { crowdCard } from './crowd-view.js';
-import { BUILDER_KEY, POSTED_KEY, RETRY, counted, pollDelay, posted, recentOthers, summarize, unlockedText, unlocks } from './crowd.mts';
+import { RETRY, counted, pollDelay, posted, recentOthers, summarize, unlockedText, unlocks } from './crowd.mts';
 import { TYPES, answerOf, formatDistance, readMore, several, MAX_SCORE } from './questions.mts';
 import { namedLines, streetNear, tileAt } from './tiles.mts';
+import { el, hide, reveal } from './dom.mts';
+import { BUILDER_KEY, GREETED_KEY, MAP_CACHE, POSTED_KEY, RESCUED_KEY, SAVE_KEY, forget, playerId, readJson, readText, writeJson, writeText } from './storage.mts';
 import {
   applyPalette, clear, clearPin, frameHome, frameItems, frameReveal, glowScored, hideLabels, pickScored, pinAt, placePin, setupLayers, show, showScored, showTap,
 } from './map.js';
 
-const el = (id) => document.getElementById(id);
 const boot = el('boot');
 let splashGone;
 const booted = new Promise((resolve) => { splashGone = resolve; });
@@ -18,23 +20,17 @@ const wide = matchMedia('(min-width: 760px)');
 
 const HOME = 'malmodle.se';
 const STUCK = 20000;
-const RESCUED_KEY = 'malmodle-rescued';
-const GREETED_KEY = 'malmodle-greeted';
 const workers = 'serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)) ? navigator.serviceWorker : null;
 const controlled = Boolean(workers?.controller);
 let watch;
 
-function rescued() {
-  try { return Boolean(sessionStorage.getItem(RESCUED_KEY)); } catch { return true; }
-}
-
 async function rescue() {
-  if (!workers.controller || rescued()) return;
-  try { sessionStorage.setItem(RESCUED_KEY, '1'); } catch { return; }
+  if (!workers.controller || readText(RESCUED_KEY, true)) return;
+  if (!writeText(RESCUED_KEY, '1', true)) return;
   console.warn('boot: stuck with the offline worker, starting over without it');
   try {
     for (const reg of await workers.getRegistrations()) await reg.unregister();
-    for (const key of await caches.keys()) if (!key.startsWith('malmo-map')) await caches.delete(key);
+    for (const key of await caches.keys()) if (!key.startsWith(MAP_CACHE)) await caches.delete(key);
   } catch (err) {
     console.warn('boot:', err);
   }
@@ -48,7 +44,7 @@ function stir() {
 
 function settled() {
   clearTimeout(watch);
-  try { sessionStorage.removeItem(RESCUED_KEY); } catch {}
+  forget(RESCUED_KEY, true);
 }
 
 function fail(what, err) {
@@ -189,9 +185,6 @@ const current = () => set[index];
 const typeOf = (q) => TYPES[q.type];
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 
-function hide(...ids) { for (const id of ids) el(id).hidden = true; }
-function reveal(...ids) { for (const id of ids) el(id).hidden = false; }
-
 function renderDots() {
   const dots = el('dots');
   dots.replaceChildren();
@@ -221,39 +214,29 @@ function resume() {
   practicing = null;
   const questions = dailySet(items, key, decoys, made);
   const answered = recall(arrived(questions), key, questions);
-  if (!answered.length) forget();
+  if (!answered.length) forget(SAVE_KEY);
   try {
     play(questions, answered);
   } catch (err) {
     console.error(err);
-    forget();
+    forget(SAVE_KEY);
     play(questions);
   }
 }
 
-function loadSaved() {
-  try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; }
-}
-
 function arrived(questions) {
-  const saved = loadSaved();
+  const saved = readJson(SAVE_KEY);
   const code = new URLSearchParams(location.hash.slice(1)).get('runda');
   if (!code) return saved;
   history.replaceState(null, '', location.pathname + location.search);
   const round = arrive(saved, code, key, questions);
-  if (round !== saved) try { localStorage.setItem(SAVE_KEY, JSON.stringify(round)); } catch {}
+  if (round !== saved) writeJson(SAVE_KEY, round);
   return round;
-}
-
-function forget() {
-  try { localStorage.removeItem(SAVE_KEY); } catch {}
 }
 
 function save(finished) {
   if (practicing) return;
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(remember(loadSaved(), { key, set, results, finished })));
-  } catch {}
+  try { writeJson(SAVE_KEY, remember(readJson(SAVE_KEY), { key, set, results, finished })); } catch {}
 }
 
 function practise(kind) {
@@ -287,9 +270,7 @@ function play(questions, answered = []) {
 const maker = () => (!practicing && made?.[key]) || null;
 const makerName = () => maker().by ?? 'en spelare';
 
-function greeted() {
-  try { return sessionStorage.getItem(GREETED_KEY) === key; } catch { return false; }
-}
+const greeted = () => readText(GREETED_KEY, true) === key;
 
 function greet() {
   phase = 'greeting';
@@ -316,7 +297,7 @@ function ask() {
   const type = typeOf(q);
   const { title, detail } = type.prompt(q);
   phase = 'asking';
-  if (maker()) try { sessionStorage.setItem(GREETED_KEY, key); } catch {}
+  if (maker()) writeText(GREETED_KEY, key, true);
   clear();
   renderDots();
   el('detail').textContent = detail ?? '';
@@ -667,42 +648,17 @@ function finish() {
   el(practicing ? 'again' : 'share').focus({ preventScroll: true });
 }
 
-function unlocked() {
-  try { return JSON.parse(localStorage.getItem(BUILDER_KEY)); } catch { return null; }
-}
-
 function unlock(why, streak) {
-  if (!why || unlocked()?.day === key) return;
-  try { localStorage.setItem(BUILDER_KEY, JSON.stringify({ why, day: key, ...(why === 'streak' && { streak }) })); } catch {}
+  if (!why || readJson(BUILDER_KEY)?.day === key) return;
+  writeJson(BUILDER_KEY, { why, day: key, ...(why === 'streak' && { streak }) });
   renderBuilder();
 }
 
 function renderBuilder() {
-  const got = unlocked();
+  const got = readJson(BUILDER_KEY);
   const today = !practicing && got?.day === key;
   el('builder').hidden = !today;
   el('builderwhy').textContent = today ? unlockedText(got.why, got.streak) : '';
-}
-
-const PLAYER_KEY = 'malmodle-player';
-let sessionPlayer;
-
-function newPlayer() {
-  return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function playerId() {
-  try {
-    let id = localStorage.getItem(PLAYER_KEY);
-    if (!/^[0-9a-f]{32}$/.test(id ?? '')) {
-      id = newPlayer();
-      localStorage.setItem(PLAYER_KEY, id);
-    }
-    return id;
-  } catch {
-    sessionPlayer ??= newPlayer();
-    return sessionPlayer;
-  }
 }
 
 const PATIENCE = 1500;
@@ -738,17 +694,13 @@ async function postResult(body) {
 }
 
 async function ownResult(day, id, scores) {
-  let saved = null;
-  try { saved = posted(JSON.parse(localStorage.getItem(POSTED_KEY)), day, id); } catch {}
+  const saved = posted(readJson(POSTED_KEY), day, id);
   if (saved) {
     const file = await fetchDay(saved.poll);
     if (counted(saved, file)) return { you: saved.you, poll: saved.poll, day: file };
   }
   const reply = await postResult(JSON.stringify({ day, set: id, player: playerId(), scores }));
-  if (reply?.poll) {
-    const mine = { day, set: id, you: reply.you, poll: reply.poll, players: reply.day.players };
-    try { localStorage.setItem(POSTED_KEY, JSON.stringify(mine)); } catch {}
-  }
+  if (reply?.poll) writeJson(POSTED_KEY, { day, set: id, you: reply.you, poll: reply.poll, players: reply.day.players });
   return reply;
 }
 
@@ -778,7 +730,7 @@ async function compare() {
     });
     el('crowd').replaceChildren(card.node);
     const names = set.map((q) => q.target.name);
-    const tries = played(loadSaved(), key, set).slice(1);
+    const tries = played(readJson(SAVE_KEY), key, set).slice(1);
     const settled = () => {
       if (turn !== comparing) return;
       chartSettled = true;

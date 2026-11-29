@@ -1,8 +1,8 @@
 import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { readJson } from './lib/args.mts';
 
 const DIR = 'places/factcheck';
 
-const json = async (file) => JSON.parse(await readFile(file, 'utf8'));
 const indentOf = (text) => /\n( +)/.exec(text)?.[1].length ?? 2;
 
 async function rewrite(file, update) {
@@ -34,9 +34,9 @@ async function main() {
   const files = (await readdir(DIR)).filter((f) => /^out-\d+\.json$/.test(f));
   const batches = (await readdir(DIR)).filter((f) => /^batch-\d+\.json$/.test(f));
   const kinds = new Map();
-  for (const f of batches) for (const e of await json(`${DIR}/${f}`)) kinds.set(e.name, e);
+  for (const f of batches) for (const e of await readJson(`${DIR}/${f}`)) kinds.set(e.name, e);
   const results = new Map();
-  for (const f of files) for (const r of await json(`${DIR}/${f}`)) results.set(r.name, r);
+  for (const f of files) for (const r of await readJson(`${DIR}/${f}`)) results.set(r.name, r);
 
   const counts = { ok: 0, fix: 0, remove: 0 };
   const warnings = [];

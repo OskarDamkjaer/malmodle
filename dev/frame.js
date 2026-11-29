@@ -1,10 +1,10 @@
-import { SAVE_KEY } from '/daily.mts';
+import { el } from '/dom.mts';
+import { SAVE_KEY, forget } from '/storage.mts';
 
 const SIZES = [['phone', 'Telefon', 390, 844], ['small', 'Liten telefon', 375, 667], ['tablet', 'Platta', 1100, 800], ['desktop', 'Dator', 1440, 900]];
 
 let size = SIZES.find(([id]) => id === new URLSearchParams(location.search).get('size'))?.[0] ?? SIZES[0][0];
 
-const el = (id) => document.getElementById(id);
 const frame = el('frame');
 
 function fit() {
@@ -30,7 +30,7 @@ function render() {
 }
 
 el('restart').addEventListener('click', () => {
-  try { localStorage.removeItem(SAVE_KEY); } catch {}
+  forget(SAVE_KEY);
   frame.contentWindow.location.reload();
 });
 addEventListener('resize', fit);

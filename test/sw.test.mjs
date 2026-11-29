@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { stampWorker } from '../scripts/lib/stamp.mts';
+import { builtName, sourceFor } from '../scripts/lib/strip.mts';
+import { MAP_CACHE } from '../app/storage.mts';
 
 const ORIGIN = 'https://malmodle.se';
 const OLD = 'malmo-code-000000000000';
@@ -212,4 +214,21 @@ test('taking over clears the old version and keeps the map', async () => {
   assert.ok(!store.has(OLD));
   assert.ok(store.has(NEW));
   assert.equal(await next.cachedText('/malmo.pmtiles', 'malmo-map-222222222222'), 'tiles');
+});
+
+test('the worker caches every module the page loads, and names the map cache as the page does', () => {
+  const text = readFileSync('app/sw.js', 'utf8');
+  const listed = new Set([...text.matchAll(/'(\/[^']*)'/g)].map((m) => m[1]));
+  const seen = new Set();
+  const walk = (url) => {
+    if (seen.has(url)) return;
+    seen.add(url);
+    if (url.startsWith('/vendor/')) return;
+    const code = readFileSync(sourceFor(`app${url}`), 'utf8');
+    for (const [, path] of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)['"]\.(\/[^'"]+)['"]/g)) walk(builtName(path));
+  };
+  walk('/app.js');
+  assert.ok(seen.size > 8);
+  assert.deepEqual([...seen].filter((url) => !listed.has(url)), []);
+  assert.ok(text.includes(`const MAP = '${MAP_CACHE}';`));
 });

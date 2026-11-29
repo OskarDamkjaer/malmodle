@@ -97,10 +97,11 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
 
 ### 4. The large files
 
-- [ ] Small helpers that are written many times are written once: element
+- [x] Small helpers that are written many times are written once: element
       lookup, storage that may fail, script arguments, reading JSON. Storage
-      and cache names sit in one place.
-- [ ] `dealer` in `daily` is taken apart into named steps, the proof unchanged.
+      and cache names sit in one place. The offline worker cannot import, so
+      it names its caches itself, and a test holds that the page agrees.
+- [x] `dealer` in `daily` is taken apart into named steps, the proof unchanged.
 - [ ] `app.js` is split into boot and offline worker, round state, and the
       screens, each typed as it moves.
 - [ ] `chart` in `crowd-view.js` is split into its drawing, its reading by

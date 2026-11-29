@@ -1,8 +1,8 @@
 import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { readJson } from './lib/args.mts';
 
 const DIR = 'places/descriptions';
 
-const json = async (file) => JSON.parse(await readFile(file, 'utf8'));
 const indentOf = (text) => /\n( +)/.exec(text)?.[1].length ?? 2;
 const exists = (file) => readFile(file).then(() => true, () => false);
 
@@ -26,17 +26,17 @@ async function main() {
   const tried = new Set();
   for (const f of (await readdir(DIR)).filter((f) => /^[\w-]+\.json$/.test(f) && !/\.(check|verdict)\.json$/.test(f))) {
     const base = f.replace(/\.json$/, '');
-    const entries = await json(`${DIR}/${f}`);
-    const checks = new Map((await exists(`${DIR}/${base}.check.json`) ? await json(`${DIR}/${base}.check.json`) : []).map((c) => [c.name, c]));
-    const verdicts = new Map((await exists(`${DIR}/${base}.verdict.json`) ? await json(`${DIR}/${base}.verdict.json`) : []).map((v) => [v.name, v]));
+    const entries = await readJson(`${DIR}/${f}`);
+    const checks = new Map((await exists(`${DIR}/${base}.check.json`) ? await readJson(`${DIR}/${base}.check.json`) : []).map((c) => [c.name, c]));
+    const verdicts = new Map((await exists(`${DIR}/${base}.verdict.json`) ? await readJson(`${DIR}/${base}.verdict.json`) : []).map((v) => [v.name, v]));
     for (const e of entries) {
       tried.add(e.name);
       if (checks.get(e.name)?.ok && verdicts.get(e.name)?.verdict === 'supported') passed.set(e.name, e);
     }
   }
 
-  const coreDoc = await json('learn/core.json');
-  const pendingDoc = await json('learn/pending.json');
+  const coreDoc = await readJson('learn/core.json');
+  const pendingDoc = await readJson('learn/pending.json');
   const counts = {};
   const tally = (kind, ok) => { counts[kind] ??= [0, 0]; counts[kind][ok ? 0 : 1]++; };
   const apply = (entry, name, field, verifiedField) => {

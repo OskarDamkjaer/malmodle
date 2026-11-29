@@ -1,12 +1,12 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { geocode } from './lib/nominatim.mjs';
+import { args, readJson } from './lib/args.mts';
 
-const args = process.argv.slice(2);
 const refresh = args.includes('--refresh');
 const srcFile = 'landmarks/landmarks.json';
 
-const src = JSON.parse(readFileSync(srcFile, 'utf8'));
-const { bbox } = JSON.parse(readFileSync('config/bbox.json', 'utf8'));
+const src = readJson(srcFile);
+const { bbox } = readJson('config/bbox.json');
 const viewbox = [bbox.west, bbox.south, bbox.east, bbox.north];
 
 const pending = src.landmarks.filter((l) => typeof l.lat !== 'number' || typeof l.lon !== 'number');

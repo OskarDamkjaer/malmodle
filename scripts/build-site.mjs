@@ -3,9 +3,8 @@ import { resolve, join } from 'node:path';
 import { MOUNTS, MOVED, movedPage } from './lib/site.mts';
 import { codeHash, mapHash, stampWorker } from './lib/stamp.mts';
 import { built, builtName, isTyped } from './lib/strip.mts';
+import { arg } from './lib/args.mts';
 
-const args = process.argv.slice(2);
-const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const out = arg('--out', 'build/site');
 
 const missing = MOUNTS.map((m) => m.file ?? m.dir).filter((p) => !existsSync(p));

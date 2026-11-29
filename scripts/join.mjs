@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DECKS, dateKey, laterKey, targetsOn } from '../app/daily.mts';
@@ -6,6 +6,7 @@ import { coreWritten, move, pendingWritten, pick, placesWritten, undescribed } f
 import { LEAD, SOONEST } from './lib/made.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';
 import { buildQuiz, untouched } from './lib/rebuild.mts';
+import { readJson } from './lib/args.mts';
 
 const CORE = 'learn/core.json';
 const PENDING = 'learn/pending.json';
@@ -20,7 +21,6 @@ const named = option('--names');
 const dry = args.includes('--dry');
 const sections = args.filter((a) => a !== '--dry');
 
-const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const dir = mkdtempSync(join(tmpdir(), 'malmodle-join-'));
 
 const build = (name, ...extra) => buildQuiz(join(dir, name), ...extra);
@@ -31,13 +31,13 @@ function run() {
 
   const today = dateKey();
   const before = build('before.json');
-  const played = read(PLAYED).days;
+  const played = readJson(PLAYED).days;
   const days = pin(before, played, today);
   const added = Object.keys(days).length - Object.keys(played).length;
   console.log(`${PLAYED}: ${added} day${added === 1 ? '' : 's'} to pin, ${Object.keys(days).length} in all, through ${today}`);
 
-  const coreDoc = read(CORE);
-  const pendingDoc = read(PENDING);
+  const coreDoc = readJson(CORE);
+  const pendingDoc = readJson(PENDING);
   const picked = pick(pendingDoc, sections, named ? named.split(',').map((n) => n.trim()).filter(Boolean) : []);
   const joining = new Set(Object.values(picked).flat());
 
@@ -46,10 +46,10 @@ function run() {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || laterKey(day, 0) !== day) throw new Error(`${day} is not a date`);
   if (day < soonest) throw new Error(`${day} is too soon: a browser still on the old version would deal the old set, so the first date is ${soonest}`);
 
-  const missing = undescribed(picked, { about: read('learn/about.json'), streets: read('learn/streets.json'), bridges: read('learn/bridges.json'), pending: pendingDoc });
+  const missing = undescribed(picked, { about: readJson('learn/about.json'), streets: readJson('learn/streets.json'), bridges: readJson('learn/bridges.json'), pending: pendingDoc });
   if (missing.length) throw new Error(missing.join('\n'));
 
-  const moved = move({ core: coreDoc, pending: pendingDoc, places: read(PLACES) }, picked, day);
+  const moved = move({ core: coreDoc, pending: pendingDoc, places: readJson(PLACES) }, picked, day);
   const files = {
     [CORE]: coreWritten(moved.core),
     [PENDING]: pendingWritten(moved.pending),

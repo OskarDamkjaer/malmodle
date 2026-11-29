@@ -1,15 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { GROUP, LAUNCH, PRACTICE, PRACTICE_SIZE, SHOWN_GAP, SPACED, dailySet, dateKey, decoysOn, lasting, laterKey, practiceSet, setId } from '../app/daily.mts';
 import { contains, distanceTo } from '../app/geo.mjs';
 import { TYPES } from '../app/questions.mts';
 import { WAIT } from '../scripts/lib/made.mts';
+import { readJson } from '../scripts/lib/args.mts';
 
 const QUIZ = 'build/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;
-const { items, decoys, made } = skip ? { items: [], decoys: [] } : JSON.parse(readFileSync(QUIZ, 'utf8'));
-const core = JSON.parse(readFileSync('learn/core.json', 'utf8')).core;
+const { items, decoys, made } = skip ? { items: [], decoys: [] } : readJson(QUIZ);
+const core = readJson('learn/core.json').core;
 
 test('the app gets exactly the names in core.json', { skip }, () => {
   const expected = Object.values(core).flat().sort();
@@ -17,12 +18,12 @@ test('the app gets exactly the names in core.json', { skip }, () => {
 });
 
 test('no pending name reaches the app', { skip }, () => {
-  const pending = new Set(Object.values(JSON.parse(readFileSync('learn/pending.json', 'utf8'))).flat().map((e) => (typeof e === 'string' ? e : e.name)));
-  assert.equal(JSON.parse(readFileSync('learn/core.json', 'utf8')).pending, undefined);
+  const pending = new Set(Object.values(readJson('learn/pending.json')).flat().map((e) => (typeof e === 'string' ? e : e.name)));
+  assert.equal(readJson('learn/core.json').pending, undefined);
   assert.deepEqual(items.filter((it) => pending.has(it.name)).map((it) => it.name), []);
 });
 
-const played = JSON.parse(readFileSync('learn/played.json', 'utf8')).days;
+const played = readJson('learn/played.json').days;
 const lastPlayed = Object.keys(played).sort().at(-1);
 
 test('every day already played is still the set it was played as', { skip }, () => {
@@ -32,7 +33,7 @@ test('every day already played is still the set it was played as', { skip }, () 
 });
 
 test('a name with a since date joins after the days already played, and is in core.json', { skip }, () => {
-  const since = JSON.parse(readFileSync('learn/core.json', 'utf8')).since ?? {};
+  const since = readJson('learn/core.json').since ?? {};
   const listed = new Set(Object.values(core).flat());
   for (const [day, names] of Object.entries(since)) {
     assert.ok(day > SPACED, day);
@@ -45,7 +46,7 @@ test('a name with a since date joins after the days already played, and is in co
 });
 
 test('a place that changes on a date changes after the spaced deal began, keeping its kind and category', { skip }, () => {
-  const curated = new Map(JSON.parse(readFileSync('places/places.json', 'utf8')).places.map((p) => [p.name, p]));
+  const curated = new Map(readJson('places/places.json').places.map((p) => [p.name, p]));
   for (const it of items.filter((x) => x.changes)) {
     assert.equal(it.kind, 'landmark', it.name);
     assert.deepEqual(it.changes.map((c) => c.on), Object.keys(curated.get(it.name).changes).sort(), it.name);
@@ -67,7 +68,7 @@ test('a day made by hand comes after the spaced deal began and is played as it w
 });
 
 test('a name without a link has none, and every link is a web address', { skip }, () => {
-  const { unlinked } = JSON.parse(readFileSync('learn/sources.json', 'utf8'));
+  const { unlinked } = readJson('learn/sources.json');
   assert.deepEqual(unlinked, [...new Set(unlinked)].sort());
   for (const it of items) {
     if (unlinked.includes(it.name)) assert.equal(it.source, null, it.name);

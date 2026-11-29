@@ -1,11 +1,13 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync, utimesSync } from 'node:fs';
+import { existsSync, statSync, utimesSync } from 'node:fs';
 import { PALETTE } from '../app/palette.mts';
-import { SAVE_KEY, dailySet, guestDay, laterKey } from '../app/daily.mts';
+import { dailySet, guestDay, laterKey } from '../app/daily.mts';
 import { TYPES } from '../app/questions.mts';
-import { BUILDER_KEY, unlockedText } from '../app/crowd.mts';
+import { unlockedText } from '../app/crowd.mts';
+import { BUILDER_KEY, SAVE_KEY } from '../app/storage.mts';
 import { chromium, clockOn, guess, launch, playThrough, serve, underway } from './browser.mjs';
+import { readJson } from '../scripts/lib/args.mts';
 
 const NEEDED = ['build/style.json', 'build/data/quiz.json', 'build/data/quiz-all.json', 'data/cache/malmo.pmtiles', 'app/vendor/maplibre-gl.mjs', 'app/glyphs', 'app/sprite'];
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
@@ -382,7 +384,7 @@ test('the palette is applied to the basemap', { skip }, async () => {
 });
 
 test('a day made by hand thanks its maker by its title before the first question, once, and a full score shows the day builder that day only', { skip }, async () => {
-  const quiz = JSON.parse(readFileSync('build/data/quiz.json', 'utf8'));
+  const quiz = readJson('build/data/quiz.json');
   const key = clock.day;
   const slots = dailySet(quiz.items, key, quiz.decoys).map((q, i) => ({ target: q.target.name, type: q.type, seed: i + 1 }));
   const made = { [key]: { by: 'Kim', title: 'Broarnas dag', slots } };
