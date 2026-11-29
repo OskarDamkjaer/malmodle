@@ -1,8 +1,7 @@
 # Working on Malmödle
 
 How to run it, where the data lives, how the map is built and how the site
-is hosted. [`BRIEF.md`](BRIEF.md) is what the game is meant to be, and
-[`plans/`](plans) holds the reasoning behind the end screen and the backend.
+is hosted. [`plans/`](plans) holds the reasoning behind the end screen and the backend.
 
 ## Running it locally
 

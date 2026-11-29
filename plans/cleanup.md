@@ -60,7 +60,7 @@ Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
 
 ### 2. Docs that can be trusted
 
-- [ ] `BRIEF.md` is removed, and what refers to it follows.
+- [x] `BRIEF.md` is removed, and what refers to it follows.
 - [ ] `CLAUDE.md` holds commands, conventions and where things are, in a line
       each. What a module does is read from the module.
 - [ ] A test runs every command `CLAUDE.md` lists, in its dry form.

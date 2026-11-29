@@ -1,7 +1,8 @@
 # Working in this repo
 
-`BRIEF.md` is what the app is meant to be. `README.md` is for people who
-find the repo, `CONTRIBUTING.md` for working on it.
+What the app is meant to be is what it does: the code and its tests say it.
+`README.md` is for people who find the repo, `CONTRIBUTING.md` for working
+on it.
 
 ## Commands
 
