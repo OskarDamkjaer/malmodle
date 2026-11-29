@@ -39,7 +39,7 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   - `geo.mjs`: distances and containment.
   - `tiles.mts`: the streets read from the map's own tiles.
   - `crowd.mts`: the day's numbers as the end screen reads them, and what unlocks the builder.
-  - `crowd-view.js`: the comparison card on the end screen.
+  - `crowd-view.ts`: the comparison card on the end screen. `chart.mts`: its chart.
   - `map.ts`: layers, labels, framing and the pin. `palette.mts`: the colours of the map.
   - `boot.mts`: the splash, the offline worker's handshake and the map itself. `sw.js`: the offline worker.
   - `round.mts`: the round being played, as every screen reads it.

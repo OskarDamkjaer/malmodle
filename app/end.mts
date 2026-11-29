@@ -1,6 +1,6 @@
 import { booted } from './boot.mts';
 import { recentOthers, summarize, unlockedText, unlocks } from './crowd.mts';
-import { crowdCard } from './crowd-view.js';
+import { crowdCard } from './crowd-view.ts';
 import { BAND_COLORS, PRACTICE, SET_SIZE, band, issue, setId, verdict } from './daily.mts';
 import { el, hide, reveal } from './dom.mts';
 import { offerInstall } from './install.mts';

@@ -1,7 +1,7 @@
 import { dailySet, dateKey, random } from '/daily.mts';
 import { NEAR_SCORE, TYPES } from '/questions.mts';
 import { summarize, tally } from '/crowd.mts';
-import { crowdCard } from '/crowd-view.js';
+import { crowdCard } from '/crowd-view.ts';
 import { rounds, sum } from '/dev/fake.mjs';
 
 let days = [];

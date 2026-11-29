@@ -21,6 +21,7 @@ const CODE_FILES = [
   '/saved.mjs',
   '/crowd.mjs',
   '/crowd-view.js',
+  '/chart.mjs',
   '/confetti.js',
   '/questions.mjs',
   '/tiles.mjs',

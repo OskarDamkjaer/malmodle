@@ -106,8 +106,8 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
       (`boot.mts`), round state (`round.mts`), and the screens (`app.ts`,
       `reveal.mts`, `end.mts` and what it uses), each typed as it moved.
       `map.ts` and `confetti.ts` are typed too.
-- [ ] `chart` in `crowd-view.js` is split into its drawing, its reading by
-      hover and keyboard, and its states.
+- [x] The chart on the comparison card is split into its drawing, its
+      reading by hover and keyboard, and its states, in `app/chart.mts`.
 - [ ] `builder.js` is split the same way, and its colours come from variables.
 
 Checkpoint: a release by hand, watched on a phone and a desktop.
