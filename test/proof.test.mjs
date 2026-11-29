@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { differs, proofOf } from '../scripts/lib/proof.mjs';
+import { differs, proofOf } from '../scripts/lib/proof.mts';
 
 const skip = !existsSync('build/data/quiz.json') || !existsSync('build/data/quiz-all.json') ? 'build/data is missing' : false;
 

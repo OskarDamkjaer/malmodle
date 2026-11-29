@@ -43,9 +43,9 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   - `app.js`: boot, the offline worker's handshake, and the screens. `sw.js`: the offline worker.
 - `types/game.ts`: the shapes everything shares: item, question, result, made day.
 - `bygg/`: the day builder at `/bygg/`. `handmade.mts` is its pure part.
-- `worker/`: the Cloudflare Worker behind `/api/`. `results.mjs` takes a result,
-  `sets.mjs` works out the day's set, `live.mjs` writes the day's numbers,
-  `handmade.mjs` stores a day sent in, `migrations/` is the schema.
+- `worker/`: the Cloudflare Worker behind `/api/`. `results.mts` takes a result,
+  `sets.mts` works out the day's set, `live.mts` writes the day's numbers,
+  `handmade.mts` stores a day sent in, `migrations/` is the schema.
 - `learn/`, `places/`, `landmarks/`, `config/`: the data. `CONTRIBUTING.md` says what each file holds.
 - `scripts/`: the build, the local server and the commands above. `scripts/lib/` is what they share.
 - `dev/`: pages for looking at things, served only by `serve.mjs`:
@@ -68,10 +68,10 @@ Each line is held by the test or script named after it.
   every day before it is dealt as if the name were not there. A place changes
   on a date the same way, under `changes`. `scripts/join.mjs`, `test/daily.test.mjs`.
 - A day made by hand, in `learn/days.json`, is played in place of the dealt
-  one, and the days before it stay as dealt. `scripts/handmade.mjs`, `scripts/lib/made.mjs`.
+  one, and the days before it stay as dealt. `scripts/handmade.mjs`, `scripts/lib/made.mts`.
 - A new date is `SOONEST` days ahead or more. `scripts/check-dates.mjs`, in the Check.
 - The Worker takes a result only for the set it works out for that day
-  itself, so the page and the Worker have to deal alike. `worker/sets.mjs`,
+  itself, so the page and the Worker have to deal alike. `worker/sets.mts`,
   `test/results.test.mjs`.
 - A pull request that leaves the data alone builds the game `main` builds.
   `scripts/proof.mjs`, in the Check.
@@ -105,7 +105,7 @@ tools, the shape of a commit's subject, and how long a file or a function may be
 - Types are TypeScript's, in `.mts` and `.ts` files, written so that taking
   them away leaves the JavaScript that runs (`erasableSyntaxOnly`). A typed
   file is imported by its own name and served under `.mjs` or `.js`:
-  `scripts/lib/strip.mjs`, `test/strip.test.mjs`. `test/types.test.mjs` is
+  `scripts/lib/strip.mts`, `test/strip.test.mjs`. `test/types.test.mjs` is
   the type check.
 - No code comments.
 - No version history in docs or code: describe what is, not what was.

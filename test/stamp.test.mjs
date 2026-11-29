@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { codeHash, mapHash, stampWorker } from '../scripts/lib/stamp.mjs';
+import { codeHash, mapHash, stampWorker } from '../scripts/lib/stamp.mts';
 
 test('the code cache is named after every built file but the worker, the map and the builder', () => {
   const dir = mkdtempSync(join(tmpdir(), 'stamp-'));

@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { dateKey } from '../app/daily.mts';
-import { DATA, differs, proofOf } from './lib/proof.mjs';
+import { DATA, differs, proofOf } from './lib/proof.mts';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--base');

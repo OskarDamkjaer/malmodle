@@ -4,9 +4,9 @@ import { register } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
 import { DECKS, GROUP, SPLITS, dailySet, lasting, laterKey, plan, random, settled } from '../app/daily.mts';
 import { fixture } from './fixture.mjs';
-import { parseHandmade } from '../worker/handmade.mjs';
+import { parseHandmade } from '../worker/handmade.mts';
 
-register('../scripts/lib/resolve.mjs', import.meta.url);
+register('../scripts/lib/resolve.mts', import.meta.url);
 const { LIMITS, TYPES_FOR, another, assemble, flags, pack, proposals, ready, sending, typical, unpack } = await import('../bygg/handmade.mts');
 
 const QUIZ = 'build/data/quiz.json';

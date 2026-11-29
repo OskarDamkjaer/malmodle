@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PALETTE } from '../../app/palette.mts';
-import { MOVED } from '../../scripts/lib/site.mjs';
+import { MOVED } from '../../scripts/lib/site.mts';
 import { ENGINES, chromium, launch, underway } from '../browser.mjs';
 
 const SITES = (process.env.SITES ?? 'https://malmodle.se').split(/\s+/).filter(Boolean);

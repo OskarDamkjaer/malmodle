@@ -24,12 +24,12 @@ and nothing a player notices except new questions.
   the data or the deal changes one, or if a date in `since` or `changes`
   falls on or before the last pinned day, or a made day does that is not
   pinned itself (`test/data.test.mjs`). `node scripts/played.mjs` pins up to today, through
-  `scripts/lib/played.mjs`.
+  `scripts/lib/played.mts`.
 - The decoys of "Vad ligger här?" follow the dates too, so a place joins on
   a date like any name and the days before keep their decoys
   (`scripts/build-quiz.mjs`).
 - A description or a link can change without rebuilding the map data
-  (`scripts/lib/dev-assets.mjs`).
+  (`scripts/lib/dev-assets.mts`).
 
 ## The command
 
@@ -47,14 +47,14 @@ In order, stopping at the first thing that is wrong:
 2. Pick the names: the given sections of `learn/pending.json`, `--names`, or
    both.
 3. Pick the date: `--on`, or today plus `LEAD`. Refuse one closer than
-   `SOONEST` days. Both are in `scripts/lib/made.mjs`, beside the made days'
+   `SOONEST` days. Both are in `scripts/lib/made.mts`, beside the made days'
    use of `LEAD`: `LEAD = 7`, `SOONEST = 3`.
 4. Refuse a name without a description, and an area, street or bridge whose
-   description is not `verified` (`scripts/lib/join.mjs`).
+   description is not `verified` (`scripts/lib/join.mts`).
 5. Move the names: out of their section in `pending.json`, onto the end of
    the same section in `core.json`, and under the date in `since`, after any
    names already there. A place's whole entry goes to the end of
-   `places/places.json`. `scripts/lib/join.mjs` writes each file in its own
+   `places/places.json`. `scripts/lib/join.mts` writes each file in its own
    shape, `core.json` wrapped at 79 columns, and a test reads and writes the
    three untouched files and gets the same bytes.
 6. Build the quiz from the moved files, through `--core`, `--pending` and
@@ -90,7 +90,7 @@ and the tree does not. It fails:
 - if `learn/played.json` ends more than `SOONEST` days before today while
   there is a new date, saying to run `node scripts/played.mjs`.
 
-What it decides is `scripts/lib/dates.mjs`, a pure function of the two
+What it decides is `scripts/lib/dates.mts`, a pure function of the two
 versions of the three files, the pin's last day and today, tested in
 `test/release.test.mjs`. The script only reads the files and prints.
 

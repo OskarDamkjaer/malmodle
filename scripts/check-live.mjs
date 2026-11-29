@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dateKey, laterKey } from '../app/daily.mts';
-import { AHEAD, behind } from './lib/live.mjs';
-import { SOONEST } from './lib/made.mjs';
+import { AHEAD, behind } from './lib/live.mts';
+import { SOONEST } from './lib/made.mts';
 
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);

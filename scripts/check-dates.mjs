@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dateKey } from '../app/daily.mts';
-import { DATED, dateProblems, label } from './lib/dates.mjs';
-import { PLAYED } from './lib/played.mjs';
+import { DATED, dateProblems, label } from './lib/dates.mts';
+import { PLAYED } from './lib/played.mts';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--base');

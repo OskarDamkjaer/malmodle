@@ -2,7 +2,7 @@ import { existsSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
-import { devAssetsTag } from './lib/dev-assets.mjs';
+import { devAssetsTag } from './lib/dev-assets.mts';
 
 const TAG = devAssetsTag();
 const FILE = 'dev-assets.tar.gz';
