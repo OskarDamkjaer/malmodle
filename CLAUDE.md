@@ -47,10 +47,10 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
     with `sent.mts` for the Worker, `share.mts` and `install.mts`.
 - `types/game.ts`: the shapes everything shares: item, question, result, made day.
 - `bygg/`: the day builder at `/bygg/`. `handmade.mts` is its pure part.
-  - `builder.js`: where it starts, and the keys. `state.js`: the day being built, undo and the draft.
-  - `atlas.js`: everything that can be asked or shown. `names.js`: its texts and colours.
-  - `layers.js`: the map and its layers. `filters.js`, `day.js`, `hover.js`: what the map shows.
-  - `list.js`, `search.js`, `edit.js`, `notes.js`, `send.js`, `preview.js`: the side panel, one part each.
+  - `builder.ts`: where it starts, and the keys. `state.ts`: the day being built, undo and the draft.
+  - `atlas.ts`: everything that can be asked or shown. `names.ts`: its texts and colours.
+  - `layers.ts`: the map and its layers. `filters.ts`, `day.ts`, `hover.ts`: what the map shows.
+  - `list.ts`, `search.ts`, `edit.ts`, `notes.ts`, `send.ts`, `preview.ts`: the side panel, one part each.
 - `worker/`: the Cloudflare Worker behind `/api/`. `results.mts` takes a result,
   `sets.mts` works out the day's set, `live.mts` writes the day's numbers,
   `handmade.mts` stores a day sent in, `migrations/` is the schema.

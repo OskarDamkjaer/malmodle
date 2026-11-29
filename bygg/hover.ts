@@ -1,24 +1,28 @@
 import { SET_SIZE } from '/daily.mts';
 import { TYPES, formatDistance } from '/questions.mts';
 import { el } from '/dom.mts';
-import { CATS, find, items, known, labelOf } from '/bygg/atlas.js';
-import { add, select, swap } from '/bygg/edit.js';
-import { map, peek } from '/bygg/layers.js';
-import { make } from '/bygg/make.js';
-import { DECOY_SAY, TIERS, TIER_TIPS } from '/bygg/names.js';
-import { suggestions } from '/bygg/notes.js';
-import { guessAt } from '/bygg/preview.js';
-import { b, usedAt } from '/bygg/state.js';
+import { CATS, find, items, known, labelOf } from '/bygg/atlas.ts';
+import { add, select, swap } from '/bygg/edit.ts';
+import { map, peek } from '/bygg/layers.ts';
+import { make } from '/bygg/make.ts';
+import { DECOY_SAY, TIERS, TIER_TIPS } from '/bygg/names.ts';
+import { suggestions } from '/bygg/notes.ts';
+import { guessAt } from '/bygg/preview.ts';
+import { b, usedAt } from '/bygg/state.ts';
+import type { Position } from '../types/game.ts';
+
+type Spot = { x: number, y: number };
+type Hover = { badge: boolean, name: string, n: number, kind: string, cat: string, tier: string, decoy?: number, point: Position | null };
 
 const HOVER = ['day-badge', 'atlas-point', 'pool-circle', 'atlas-line-core', 'atlas-line-out', 'atlas-place-fill', 'atlas-area-fill'];
 
-function hitsAt(point) {
+function hitsAt(point: Spot): Hover[] {
   const layers = HOVER.filter((id) => map.getLayoutProperty(id, 'visibility') !== 'none');
   if (!layers.length) return [];
   const box = [[point.x - 5, point.y - 5], [point.x + 5, point.y + 5]];
-  const hits = map.queryRenderedFeatures(box, { layers }).sort((a, b) => HOVER.indexOf(a.layer.id) - HOVER.indexOf(b.layer.id));
+  const hits = map.queryRenderedFeatures(box, { layers }).sort((a: any, b: any) => HOVER.indexOf(a.layer.id) - HOVER.indexOf(b.layer.id));
   const seen = new Set();
-  const out = [];
+  const out: Hover[] = [];
   for (const f of hits) {
     const badge = f.layer.id === 'day-badge';
     const key = badge ? `#${f.properties.n}` : f.properties.name;
@@ -29,16 +33,16 @@ function hitsAt(point) {
   return out;
 }
 
-function whatOf(hit) {
+function whatOf(hit: Hover) {
   const it = known.get(hit.name)?.it;
   const kind = it ? labelOf(it) : CATS[hit.cat] ?? 'plats';
   const n = usedAt(hit.name, hit.point ?? null);
   return [kind, TIERS[hit.tier], n ? `fråga ${n}` : null].filter(Boolean).join(' · ');
 }
 
-function tip(e) {
+function tip(e: any) {
   const box = el('tip');
-  const lines = [];
+  const lines: (string | null)[][] = [];
   const hits = hitsAt(e.point);
   const [top] = hits;
   if (top?.badge) lines.push([`Fråga ${top.n}`, top.name]);
@@ -61,12 +65,12 @@ function tip(e) {
   box.style.transform = `translate(${x}px, ${y}px)`;
 }
 
-export function closePop() {
+export function closePop(): void {
   el('pop').hidden = true;
   peek(null);
 }
 
-function hitCard(hit) {
+function hitCard(hit: Hover) {
   const at = hit.point ?? null;
   const ref = { target: hit.name, ...(at && { at }) };
   const it = find(ref);
@@ -87,7 +91,7 @@ function hitCard(hit) {
     suggestions(ref, hit.tier === 'core' ? 'core' : 'out'));
 }
 
-function popup(hits, point) {
+function popup(hits: Hover[], point: Spot) {
   const box = el('pop');
   if (!hits.length) { closePop(); return; }
   box.replaceChildren(make('button', { type: 'button', className: 'close', 'aria-label': 'Stäng', onclick: closePop }, '×'), ...hits.slice(0, 4).map(hitCard));
@@ -103,7 +107,7 @@ function popup(hits, point) {
 map.on('mousemove', tip);
 map.getCanvas().addEventListener('mouseleave', () => { el('tip').hidden = true; });
 map.on('dragstart', closePop);
-map.on('click', (e) => {
+map.on('click', (e: any) => {
   if (b.previewing) { guessAt(e.lngLat); return; }
   const hits = hitsAt(e.point);
   if (hits[0]?.badge) { closePop(); select(hits[0].n - 1, { moveMap: false }); return; }

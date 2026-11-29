@@ -5,10 +5,10 @@ import type { Built, Decoy, Item, Position, TypeName } from '../types/game.ts';
 type Group = 'area' | 'street' | 'place';
 type Range = [number, number];
 type Mix = (typeof MIXES)['area'];
-type HandSlot = { target: string, type: string, seed: number, at?: Position };
-type Note = { target: string, what: string, text: string, at?: Position, auto?: boolean };
+export type HandSlot = { target: string, type: string, seed: number, at?: Position };
+export type Note = { target: string, what: string, text: string, at?: Position, auto?: boolean };
 type Tried = { type: TypeName, ok: boolean, why?: string };
-type Entry = {
+export type Entry = {
   target: string,
   type: string,
   seed: number,
@@ -23,7 +23,7 @@ type Entry = {
   avoid?: Set<string>,
   problem?: string,
 };
-type Day = { slots: HandSlot[], notes: Note[] };
+export type Day = { slots: HandSlot[], notes: Note[] };
 
 export const TYPE_NAMES: Record<string, string> = { point: 'Peka ut', identify: 'Vad ligger här?', neighbour: 'Direkt … om', route: 'Från A till B' };
 export const GROUP_NAMES: Record<Group, [string, string]> = { area: ['område', 'områden'], street: ['gata', 'gator'], place: ['plats', 'platser'] };
@@ -133,7 +133,7 @@ export function flags(entries: Entry[]): [string, string][][] {
   });
 }
 
-export const WHAT = { add: 'Ta med i spelet', remove: 'Ta bort ur spelet', fix: 'Något ser fel ut' };
+export const WHAT: Record<string, string> = { add: 'Ta med i spelet', remove: 'Ta bort ur spelet', fix: 'Något ser fel ut' };
 
 export function proposals(entries: Entry[], notes: Note[] = []) {
   const asked = (target: string) => entries.findIndex((e) => e.target === target) + 1 || null;

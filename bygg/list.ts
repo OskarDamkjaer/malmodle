@@ -2,31 +2,35 @@ import { GROUP_NAMES, TYPE_NAMES, another, typical } from '/bygg/handmade.mts';
 import { LEVELS, reach } from '/bygg/falloff.js';
 import { MAX_SCORE, TYPES, answerOf, formatDistance, several } from '/questions.mts';
 import { el } from '/dom.mts';
-import { decoys, items, labelOf } from '/bygg/atlas.js';
-import { remove, select, setSeed, setType, shift, startSwap } from '/bygg/edit.js';
-import { make } from '/bygg/make.js';
-import { BROKEN, COLOR, TYPE_TIPS } from '/bygg/names.js';
-import { suggestions } from '/bygg/notes.js';
-import { startPreview } from '/bygg/preview.js';
-import { b } from '/bygg/state.js';
+import { decoys, items, labelOf } from '/bygg/atlas.ts';
+import { remove, select, setSeed, setType, shift, startSwap } from '/bygg/edit.ts';
+import { make } from '/bygg/make.ts';
+import { BROKEN, COLOR, TYPE_TIPS } from '/bygg/names.ts';
+import { suggestions } from '/bygg/notes.ts';
+import { startPreview } from '/bygg/preview.ts';
+import { b } from '/bygg/state.ts';
+import type { QuestionType, TypeName } from '../types/game.ts';
+import type { Entry } from '/bygg/handmade.mts';
 
-export function renderTally() {
+type Cell = { n: number, range: number[] | null, usual: boolean };
+
+export function renderTally(): void {
   const look = b.flagged.flatMap((f, i) => (f.some(([kind]) => kind === 'warn') ? [i] : []));
   el('tally').replaceChildren(...(look.length
     ? [make('button', { type: 'button', onclick: () => select(look[0]) }, `${look.length === 1 ? 'En fråga' : `${look.length} frågor`} att se över`)]
     : []));
 }
 
-const spanText = ([lo, hi]) => (lo === hi ? `${lo}` : `${lo}–${hi}`);
-const upper = (text) => `${text[0].toUpperCase()}${text.slice(1)}`;
+const spanText = ([lo, hi]: number[]) => (lo === hi ? `${lo}` : `${lo}–${hi}`);
+const upper = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
 
-function usualCell(c) {
+function usualCell(c?: Cell) {
   if (!c) return make('td', { className: 'none' }, '–');
   const usual = c.range ? spanText(c.range) : 'resten';
   return make('td', { className: c.usual ? null : 'off', 'data-tip': c.usual ? null : `Brukar vara ${usual}` }, make('b', {}, String(c.n)), make('small', {}, usual));
 }
 
-export function renderTypical() {
+export function renderTypical(): void {
   const t = typical(b.entries);
   el('mixrows').replaceChildren(...t.rows.flatMap((r) => [
     make('tr', {},
@@ -34,24 +38,24 @@ export function renderTypical() {
       usualCell(r),
       [0, 1, 2].map((k) => usualCell(r.types[k]))),
     r.group === 'place' ? make('tr', { className: 'sub' }, make('th', { scope: 'row' }, 'varav krogar'), usualCell(t.food), make('td', { colSpan: 3 })) : null,
-  ].filter(Boolean)));
+  ].filter(Boolean) as HTMLElement[]));
   el('lead').replaceChildren(...[
     'Första frågan är alltid att peka ut ett område.',
     t.lead.usual ? null : make('small', { className: 'off' }, ` Din: ${t.lead.now}.`),
     ' Fördelningen brukar se ut så här:',
-  ].filter(Boolean));
+  ].filter(Boolean) as (string | HTMLElement)[]);
   const off = [...t.rows.flatMap((r) => [r, ...r.types]), t.food].filter((c) => !c.usual).length + (t.lead.usual ? 0 : 1);
   el('guidenote').textContent = off ? `${off} ${off === 1 ? 'skillnad' : 'skillnader'}` : '';
 }
 
-function askedAs({ q, type }) {
-  if (q?.to) return `Från ${q.from.name} till ${q.to.name}`;
+function askedAs({ q, type }: Entry) {
+  if (q?.to) return `Från ${q.from!.name} till ${q.to.name}`;
   if (q?.from) return `Direkt ${q.side} om ${q.from.name}`;
   if (q?.region) return `Peka ut i ${q.region.name}`;
   return TYPE_NAMES[type] ?? type;
 }
 
-function questionRow(entry, i) {
+function questionRow(entry: Entry, i: number) {
   const { item } = entry;
   const current = i === b.selected;
   const meta = [askedAs(entry), item ? labelOf(item) : null].filter(Boolean).join(' · ');
@@ -69,8 +73,8 @@ function questionRow(entry, i) {
   pick.addEventListener('dragstart', (e) => {
     b.dragFrom = i;
     li.classList.add('dragging');
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', entry.target);
+    e.dataTransfer!.effectAllowed = 'move';
+    e.dataTransfer!.setData('text/plain', entry.target);
   });
   pick.addEventListener('dragend', () => { b.dragFrom = -1; li.classList.remove('dragging'); clearDrops(); });
   li.addEventListener('dragover', (e) => {
@@ -96,12 +100,12 @@ function clearDrops() {
   for (const node of el('questions').querySelectorAll('.drop-before, .drop-after')) node.classList.remove('drop-before', 'drop-after');
 }
 
-const section = (title, ...body) => make('div', {}, make('h3', {}, title), body);
-const variantButton = (i, seed) => make('div', { className: 'strip', style: 'margin-top: 6px' }, make('button', { type: 'button', onclick: () => setSeed(i, seed) }, '⟳ En annan variant'));
+const section = (title: string, ...body: unknown[]) => make('div', {}, make('h3', {}, title), body);
+const variantButton = (i: number, seed: number) => make('div', { className: 'strip', style: 'margin-top: 6px' }, make('button', { type: 'button', onclick: () => setSeed(i, seed) }, '⟳ En annan variant'));
 
-function editor(entry, i) {
+function editor(entry: Entry, i: number) {
   const { item, q } = entry;
-  const parts = [];
+  const parts: HTMLElement[] = [];
   if (entry.types.length) {
     parts.push(section('Typ',
       make('div', { className: 'types' }, entry.types.map(({ type, ok, why }) => make('button', {
@@ -113,11 +117,11 @@ function editor(entry, i) {
     parts.push(section('Problem', make('p', { className: 'why' }, `${entry.problem} Byt mål eller ta bort frågan.`)));
   }
   if (q?.type === 'point') {
-    const edge = several(item) ? 'från närmaste ställe' : item.geometry.type === 'Point' ? 'från punkten' : 'från kanten';
+    const edge = several(item!) ? 'från närmaste ställe' : item!.geometry.type === 'Point' ? 'från punkten' : 'från kanten';
     parts.push(section('Poäng',
-      make('p', {}, `${LEVELS.map((s) => `${s} p inom ${formatDistance(reach(s, item))}`).join(' · ')} ${edge}.`)));
-    if (several(item)) {
-      const all = item.geometry.coordinates.length;
+      make('p', {}, `${LEVELS.map((s) => `${s} p inom ${formatDistance(reach(s, item!))}`).join(' · ')} ${edge}.`)));
+    if (several(item!)) {
+      const all = item!.geometry.coordinates.length;
       const seed = another(entry, items, decoys);
       parts.push(section('Var',
         make('p', {}, q.region ? `I ${q.region.name}, där ${answerOf(q).coordinates.length} av de ${all} ställena räknas.` : `I hela Malmö, där alla ${all} ställen räknas.`),
@@ -133,7 +137,7 @@ function editor(entry, i) {
     const seed = another(entry, items, decoys);
     parts.push(section('Alternativ',
       make('ul', { className: 'options' }, q.options.map((option) => {
-        const score = option === q.target.name ? MAX_SCORE : TYPES[q.type].grade(q, option, items).score;
+        const score = option === q.target.name ? MAX_SCORE : (TYPES[q.type as TypeName] as QuestionType).grade(q, option, items).score;
         return make('li', { className: option === q.target.name ? 'answer' : '' }, make('span', {}, option), make('span', { className: 'pts' }, `${score} p`));
       })),
       seed ? variantButton(i, seed) : null));
@@ -146,7 +150,7 @@ function editor(entry, i) {
       ['Google Maps', `https://www.google.com/maps/search/?api=1&query=${item.point[1]},${item.point[0]}`],
       ['OpenStreetMap', `https://www.openstreetmap.org/#map=17/${item.point[1]}/${item.point[0]}`],
     ].filter(([, href]) => href);
-    parts.push(make('details', { className: 'more', open: b.aboutOpen, ontoggle: (e) => { b.aboutOpen = e.target.open; } },
+    parts.push(make('details', { className: 'more', open: b.aboutOpen, ontoggle: (e: Event) => { b.aboutOpen = (e.target as HTMLDetailsElement).open; } },
       make('summary', {}, 'Om målet'),
       make('p', { className: 'soft' }, [labelOf(item), item.apart && item.apart !== item.name ? `hör ihop med ${item.apart}` : null].filter(Boolean).join(' · ')),
       item.about ? make('div', { className: 'about' }, make('p', {}, item.about)) : null,
@@ -162,6 +166,6 @@ function editor(entry, i) {
   return make('div', { className: 'edit' }, parts);
 }
 
-export function renderQuestions() {
+export function renderQuestions(): void {
   el('questions').replaceChildren(...b.entries.map(questionRow));
 }
