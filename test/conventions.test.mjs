@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { sources } from '../scripts/lib/dev-assets.mts';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
 const code = tracked.filter((f) => /\.(js|mjs|ts|mts)$/.test(f) && !f.startsWith('app/vendor/'));
@@ -14,6 +13,7 @@ const LARGE = {};
 const FUNCTION_MOST = 100;
 const LONG = { 'dev/week.js build': 105 };
 const SLACK = 40;
+const KNIP = 'node_modules/.bin/knip';
 
 function bare(text) {
   let out = '';
@@ -86,17 +86,9 @@ test('what the browser and the Worker load imports nothing from outside the repo
   assert.deepEqual(found, []);
 });
 
-test('what a module exports is used by another', () => {
-  const texts = new Map(tracked.filter((f) => /\.(js|mjs|ts|mts|html)$/.test(f) && !f.startsWith('app/vendor/')).map((f) => [f, read(f)]));
-  const found = [];
-  const mapInputs = new Set(sources());
-  for (const file of code.filter((f) => !f.startsWith('test/') && !mapInputs.has(f))) {
-    for (const [, name] of texts.get(file).matchAll(/^export (?:async )?(?:const|function\*?|class) (\w+)/gm)) {
-      const word = new RegExp(`\\b${name}\\b`);
-      if (![...texts].some(([other, text]) => other !== file && word.test(text))) found.push(`${file}: ${name}`);
-    }
-  }
-  assert.deepEqual(found, []);
+test('nothing is exported, kept or installed that nothing uses', { skip: !existsSync(KNIP) && 'npm install has not been run' }, () => {
+  const run = spawnSync(KNIP, ['--no-progress'], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
 });
 
 test('package.json holds the tools only, pinned exactly', () => {

@@ -104,12 +104,13 @@ there (`build-basemap.sh`, `build-districts.mjs`, `build-streets.mjs`,
 ## Conventions
 
 `test/conventions.test.mjs` holds the ones a test can: comments, imports, pinned
-tools, the shape of a commit's subject, and how long a file or a function may be.
+tools, the shape of a commit's subject, how long a file or a function may be,
+and that nothing is exported or kept that nothing uses (`knip.json`).
 
 - No framework, bundler or runtime dependencies. The browser loads the modules
   as written, less their types, and nothing under `app/` or `worker/` imports
   from `node_modules`. `package.json` holds the tools only, pinned exactly:
-  `playwright-core`, `wrangler`, `typescript` and `@types/node`. A new one needs a reason the standard library cannot meet.
+  `playwright-core`, `wrangler`, `typescript`, `@types/node` and `knip`. A new one needs a reason the standard library cannot meet.
 - Types are TypeScript's, in `.mts` and `.ts` files, written so that taking
   them away leaves the JavaScript that runs (`erasableSyntaxOnly`). A typed
   file is imported by its own name and served under `.mjs` or `.js`:

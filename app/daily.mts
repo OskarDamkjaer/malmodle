@@ -138,7 +138,7 @@ export const issue = (key: string): number => dayCount(LAUNCH, key) + 1;
 
 const tally: Tally[] = [Object.fromEntries(Object.keys(DECKS).map((d) => [d, 0])) as Tally];
 
-export function dealt(key: string): Tally {
+function dealt(key: string): Tally {
   const at = dayCount(EPOCH, key);
   while (tally.length <= at) {
     const count = { ...tally[tally.length - 1] };
@@ -237,7 +237,7 @@ function asOf(it: Item, key: string): Item {
 
 export const onDay = (items: Item[], key: string): Item[] => items.map((it) => asOf(it, key));
 
-export function grouped(items: Item[]): Item[] {
+function grouped(items: Item[]): Item[] {
   const groups = new Set(items.map((it) => it.apart).filter(Boolean));
   return items.map((it) => (!it.apart && groups.has(it.name) ? { ...it, apart: it.name } : it));
 }

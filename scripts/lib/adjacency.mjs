@@ -26,14 +26,14 @@ function touches(a, b) {
     || b.vertices.some((v) => distanceTo(a.geometry, v) <= TOUCH_M);
 }
 
-export function direction(from, to) {
+function direction(from, to) {
   const { east, north } = offset(from, to);
   if (Math.abs(north) >= DOMINANCE * Math.abs(east)) return north > 0 ? DIRECTIONS.north : DIRECTIONS.south;
   if (Math.abs(east) >= DOMINANCE * Math.abs(north)) return east > 0 ? DIRECTIONS.east : DIRECTIONS.west;
   return null;
 }
 
-export function adjacency(areas) {
+function adjacency(areas) {
   const shapes = areas.map((it) => ({
     name: it.name,
     geometry: it.geometry,

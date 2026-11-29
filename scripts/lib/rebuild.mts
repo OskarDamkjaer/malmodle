@@ -12,7 +12,7 @@ export function buildQuiz(out: string, ...extra: string[]): Quiz {
   return readJson(out);
 }
 
-export const asked = (quiz: Quiz, day: string): string => JSON.stringify(dailySet(quiz.items, day, quiz.decoys, quiz.made)
+const asked = (quiz: Quiz, day: string): string => JSON.stringify(dailySet(quiz.items, day, quiz.decoys, quiz.made)
   .map((q) => [q.type, q.target.name, q.side, q.from?.name, q.to?.name, q.region?.name, q.options?.map((o: any) => o.name ?? o)]));
 
 export function untouched(before: Quiz, after: Quiz, played: Played, today: string, first: string): void {

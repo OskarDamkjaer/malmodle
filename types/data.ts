@@ -3,7 +3,7 @@ import type { Decoy, Item, Made, MadeDay } from './game.ts';
 export type Quiz = { items: Item[], decoys?: Decoy[], made?: Made };
 
 export type Text = { text?: string, description?: string, source?: string, verified?: boolean };
-export type Named = Text & { name: string };
+type Named = Text & { name: string };
 export type PlaceEntry = Named & { category?: string, osm?: string[], apart?: string, changes?: Record<string, object> };
 
 export type Core = { core: Record<string, string[]>, since?: Record<string, string[]> };

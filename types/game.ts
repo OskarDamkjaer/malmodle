@@ -14,7 +14,7 @@ export type Side = 'norr' | 'söder' | 'öster' | 'väster';
 
 export type Region = { name: string, point: Position, geometry: Geometry };
 
-export type Change = { on: string } & Partial<Omit<Item, 'changes'>>;
+type Change = { on: string } & Partial<Omit<Item, 'changes'>>;
 
 export type Item = {
   name: string,
@@ -46,7 +46,6 @@ export type Slot = { target: string, type: TypeName, seed: number };
 export type MadeDay = { by?: string, title?: string, slots: Slot[] };
 export type Made = Record<string, MadeDay>;
 
-export type Quiz = { items: Item[], decoys: Decoy[], made: Made };
 
 export type Rng = () => number;
 export type Own = (name: string) => Rng;

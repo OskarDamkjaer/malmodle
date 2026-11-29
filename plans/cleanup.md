@@ -54,7 +54,7 @@ break reads "To do" first, then "Ideas for a later pass".
       `bygg/` or `worker/` imports from outside the repo, commit subjects have
       their shape, and no file or function grows past a size it has today.
 - [x] No export is unused: what only its own module uses is not exported,
-      and a test holds it.
+      and a test holds it, by running `knip`.
 
 Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
 
