@@ -69,7 +69,7 @@ export type Result = {
   tap?: Position,
   near?: Position,
   distance?: number,
-  hit?: Item | null,
+  hit?: Option | null,
   outside?: true,
   choice?: string,
   answer?: string,
@@ -94,7 +94,7 @@ export interface QuestionType {
   prompt(q: Built): Prompt;
   showing(q: Built): Showing[];
   view(q: Built): View;
-  grade(q: Built, answer: Position | string, items?: Item[], street?: Item | null): Result;
+  grade(q: Built, answer: Position | string, items?: Item[], street?: Option | null): Result;
 }
 
 export type Counts = Record<string, number>;

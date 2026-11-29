@@ -492,7 +492,7 @@ test('a finished day is sent to the Worker once, under the player the game knows
     await page.goto(new globalThis.URL('/bygg/', URL).href);
     await page.waitForFunction(() => window.map?.loaded(), null, { timeout: 60000 });
     const code = await page.evaluate(async () => {
-      const { pack } = await import('/bygg/handmade.mjs');
+      const { pack } = await import('/bygg/handmade.mts');
       const { items } = await (await fetch('/data/quiz.json')).json();
       return pack({ slots: items.filter((it) => it.kind === 'area').slice(0, 10).map((it) => ({ target: it.name, type: 'point', seed: 1 })) });
     });

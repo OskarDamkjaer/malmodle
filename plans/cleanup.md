@@ -81,7 +81,7 @@ Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
 - [x] The shapes everything shares are written once, in `types/game.ts`,
       and `questions` is typed with them. A typed module is the JavaScript it
       was: without its types it differs from before only by blanks.
-- [ ] The pure modules are typed: `daily` and `crowd` (done), `tiles`,
+- [x] The pure modules are typed: `daily`, `crowd`, `tiles` and
       `bygg/handmade`. `geo` and the scripts that
       build the map data stay as they are, with their types written beside
       them: they name the map data's release, so changing them rebuilds it

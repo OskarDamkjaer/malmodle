@@ -3,7 +3,7 @@
 How the builder is meant to work, and what is still open. It is for people
 outside the project: they build a day of ten, suggest changes to what the
 game asks about, and send both in. The questions, what a usual day looks
-like and what is sent live in `bygg/handmade.mjs`, the page in
+like and what is sent live in `bygg/handmade.mts`, the page in
 `bygg/builder.js`, and it is served at `/bygg/`, on malmodle.se as on the
 local server. Nothing the builder does reaches the game until the owner takes
 a day that was sent in, which gives it a date, and releases it.
@@ -49,7 +49,7 @@ a day that was sent in, which gives it a date, and releases it.
   streets and places a day has and of which types, with the restaurants
   among the places, beside the ranges the game deals. It is worked out from
   the splits and mixes `plan` in `daily.mts` uses, with the builder's own
-  ranges for the places (`bygg/handmade.mjs`), and a test checks that every day
+  ranges for the places (`bygg/handmade.mts`), and a test checks that every day
   the game plans for itself is usual. A count is marked only when it is over
   its range, or under it once the day has ten questions, and nothing unusual
   stops a day from being sent. Its heading folds it to one line, which then

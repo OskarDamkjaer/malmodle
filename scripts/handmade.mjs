@@ -11,7 +11,7 @@ import { PLAYED, pin, pinned } from './lib/played.mjs';
 import { buildQuiz, untouched } from './lib/rebuild.mjs';
 
 register('./lib/resolve.mjs', import.meta.url);
-const { WHAT, assemble, pack, variant } = await import('../bygg/handmade.mjs');
+const { WHAT, assemble, pack, variant } = await import('../bygg/handmade.mts');
 
 const PAGE = 'http://127.0.0.1:8080/dev/review.html';
 const DAYS = 'learn/days.json';

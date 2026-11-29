@@ -3,7 +3,7 @@ import { BAND_COLORS, PRACTICE, SAVE_KEY, SET_SIZE, band, dailySet, dateKey, gue
 import { crowdCard } from './crowd-view.js';
 import { BUILDER_KEY, POSTED_KEY, RETRY, counted, pollDelay, posted, recentOthers, summarize, unlockedText, unlocks } from './crowd.mts';
 import { TYPES, answerOf, formatDistance, readMore, several, MAX_SCORE } from './questions.mts';
-import { namedLines, streetNear, tileAt } from './tiles.mjs';
+import { namedLines, streetNear, tileAt } from './tiles.mts';
 import {
   applyPalette, clear, clearPin, frameHome, frameItems, frameReveal, glowScored, hideLabels, pickScored, pinAt, placePin, setupLayers, show, showScored, showTap,
 } from './map.js';

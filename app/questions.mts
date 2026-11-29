@@ -88,7 +88,7 @@ const point = {
   },
   showing: (q: Built): Showing[] => (q.region ? [{ item: q.region, named: true }] : []),
   view: (q: Built): View => (q.region ? { items: [q.region], context: 300 } : 'home'),
-  grade(q: Built, tap: Position, items: Item[], street?: Item | null): Result {
+  grade(q: Built, tap: Position, items: Item[], street?: Option | null): Result {
     const hit = street === undefined ? tappedOn(items, tap, q.target.kind) : street;
     if (street && street.name === q.target.name) return { score: MAX_SCORE, tap, near: tap, distance: 0, hit: null };
     const { distance, point: near } = closest(answerOf(q), tap);
