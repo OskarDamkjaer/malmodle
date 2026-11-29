@@ -180,8 +180,6 @@ For the owner. Each is in a doc and rests on something outside the repo.
   and reads fourteen JSON files, so it wants taking apart into functions
   first, and its output is already held byte for byte by the proof. Typing
   them renames every command in the docs and the workflows.
-- A test that the Worker still bundles (`wrangler deploy --dry-run`), so a
-  bad import is found by the Check and not by the deploy.
 - Types for the day builder. Its modules import each other in circles, which
   works because only the first five (`make`, `names`, `atlas`, `state`,
   `layers`) do work when loaded, and those import in one direction.
