@@ -160,8 +160,6 @@ For the owner. Each is in a doc and rests on something outside the repo.
   lines. Making it a real one changes what a player sees.
 - Types for `geo` and the map pipeline, in a pull request that is meant to
   rebuild the map data.
-- `places/shapes.json` and `scripts/places-shapes.mjs` look unused, and
-  nothing reads `places/parked.json`. Remove or use.
 - Two streets of one name and road class are told apart by their order in
   the street index (Kalkbrottsgatan). A refresh of the map data could swap them.
 - The Check builds the map data itself when a pull request changes its
