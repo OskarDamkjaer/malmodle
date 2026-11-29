@@ -201,3 +201,5 @@ For the owner. Each is in a doc and rests on something outside the repo.
   Its checks for an item with no geometry or no point cannot be reached.
   Each is kept as it was when the build was taken apart
   (`scripts/lib/quiz/`).
+- Recorded days in place of dates, so data joins the game without one:
+  `plans/freeze.md`. Planned, not built, and waits for the nightly release.
