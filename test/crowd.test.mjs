@@ -53,7 +53,7 @@ test('below a score is counted exactly from totals, and estimated from bins', ()
   const histogram = Array(BINS).fill(0);
   histogram[20] = 10;
   assert.equal(countBelow({ histogram, totals: null }, 205), 5);
-  assert.equal(belowText(2, 5), '40 %');
+  assert.equal(belowText(2, 5), '40\u00a0%');
 });
 
 test('the place is named near the top: the top quarter of the first ten, or the top half percent', () => {
@@ -80,8 +80,8 @@ test('otherwise the headline says which part of the field you landed in', () => 
 });
 
 test('your share and place read the same way everywhere', () => {
-  assert.equal(beatenText(at(5000, 600)), '88 %');
-  assert.equal(beatenText(at(400, 2)), '99,7 %');
+  assert.equal(beatenText(at(5000, 600)), '88\u00a0%');
+  assert.equal(beatenText(at(400, 2)), '99,7\u00a0%');
   assert.equal(rankLabel(at(400, 2)), 'plats 2');
   assert.equal(rankLabel(at(40, 3, 3)), 'delad plats 3');
   assert.equal(aside(at(20, 1)), 'snyggt jobbat');
@@ -155,19 +155,19 @@ test('highlights are put in words, with ties counted in your favour', () => {
   const hit = (n, players = 300) => highlightText('Möllan', { score: 100, count: n, better: 0, share: n / players }, players);
   assert.equal(hit(1).text, 'Du är först med att pricka Möllan idag.');
   assert.equal(hit(4).text, 'Du är en av fyra som prickat Möllan idag.');
-  assert.deepEqual(hit(61), { kicker: 'Mitt i prick', text: 'Du hör till de 20 % som prickat Möllan idag.', detail: 'Ni är 61 stycken.' });
+  assert.deepEqual(hit(61), { kicker: 'Mitt i prick', text: 'Du hör till de 20\u00a0% som prickat Möllan idag.', detail: 'Ni är 61 stycken.' });
   assert.equal(near(1, 0).text, 'Du var närmast Möllan av alla idag.');
   assert.deepEqual(near(4, 0), { kicker: 'Nära nog', text: 'Ingen var närmare Möllan än du.', detail: 'Tre andra var lika nära.' });
   assert.equal(near(2, 1).text, 'Bara en spelare var närmare Möllan än du.');
   assert.equal(near(10, 8).detail, 'En annan var lika nära.');
-  assert.deepEqual(near(108, 107, 1500), { kicker: 'Nära nog', text: 'Du var närmare Möllan än 93 % av spelarna idag.', detail: 'Bara 107 var närmare.' });
+  assert.deepEqual(near(108, 107, 1500), { kicker: 'Nära nog', text: 'Du var närmare Möllan än 93\u00a0% av spelarna idag.', detail: 'Bara 107 var närmare.' });
 });
 
 test('without a highlight, the strongest question is the one where you beat the most others', () => {
   const crowd = { players: 301, you: { scores: [100, 60, 0] }, atLeast: [250, 100, 301] };
   const s = strongest(crowd);
   assert.equal(s.i, 1);
-  assert.equal(strongestText('Möllan', s).text, 'Möllan gick bättre för dig än för 67 % av spelarna.');
+  assert.equal(strongestText('Möllan', s).text, 'Möllan gick bättre för dig än för 67\u00a0% av spelarna.');
   assert.equal(strongest({ ...crowd, atLeast: [301, 301, 301] }), null);
   assert.equal(strongest({ ...crowd, players: 9 }), null);
 });
