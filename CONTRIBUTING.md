@@ -130,8 +130,9 @@ Three checks hold this together:
 ## Rebuilding the map data
 
 Needs `osmium` and Java 21. The Map data workflow
-(`.github/workflows/map-data.yml`) runs these on every push to `main` and
-publishes the result as a release, which `fetch-dev-assets.mjs` fetches:
+(`.github/workflows/map-data.yml`) runs these on every push to `main`, as
+the first step of the Candidate workflow, and publishes the result as a
+release, which `fetch-dev-assets.mjs` fetches:
 
 ```
 scripts/build-basemap.sh             # OpenStreetMap → data/cache/malmo.pmtiles
@@ -189,6 +190,11 @@ once, migrates the database, deploys the Worker, publishes the same build to
 GitHub Pages at malmoe.damk.eu, and then runs `test/live` against both.
 Nothing is released by a push. A failure after the release means fixing
 forward; nothing is rolled back.
+
+Every push to `main` builds a release candidate
+(`.github/workflows/candidate.yml`): the site as tested in three browsers,
+kept for 30 days as an artifact named `site-` and the commit it was built
+from.
 
 `node scripts/build-site.mjs` builds the same folder locally in `build/site`.
 Addresses the site no longer has, `MOVED` in `scripts/lib/site.mts`, get a
