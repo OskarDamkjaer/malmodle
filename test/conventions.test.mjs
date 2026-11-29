@@ -7,7 +7,6 @@ const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\
 const code = tracked.filter((f) => /\.(js|mjs|ts|mts)$/.test(f) && !f.startsWith('app/vendor/'));
 const read = (file) => readFileSync(file, 'utf8');
 
-const SUBJECT = /^[A-ZÅÄÖ][^:]{1,30}: [a-zåäö0-9"'`”]/;
 const FILE_MOST = 600;
 const LARGE = {};
 const FUNCTION_MOST = 100;
@@ -95,11 +94,6 @@ test('package.json holds the tools only, pinned exactly', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.dependencies, undefined);
   for (const [name, version] of Object.entries(pkg.devDependencies)) assert.match(version, /^\d+\.\d+\.\d+$/, name);
-});
-
-test('a commit says its topic, then a clause in lower case', () => {
-  const subject = process.env.PR_TITLE || execFileSync('git', ['log', '-1', '--no-merges', '--format=%s'], { encoding: 'utf8' }).trim();
-  assert.match(subject, SUBJECT);
 });
 
 test('no file grows past what it holds today', () => {

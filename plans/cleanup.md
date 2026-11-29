@@ -51,8 +51,8 @@ break reads "To do" first, then "Ideas for a later pass".
 - [x] `proof.mjs` builds `main` beside this build and compares the two data
       files and what every day asks, shows and scores, and the Check runs it.
 - [x] Tests hold the conventions: no code comments, nothing under `app/`,
-      `bygg/` or `worker/` imports from outside the repo, commit subjects have
-      their shape, and no file or function grows past a size it has today.
+      `bygg/` or `worker/` imports from outside the repo, and no file or
+      function grows past a size it has today.
 - [x] No export is unused: what only its own module uses is not exported,
       and a test holds it, by running `knip`.
 
