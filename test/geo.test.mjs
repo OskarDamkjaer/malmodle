@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { along, around, bounds, closest, contains, distanceTo, meanDistance, metersBetween, offset, radius } from '../app/geo.mjs';
+import { along, around, bounds, closest, contains, distanceTo, meanDistance, metersBetween, offset, radius } from '../app/geo.mts';
 
 const square = {
   type: 'Polygon',
@@ -78,7 +78,7 @@ test('a place in several spots is as far away as its nearest one', () => {
 });
 
 test('neighbouring areas merge into one outline without the border between them', async () => {
-  const { dissolve } = await import('../scripts/lib/geo.mjs');
+  const { dissolve } = await import('../scripts/lib/geo.mts');
   const left = { type: 'Polygon', coordinates: [[[13, 55.6], [13.01, 55.6], [13.01, 55.61], [13, 55.61], [13, 55.6]]] };
   const right = { type: 'Polygon', coordinates: [[[13.01, 55.6], [13.01, 55.61], [13.02, 55.61], [13.02, 55.6], [13.01, 55.6]]] };
   const both = dissolve([left, right]);

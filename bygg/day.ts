@@ -1,5 +1,5 @@
 import { TYPES, answerOf } from '/questions.mts';
-import { bounds } from '/geo.mjs';
+import { bounds } from '/geo.mts';
 import { show } from '/map.ts';
 import { core, decoyItems, items } from '/bygg/atlas.ts';
 import { fade } from '/bygg/filters.ts';

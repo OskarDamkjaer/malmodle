@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import {
   PolygonIndex, bboxOf, clusterByGap, lineLength, representativePoint, roundPoint,
-} from './lib/geo.mjs';
+} from './lib/geo.mts';
 
 const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };

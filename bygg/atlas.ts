@@ -1,5 +1,5 @@
 import { lasting, settled } from '/daily.mts';
-import { metersBetween } from '/geo.mjs';
+import { metersBetween } from '/geo.mts';
 import { KIND_ONE } from '/bygg/names.ts';
 import type { Hit, Ref, Tier } from '../types/builder.ts';
 import type { Quiz } from '../types/data.ts';

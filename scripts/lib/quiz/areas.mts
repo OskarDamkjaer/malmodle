@@ -1,4 +1,4 @@
-import { dissolve, interiorPoint } from '../geo.mjs';
+import { dissolve, interiorPoint } from '../geo.mts';
 import { roundCoords, simplifyPolygonal } from './shapes.mts';
 import type { Item, Region } from '../../../types/game.ts';
 import type { District, Inputs, Polygonal, Text } from '../../../types/data.ts';

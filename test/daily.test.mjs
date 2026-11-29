@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DECKS, GROUP, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, SOON_DAYS, SOON_SHARE, SPACED, SPLITS, dailySet, decoysOn, lasting, setId, dateKey, guestDay, hash, laterKey, plan, practiceSet, random, shareText, square, upcoming, issue } from '../app/daily.mts';
 import { recall, remember, carry, arrive, played } from '../app/saved.mts';
 import { MAX_SCORE, TYPES } from '../app/questions.mts';
-import { metersBetween } from '../app/geo.mjs';
+import { metersBetween } from '../app/geo.mts';
 import { fixture } from './fixture.mjs';
 
 const items = fixture();

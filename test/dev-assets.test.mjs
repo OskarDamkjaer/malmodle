@@ -16,7 +16,7 @@ test('the map data release covers every step of the workflow that builds it', ()
 
 test('the map data release is named after what the pipeline reads', () => {
   const read = sources();
-  for (const file of [...PIPELINE, 'places/places.json', 'learn/bridges.json', 'config/bbox.json', PIN, 'scripts/fetch-clip.mjs', 'app/geo.mjs', 'scripts/lib/geo.mjs']) {
+  for (const file of [...PIPELINE, 'places/places.json', 'learn/bridges.json', 'config/bbox.json', PIN, 'scripts/fetch-clip.mjs', 'app/geo.mts', 'scripts/lib/geo.mts']) {
     assert.ok(read.includes(file), file);
   }
   assert.ok(!read.some((file) => /^(data|build)\//.test(file)));

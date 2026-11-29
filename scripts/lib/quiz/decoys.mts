@@ -1,4 +1,4 @@
-import { contains, metersBetween } from '../../../app/geo.mjs';
+import { contains, metersBetween } from '../../../app/geo.mts';
 import { PLACE_LABEL, curatedOf, placesOf } from './places.mts';
 import { roundCoords } from './shapes.mts';
 import type { Decoy, Item } from '../../../types/game.ts';

@@ -1,5 +1,5 @@
 import { MAX_SCORE, TYPES, formatDistance } from '/questions.mts';
-import { around, bounds, union } from '/geo.mjs';
+import { around, bounds, union } from '/geo.mts';
 import { clear, show, showTap } from '/map.ts';
 import { el } from '/dom.mts';
 import { core, decoyItems, items } from '/bygg/atlas.ts';

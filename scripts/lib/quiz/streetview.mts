@@ -1,5 +1,5 @@
-import { closest, contains } from '../../../app/geo.mjs';
-import { bboxOf } from '../geo.mjs';
+import { closest, contains } from '../../../app/geo.mts';
+import { bboxOf } from '../geo.mts';
 import { layerLines } from './streets.mts';
 import type { Geometry, Item, Position } from '../../../types/game.ts';
 import type { Pieces } from './streets.mts';

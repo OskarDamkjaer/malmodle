@@ -1,6 +1,6 @@
 import { BAND_COLORS } from '/daily.mts';
 import { distanceScore } from '/questions.mts';
-import { around, bounds, closest } from '/geo.mjs';
+import { around, bounds, closest } from '/geo.mts';
 
 export const LEVELS = [75, 50, 25];
 const GRID = 240;
