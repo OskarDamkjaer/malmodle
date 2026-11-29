@@ -112,10 +112,9 @@ workers?.addEventListener('controllerchange', () => {
 workers?.register('/sw.js', { scope: '/' }).then((reg) => {
   if (!reg) return;
   takeUpdate(reg);
-  reg.addEventListener('updatefound', () => {
-    const next = reg.installing;
-    next?.addEventListener('statechange', () => { if (next.state === 'installed') takeUpdate(reg); });
-  });
+  const watch = (next) => next?.addEventListener('statechange', () => { if (next.state === 'installed') takeUpdate(reg); });
+  watch(reg.installing);
+  reg.addEventListener('updatefound', () => watch(reg.installing));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { takeUpdate(reg); reloadWhenIdle(); } else reg.update().catch(() => {});
   });
