@@ -1,8 +1,8 @@
 # Cleaning up
 
 The game works and many people play it. The code that runs it is concentrated
-in a few large files, its conventions are held by prose alone, the docs have
-not been read by a person, and a release goes out on every push. This plan
+in a few large files, its conventions are held by prose alone, and the docs
+have not been read by a person. This plan
 makes the repo safe to keep changing, without a player noticing anything.
 
 It is worked through in order, one pull request per box under "To do". A box
@@ -21,7 +21,8 @@ break reads "To do" first, then "Ideas for a later pass".
   the set of every day from launch to a year ahead are compared before and
   after each refactoring pull request, and must be identical. `learn/played.json`
   already pins the days played; this extends the same idea to the days to come.
-- **One concern per pull request**, small enough to read. A move and a
+- **One concern per pull request**, small enough to read, merged when its
+  Check is green. With no automatic deploy, a merge releases nothing. A move and a
   rewrite of the same code are two pull requests.
 - **No test is skipped, loosened or deleted to get green.** A test that is
   wrong is fixed in a pull request of its own, with the reason.
@@ -34,12 +35,11 @@ break reads "To do" first, then "Ideas for a later pass".
 
 ### 0. Stop the automatic deploy
 
-- [ ] Deploy runs only when started by hand. The map data is still built and
+- [x] Deploy runs only when started by hand. The map data is still built and
       published on every push to `main`, in a workflow of its own, so a pull
       request that changes map inputs can pass its Check.
-- [ ] Watch fails when `main` dates something within `SOONEST` days that the
-      live `quiz.json` does not hold, so a release that was forgotten is
-      noticed before the date.
+- [x] Watch fails when the sets `main` deals part from the live site's within
+      `SOONEST` days, so a release that was forgotten is noticed before the date.
 
 ### 1. A Check that can be trusted
 
@@ -100,7 +100,7 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
 - [ ] Every push to `main` builds a release candidate: the tested site, kept
       as an artifact under the commit it was built from.
 - [ ] A nightly run releases the newest candidate if it is newer than what is
-      live, at an hour when the fewest play, and checks the live site after.
+      live, at midnight in Malmö, before the new day's first player, and checks the live site after.
       A failed check puts the previous candidate back.
 - [ ] The deploy does not run the tests again; it releases what the candidate
       tested.
@@ -108,12 +108,9 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
 
 ## Open
 
-- The hour of the nightly release. 04:00 in Malmö is assumed. The day's
-  first posts in D1 would say when the fewest play.
 - Whether a release candidate is also put somewhere it can be opened. The
   mirror at malmoe.damk.eu could show the newest candidate instead of the
   live build, if nobody plays there.
-- Who merges. The pull requests of this plan are opened and left for the owner.
 
 ## Ideas for a later pass
 
