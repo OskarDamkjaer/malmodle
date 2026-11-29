@@ -105,7 +105,7 @@ there (`build-basemap.sh`, `build-districts.mjs`, `build-streets.mjs`,
 ## Conventions
 
 `test/conventions.test.mjs` holds the ones a test can: comments, imports, pinned
-tools, the shape of a commit's subject, how long a file or a function may be,
+tools, how long a file or a function may be,
 and that nothing is exported or kept that nothing uses (`knip.json`).
 
 - No framework, bundler or runtime dependencies. The browser loads the modules
@@ -124,6 +124,5 @@ and that nothing is exported or kept that nothing uses (`knip.json`).
 - Phone and desktop matter equally.
 - `main` takes changes only through a pull request whose Check passes, so
   work on a branch and open one.
-- Commits are `Topic: a lowercase clause` with a prose body. The container's
-  git identity is not the owner's, so commit with
+- The container's git identity is not the owner's, so commit with
   `-c user.name=… -c user.email=…` matching `git log`.
