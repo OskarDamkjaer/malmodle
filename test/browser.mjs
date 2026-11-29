@@ -33,6 +33,8 @@ export async function serve(port, { shift = 0 } = {}, ...args) {
   return child;
 }
 
+export const release = (url) => fetch(new URL('/dev/release', url), { method: 'POST' });
+
 export const visibleText = (page) => page.evaluate(() => window.map.getStyle().layers
   .filter((l) => l.type === 'symbol' && l.id !== 'focus-label')
   .filter((l) => (window.map.getLayoutProperty(l.id, 'visibility') ?? 'visible') !== 'none')

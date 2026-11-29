@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { statSync, utimesSync } from 'node:fs';
-import { guess, site, underway } from './browser.mjs';
+import { guess, release, site, underway } from './browser.mjs';
 
 const at = site();
 const { skip, clock } = at;
@@ -41,9 +40,6 @@ async function until(check, what, ms = 60000) {
 }
 
 test('a new version is taken before the first answer, and waits after one', { skip }, async () => {
-  const touched = 'app/palette.mts';
-  const { atime, mtime } = statSync(touched);
-  const release = () => utimesSync(touched, atime, new Date());
   const context = await at.browser.newContext({ viewport: { width: 390, height: 844 } });
   await clock.pin(context);
   const page = await context.newPage();
@@ -59,7 +55,7 @@ test('a new version is taken before the first answer, and waits after one', { sk
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 });
     const [first] = await version();
 
-    release();
+    await release(URL);
     loads = 0;
     await page.reload();
     await until(() => loads >= 2, 'the page to reload into the new version');
@@ -72,14 +68,13 @@ test('a new version is taken before the first answer, and waits after one', { sk
     if (await page.isVisible('#choices')) await page.locator('#choices button').first().click();
     else await guess(page, 195, 422);
     await page.waitForSelector('#result:not([hidden])');
-    release();
+    await release(URL);
     await page.evaluate(() => navigator.serviceWorker.getRegistration().then((reg) => reg.update()));
     await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((reg) => Boolean(reg.waiting)), null, { timeout: 30000 });
     assert.equal(loads, 2);
     assert.ok(await page.isVisible('#result'));
     assert.deepEqual(errors, []);
   } finally {
-    utimesSync(touched, atime, mtime);
     await context.close();
   }
 });
