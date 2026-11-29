@@ -3,6 +3,7 @@ name: Check
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -35,6 +36,12 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
           node scripts/check-dates.mjs --base origin/main
+
+      - name: The game is the one main builds
+        if: "!contains(github.event.pull_request.labels.*.name, 'changes the game')"
+        run: node scripts/proof.mjs --base origin/main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install the tools
         run: npm ci --no-fund --no-audit
