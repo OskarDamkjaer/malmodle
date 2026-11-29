@@ -10,3 +10,10 @@ test('the types hold', { skip: !existsSync(TSC) && 'npm install has not been run
   assert.equal(stdout, '');
   assert.equal(status, 0);
 });
+
+const MISSING = /error TS(2304|2305|2307|2552|2613|2614|2724)\b/;
+
+test('code that has no types yet names nothing that is not there', { skip: !existsSync(TSC) && 'npm install has not been run' }, () => {
+  const { stdout } = spawnSync(TSC, ['-p', 'tsconfig.js.json'], { encoding: 'utf8' });
+  assert.deepEqual(stdout.split('\n').filter((line) => MISSING.test(line)), []);
+});

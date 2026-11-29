@@ -110,7 +110,8 @@ tools, the shape of a commit's subject, and how long a file or a function may be
   them away leaves the JavaScript that runs (`erasableSyntaxOnly`). A typed
   file is imported by its own name and served under `.mjs` or `.js`:
   `scripts/lib/strip.mts`, `test/strip.test.mjs`. `test/types.test.mjs` is
-  the type check.
+  the type check, and holds that code without types names nothing that is
+  not there (`tsconfig.js.json`).
 - No code comments.
 - No version history in docs or code: describe what is, not what was.
 - UI text is Swedish.
