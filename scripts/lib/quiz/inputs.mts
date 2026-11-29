@@ -3,7 +3,7 @@ import type { Inputs } from '../../../types/data.ts';
 
 export type Fail = (problem: string) => void;
 
-export function readInputs(files: { places: string, core: string, pending: string, days: string }): Inputs {
+export function readInputs(files: { places: string, core: string, pending: string, days: string, played: string }): Inputs {
   return {
     districts: readJson('build/data/districts.geojson'),
     places: readJson(files.places),
@@ -19,5 +19,6 @@ export function readInputs(files: { places: string, core: string, pending: strin
     bbox: readJson('config/bbox.json'),
     regions: readJson('learn/regions.json'),
     days: readJson(files.days),
+    played: readJson(files.played),
   };
 }

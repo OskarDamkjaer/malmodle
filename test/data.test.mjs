@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { GROUP, LAUNCH, PRACTICE, PRACTICE_SIZE, SHOWN_GAP, SPACED, dailySet, dateKey, decoysOn, lasting, laterKey, practiceSet, setId } from '../app/daily.mts';
+import { GROUP, LAUNCH, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, WAIT, dailySet, dateKey, hash, laterKey, practiceSet, setId } from '../app/daily.mts';
 import { contains, distanceTo } from '../app/geo.mjs';
 import { TYPES } from '../app/questions.mts';
-import { WAIT } from '../scripts/lib/made.mts';
+import { PLAYED, recordOf } from '../scripts/lib/record.mts';
 import { readJson } from '../scripts/lib/args.mts';
 
 const QUIZ = 'build/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;
-const { items, decoys, made } = skip ? { items: [], decoys: [] } : readJson(QUIZ);
+const { items, decoys, made, played } = skip ? { items: [], decoys: [] } : readJson(QUIZ);
 const core = readJson('learn/core.json').core;
 
 test('the app gets exactly the names in core.json', { skip }, () => {
@@ -23,47 +23,36 @@ test('no pending name reaches the app', { skip }, () => {
   assert.deepEqual(items.filter((it) => pending.has(it.name)).map((it) => it.name), []);
 });
 
-const played = readJson('learn/played.json').days;
-const lastPlayed = Object.keys(played).sort().at(-1);
+const lastPlayed = Object.keys(played ?? {}).at(-1);
 
-test('every day already played is still the set it was played as', { skip }, () => {
-  assert.equal(Object.keys(played).sort()[0], LAUNCH);
-  assert.equal(Object.keys(played).length, Math.round((Date.parse(lastPlayed) - Date.parse(LAUNCH)) / 86400000) + 1);
-  for (const [day, id] of Object.entries(played)) assert.equal(setId(dailySet(items, day, decoys, made)), id, day);
+test('the record in the build is learn/played.json, every day from launch through its last', { skip }, () => {
+  assert.deepEqual(played, readJson(PLAYED).days);
+  assert.deepEqual(Object.keys(played), Array.from({ length: Object.keys(played).length }, (_, n) => laterKey(LAUNCH, n)));
+  for (const [day, asked] of Object.entries(played)) assert.equal(asked.length, SET_SIZE, day);
 });
 
-test('a name with a since date joins after the days already played, and is in core.json', { skip }, () => {
-  const since = readJson('learn/core.json').since ?? {};
-  const listed = new Set(Object.values(core).flat());
-  for (const [day, names] of Object.entries(since)) {
-    assert.ok(day > SPACED, day);
-    assert.ok(day > lastPlayed, day);
-    for (const name of names) {
-      assert.ok(listed.has(name), name);
-      assert.equal(items.find((it) => it.name === name).since, day, name);
-    }
+test('every day recorded is played as recorded, under the id of its ten names', { skip }, () => {
+  for (const [day, asked] of Object.entries(played)) {
+    const set = dailySet(items, day, decoys, made, played);
+    assert.deepEqual(recordOf(set), asked, day);
+    assert.equal(setId(set), hash(asked.map((r) => r.target).join('\n')).toString(16), day);
   }
 });
 
-test('a place that changes on a date changes after the spaced deal began, keeping its kind and category', { skip }, () => {
-  const curated = new Map(readJson('places/places.json').places.map((p) => [p.name, p]));
-  for (const it of items.filter((x) => x.changes)) {
-    assert.equal(it.kind, 'landmark', it.name);
-    assert.deepEqual(it.changes.map((c) => c.on), Object.keys(curated.get(it.name).changes).sort(), it.name);
-    for (const change of it.changes) {
-      assert.ok(change.on > SPACED, `${it.name} ${change.on}`);
-      assert.ok(change.on > lastPlayed, `${it.name} ${change.on}`);
-      for (const field of ['name', 'kind', 'label', 'category', 'apart', 'since']) assert.ok(!(field in change), `${it.name} ${field}`);
-    }
-  }
+test('the days after the record are dealt from the data as it is, and other data deals them anew', { skip }, () => {
+  const fewer = items.filter((it) => it.name !== items.find((x) => x.kind === 'street').name);
+  const asked = (list, day) => JSON.stringify(recordOf(dailySet(list, day, decoys, made, played)));
+  for (const day of Object.keys(played)) assert.ok(dailySet(fewer, day, decoys, made, played).length >= SET_SIZE - 3, day);
+  let moved = 0;
+  for (let n = 1; n <= 30; n++) if (asked(items, laterKey(lastPlayed, n)) !== asked(fewer, laterKey(lastPlayed, n))) moved++;
+  assert.ok(moved > 15, `${moved} of 30 days dealt anew`);
 });
 
-test('a day made by hand comes after the spaced deal began and is played as it was made', { skip }, () => {
+test('a day made by hand is played as it was made, and one that is recorded is recorded as made', { skip }, () => {
   for (const [day, { slots }] of Object.entries(made ?? {})) {
-    assert.ok(day > SPACED, day);
-    assert.ok(day > lastPlayed || played[day], day);
-    const set = dailySet(items, day, decoys, made);
+    const set = dailySet(items, day, decoys, made, played);
     assert.deepEqual(set.map((q) => [q.target.name, q.type]), slots.map((s) => [s.target, s.type]), day);
+    if (played[day]) assert.deepEqual(played[day].map((r) => [r.target, r.type]), slots.map((s) => [s.target, s.type]), day);
   }
 });
 
@@ -113,20 +102,13 @@ test('an area\'s street view point is inside it', { skip }, () => {
   for (const it of items.filter((x) => x.kind === 'area')) assert.ok(contains(it.geometry, it.streetview), it.name);
 });
 
-test('a decoy is named apart from what the game asks while it is offered, and a church is asked among churches', { skip }, () => {
-  const joins = new Map(items.map((it) => [it.name.toLowerCase(), it.since ?? '']));
-  for (const d of decoys) {
-    const since = joins.get(d.name.toLowerCase());
-    assert.ok(since === undefined || (since !== '' && d.until !== undefined && d.until <= since), d.name);
-  }
-  for (const day of [LAUNCH, ...new Set(decoys.flatMap((d) => [d.since, d.until]).filter(Boolean))]) {
-    const names = decoysOn(decoys, day).map((d) => d.name);
-    assert.equal(new Set(names).size, names.length, day);
-  }
-  const settled = lasting(decoys);
-  const category = new Map([...settled, ...items].map((it) => [it.name, it.category]));
+test('a decoy is named apart from what the game asks, and a church is asked among churches', { skip }, () => {
+  const asked = new Set(items.map((it) => it.name.toLowerCase()));
+  for (const d of decoys) assert.ok(!asked.has(d.name.toLowerCase()), d.name);
+  assert.equal(new Set(decoys.map((d) => d.name)).size, decoys.length);
+  const category = new Map([...decoys, ...items].map((it) => [it.name, it.category]));
   for (const target of items.filter((it) => it.category === 'kyrka')) {
-    const q = TYPES.identify.build({ target, items, rng: Math.random, decoys: settled });
+    const q = TYPES.identify.build({ target, items, rng: Math.random, decoys });
     for (const name of q.options) assert.equal(category.get(name), 'kyrka', `${target.name}: ${name}`);
   }
 });
@@ -137,7 +119,7 @@ test('over two years, a place is never asked on the same day as the place it nam
   for (let n = 0; n < 730; n++) {
     const day = laterKey(LAUNCH, n);
     if (made?.[day]) continue;
-    const groups = dailySet(items, day, [], made).map((q) => groupOf.get(q.target.name)).filter(Boolean);
+    const groups = dailySet(items, day, [], made, played).map((q) => groupOf.get(q.target.name)).filter(Boolean);
     assert.equal(new Set(groups).size, groups.length, day);
   }
 });
@@ -167,22 +149,21 @@ test('a year of daily sets can be built from the real data', { skip }, () => {
   }
 });
 
-test('over a year, an area waits a week before it is asked again, a street or place two, except around a day made by hand', { skip }, () => {
+test('over a year from the last day recorded, an area waits a week before it is asked again, a street or place two, also around a day made by hand', { skip }, () => {
   const last = new Map();
-  for (let n = 0; n < 365; n++) {
-    const key = laterKey(SPACED, n);
-    if (made?.[key]) continue;
-    for (const q of dailySet(items, key, [], made)) {
+  for (let n = -WAIT.place; n < 365; n++) {
+    const key = laterKey(lastPlayed, n);
+    for (const q of dailySet(items, key, [], made, played)) {
       const since = n - (last.get(q.target.name) ?? -Infinity);
-      assert.ok(since >= WAIT[GROUP[q.target.kind]], `${q.target.name} again after ${since} days`);
+      assert.ok(n <= 0 || since >= WAIT[GROUP[q.target.kind]], `${q.target.name} on ${key} again after ${since} days`);
       last.set(q.target.name, n);
     }
   }
 });
 
 test('over a year, what a question names on the map is not asked days around it', { skip }, () => {
-  const sets = Array.from({ length: 365 }, (_, n) => dailySet(items, laterKey(SPACED, n), [], made));
-  const byHand = (n) => Boolean(made?.[laterKey(SPACED, n)]);
+  const sets = Array.from({ length: 365 }, (_, n) => dailySet(items, laterKey(lastPlayed, n + 1), [], made, played));
+  const byHand = (n) => Boolean(made?.[laterKey(lastPlayed, n + 1)]);
   const asked = new Map();
   sets.forEach((set, n) => byHand(n) || set.forEach((q) => asked.set(q.target.name, [...(asked.get(q.target.name) ?? []), n])));
   sets.forEach((set, n) => {

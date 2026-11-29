@@ -20,15 +20,16 @@ break reads "To do" first, then "Ideas for a later pass".
 - **The data out is the proof.** `build/data/quiz.json`, `quiz-all.json` and
   what every day from launch to a year ahead asks, shows and scores are the
   same as `main`'s in every pull request that leaves the data alone
-  (`scripts/proof.mjs`, in the Check). `learn/played.json` already pins the
-  days played; this extends the same idea to the days to come.
+  (`scripts/proof.mjs`, in the Check). `learn/played.json` records the days
+  played; this holds the days to come the same way.
 - **One concern per pull request**, small enough to read, merged when its
   Check is green. With no automatic deploy, a merge releases nothing. A move and a
   rewrite of the same code are two pull requests.
 - **No test is skipped, loosened or deleted to get green.** A test that is
   wrong is fixed in a pull request of its own, with the reason.
-- **Dated data still has to reach players.** While deploys are manual, a pull
-  request that dates anything is followed by a release by hand.
+- **Changed data still has to reach players.** While deploys are manual, a
+  pull request that changes the data is followed by a release by hand, before
+  the last day it recorded has passed.
 - A thought that is not this step's work is written under "Ideas for a later
   pass" and left alone.
 
@@ -40,7 +41,7 @@ break reads "To do" first, then "Ideas for a later pass".
       published on every push to `main`, in a workflow of its own, so a pull
       request that changes map inputs can pass its Check.
 - [x] Watch fails when the sets `main` deals part from the live site's within
-      `SOONEST` days, so a release that was forgotten is noticed before the date.
+      `SOONEST` days, so a release that was forgotten is noticed in time.
 
 ### 1. A Check that can be trusted
 
@@ -187,8 +188,13 @@ For the owner. Each is in a doc and rests on something outside the repo.
   Its checks for an item with no geometry or no point cannot be reached.
   Each is kept as it was when the build was taken apart
   (`scripts/lib/quiz/`).
-- Recorded days in place of dates, so data joins the game without one:
-  `plans/freeze.md`. Planned, not built, and waits for the nightly release.
+- The nightly release runs the guard a release by hand runs,
+  `scripts/check-live.mjs --release`, and `SOONEST` can then be 1 or 2
+  (`plans/freeze.md`).
+- `scripts/lib/made.mts` holds `SOONEST`, which is the record's and no
+  longer about made days.
+- `written` in `scripts/lib/record.mts` writes an empty record with a blank
+  line in it.
 - Map data that is built the same twice: the OpenStreetMap extract pinned,
   the Check building the map data, and types for `geo` and the build
   scripts. `plans/map-data.md`. Planned, not built.

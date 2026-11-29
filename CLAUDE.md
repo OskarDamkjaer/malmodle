@@ -21,13 +21,14 @@ node scripts/handmade.mjs review       # the days sent in from the builder, from
 node scripts/handmade.mjs take all     # play every one that can be, each on the first free Friday that fits
 node scripts/handmade.mjs take 12@2026-12-05 14  # or only these, on that date or the first Friday that fits
 node scripts/handmade.mjs decline 13   # leave one out from now on, in learn/declined.json
-node scripts/played.mjs                # pin the days played so far in learn/played.json
-node scripts/join.mjs areas --dry      # what joining the waiting areas a week from now would do
-node scripts/join.mjs areas            # and do it: pending.json to core.json, under a date in since
+node scripts/join.mjs areas --dry      # what joining the waiting areas would do
+node scripts/join.mjs areas            # and do it: pending.json to core.json
 node scripts/join.mjs landmarks --dry  # the same for places, whose entries move to places/places.json
-node scripts/check-dates.mjs           # the Check's test that no new date is too close
+node scripts/record.mjs                # after a change of data: record the days through SOONEST days ahead, as main deals them
+node scripts/record.mjs --check        # the Check's test that the days recorded are what main deals and reach far enough
 node scripts/proof.mjs                 # that this build is the game main builds, unless the data differs
-node scripts/check-live.mjs            # that the live site deals the sets this build deals, as the Watch checks
+node scripts/check-live.mjs            # that the live site deals the days this build deals, as the Watch checks
+node scripts/check-live.mjs --release  # that a release now leaves today and tomorrow as the live site deals them
 ```
 
 ## Where things are
@@ -72,13 +73,17 @@ and give it slots in `plan` in `daily.mts`.
 
 Each line is held by the test or script named after it.
 
-- A day already played is never dealt differently. `learn/played.json`, `test/data.test.mjs`.
-- A name joins the game on a date, under `since` in `learn/core.json`, and
-  every day before it is dealt as if the name were not there. A place changes
-  on a date the same way, under `changes`. `scripts/join.mjs`, `test/daily.test.mjs`.
+- A day already played is never asked differently: `learn/played.json`
+  records the ten questions of every day through a last day, and a recorded
+  day is played as recorded. `test/data.test.mjs`, `test/daily.test.mjs`.
+- Every day after the record is dealt from the data as it is, so a name
+  needs no date to join, and every day not recorded is dealt anew when the
+  data changes. `app/daily.mts`, `plans/freeze.md`.
+- A change of data records the days through `SOONEST` days ahead, as `main`
+  deals them. `scripts/record.mjs`, and `scripts/record.mjs --check` in the Check.
 - A day made by hand, in `learn/days.json`, is played in place of the dealt
-  one, and the days before it stay as dealt. `scripts/handmade.mjs`, `scripts/lib/made.mts`.
-- A new date is `SOONEST` days ahead or more. `scripts/check-dates.mjs`, in the Check.
+  one, after the days recorded, and the days around it are dealt around it.
+  `scripts/handmade.mjs`, `scripts/lib/made.mts`.
 - The Worker takes a result only for the set it works out for that day
   itself, so the page and the Worker have to deal alike. `worker/sets.mts`,
   `test/results.test.mjs`.
@@ -86,8 +91,10 @@ Each line is held by the test or script named after it.
   `scripts/proof.mjs`, in the Check.
 - The browser tests play one pinned day, `DAY` in `test/browser.mjs`, so the
   Check does not depend on the date.
-- A release is started by hand, with the Deploy workflow on `main`. The Watch
-  fails when `main` deals another set than the live site within `SOONEST` days.
+- A release is started by hand, with the Deploy workflow on `main`, and does
+  not go out when it would change the day being played from what the live
+  site deals. The Watch fails when `main` deals another day than the live
+  site within `SOONEST` days. `scripts/check-live.mjs`.
 - A page never mixes two versions of the code: each version of the offline
   worker answers only from its own cache. `test/sw.test.mjs`.
 

@@ -5,7 +5,6 @@ import type { Quiz } from '../../types/data.ts';
 type Check = (quiz: Quiz, day: string, entry: MadeDay) => string[];
 type Who = (entry: MadeDay, day: string) => unknown;
 
-export const WAIT = { area: 7, street: 14, place: 14 };
 export const LEAD = 7;
 export const SOONEST = 3;
 export const APART = 7;
@@ -20,10 +19,11 @@ const twinOf = (made: Made | undefined, entry: MadeDay, day: string): string | n
 
 export function problems(quiz: Quiz, day: string, entry: MadeDay): string[] {
   const found: string[] = [];
+  if (quiz.played?.[day]) return [`${day} is recorded in learn/played.json, so it is dealt already`];
   if (quiz.made?.[day]) found.push(`${day} already has a day made by hand`);
   const twin = twinOf(quiz.made, entry, day);
   if (twin) found.push(`it asks what the day on ${twin} asks`);
-  const set = dailySet(quiz.items, day, quiz.decoys, { ...(quiz.made ?? {}), [day]: entry });
+  const set = dailySet(quiz.items, day, quiz.decoys, { ...(quiz.made ?? {}), [day]: entry }, quiz.played);
   for (const slot of entry.slots) {
     const q = set.find((x) => x.target.name === slot.target);
     if (!q) found.push(`${slot.target} is not in the game on ${day}`);

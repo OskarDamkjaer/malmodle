@@ -3,12 +3,12 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { LAUNCH, dailySet, dateKey, lasting, laterKey, settled } from '../app/daily.mts';
+import { LAUNCH, dailySet, dateKey, grouped, laterKey } from '../app/daily.mts';
 import { metersBetween } from '../app/geo.mjs';
 import { localD1 } from './lib/d1.mts';
-import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
-import { PLAYED, pin, pinned } from './lib/played.mts';
-import { buildQuiz, untouched } from './lib/rebuild.mts';
+import { APART, LEAD, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
+import { lastOf } from './lib/record.mts';
+import { buildQuiz } from './lib/rebuild.mts';
 import { readJson } from './lib/args.mts';
 
 register('./lib/resolve.mts', import.meta.url);
@@ -61,7 +61,7 @@ const entryOf = (row) => ({ by: row.name || null, ...(row.title && { title: row.
 const declinedIn = () => new Set(readJson(DECLINED).declined);
 const takenIn = (doc) => new Map(Object.entries(doc.days).filter(([, entry]) => entry.sent).map(([day, entry]) => [entry.sent, day]));
 const outsideOf = (quiz, row) => {
-  const inGame = new Map(settled(quiz.items).map((it) => [it.name, it]));
+  const inGame = new Map(grouped(quiz.items).map((it) => [it.name, it]));
   const there = ({ target, at }) => {
     const it = inGame.get(target);
     return Boolean(it) && (!at || metersBetween(it.point, at) < SAME_PLACE);
@@ -79,11 +79,13 @@ function blockers(quiz, row) {
 }
 
 function shownAs(quiz, day, entry) {
-  const seen = assemble(entry.slots, settled(quiz.items), lasting(quiz.decoys));
-  const played = dailySet(quiz.items, day, quiz.decoys, { ...(quiz.made ?? {}), [day]: entry });
+  const seen = assemble(entry.slots, grouped(quiz.items), quiz.decoys);
+  const played = dailySet(quiz.items, day, quiz.decoys, { ...(quiz.made ?? {}), [day]: entry }, quiz.played);
   const changed = seen.filter((e, n) => !e.q || !played[n] || e.q.type !== played[n].type || variant(e.q) !== variant(played[n])).map((e) => e.target);
   return changed.length ? [`${day} would not ask these as the builder showed them: ${changed.join(', ')}`] : [];
 }
+
+const soonestFor = (quiz, today) => [laterKey(today, LEAD), laterKey(lastOf(quiz.played ?? {}), 1)].sort()[1];
 
 const fits = (quiz, day, entry) => {
   const found = problems(quiz, day, entry);
@@ -98,7 +100,7 @@ async function review() {
   const all = await sentIn();
   const declined = declinedIn();
   const today = dateKey();
-  const soonest = laterKey(today, LEAD);
+  const soonest = soonestFor(quiz, today);
   const coming = (row) => taken.get(row.id) > today;
   const rows = all.filter((row) => !declined.has(row.id) && (!taken.has(row.id) || coming(row)));
   const played = await playedBy(rows.map((row) => row.player));
@@ -160,12 +162,7 @@ async function take() {
   const all = rest.length === 1 && rest[0] === 'all';
   let picks = all ? await waiting() : picked();
   if (!picks.length) return console.log('No days are waiting.');
-  const today = dateKey();
-  const soonest = laterKey(today, LEAD);
-  for (const { id, day } of picks) {
-    if (day && !isDate(day)) throw new Error(`#${id}: ${day} is not a date`);
-    if (day && day < soonest) throw new Error(`#${id}: ${day} is too soon: a made day changes the days around it, so the first date is ${soonest}`);
-  }
+  for (const { id, day } of picks) if (day && !isDate(day)) throw new Error(`#${id}: ${day} is not a date`);
   const doc = readJson(DAYS);
   const taken = takenIn(doc);
   for (const { id } of picks) if (taken.has(id)) throw new Error(`#${id} is already played on ${taken.get(id)}`);
@@ -177,6 +174,8 @@ async function take() {
   const dir = mkdtempSync(join(tmpdir(), 'malmodle-take-'));
   try {
     const before = buildQuiz(join(dir, 'before.json'));
+    const soonest = soonestFor(before, dateKey());
+    for (const { id, day } of picks) if (day && day < soonest) throw new Error(`#${id}: ${day} is too soon: a made day changes the days around it and comes after the days recorded, so the first date is ${soonest}`);
     const blocked = picks.flatMap(({ id }) => blockers(before, rows.get(id)).map((b) => `#${id}: ${b}`));
     if (blocked.length && !all) throw new Error(blocked.join('\n'));
     for (const line of blocked) console.log(`left waiting, ${line}`);
@@ -192,7 +191,6 @@ async function take() {
     if (twins.length && !all) throw new Error(twins.join('\n'));
     for (const line of twins) console.log(`left waiting, ${line}`);
     if (!picks.length) return console.log('No day waiting can be played yet.');
-    const pins = pin(before, readJson(PLAYED).days, today);
 
     const dated = picks.filter((p) => p.day).map((p) => ({ day: p.day, entry: entryOf(rows.get(p.id)), label: `#${p.id}` }));
     const unfit = fitTogether(before, dated, fits);
@@ -208,8 +206,6 @@ async function take() {
     const text = written({ ...doc, days: { ...doc.days, ...Object.fromEntries(placed.map((p) => [p.day, p.entry])) } });
     writeFileSync(join(dir, 'days.json'), text);
     const after = buildQuiz(join(dir, 'after.json'), '--days', join(dir, 'days.json'));
-    const first = placed[0].day;
-    untouched(before, after, pins, today, first);
     for (const { day, entry, label } of placed) {
       const others = Object.fromEntries(Object.entries(after.made ?? {}).filter(([key]) => key !== day));
       const found = fits({ ...after, made: others }, day, entry);
@@ -217,18 +213,16 @@ async function take() {
     }
 
     writeFileSync(DAYS, text);
-    writeFileSync(PLAYED, pinned(pins));
     buildQuiz(QUIZ);
     buildQuiz(ALL, '--all');
 
     for (const { day, entry, label } of placed) console.log(`${label}${entry.title ? ` "${entry.title}"` : ''} by ${entry.by ?? 'an unnamed player'} is played on ${weekday(day)} ${day}.`);
-    const keys = Object.keys(pins).sort();
-    console.log(`\nThe ${keys.length} days played, ${keys[0]} to ${keys.at(-1)}, keep their sets, and every day until ${first} asks what it would have.`);
-    console.log(`Written: ${DAYS}, ${PLAYED}. Rebuilt: ${QUIZ}, ${ALL}.`);
+    console.log(`\nWritten: ${DAYS}. Rebuilt: ${QUIZ}, ${ALL}.`);
     console.log(`\nLeft to do:
+  node scripts/record.mjs
+  node scripts/build-quiz.mjs
   node --test 'test/*.test.mjs'
-  node scripts/check-dates.mjs
-  commit, open a pull request, merge it, and release it with the Deploy workflow by ${laterKey(first, -SOONEST)}, ${SOONEST} days before ${first}`);
+  commit, open a pull request and merge it`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

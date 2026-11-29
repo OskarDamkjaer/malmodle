@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LAUNCH, laterKey } from '../app/daily.mts';
-import { dateProblems, newDates } from '../scripts/lib/dates.mts';
+import { LAUNCH, dailySet, laterKey } from '../app/daily.mts';
 import { coreWritten, move, pendingWritten, pick, placesWritten, undescribed } from '../scripts/lib/join.mts';
 import { SOONEST } from '../scripts/lib/made.mts';
-import { pin } from '../scripts/lib/played.mts';
+import { PLAYED, lastOf, reach, record, recordOf, recordProblems, written } from '../scripts/lib/record.mts';
+import { playedDays } from '../scripts/lib/quiz/checks.mts';
 import { fixture } from './fixture.mjs';
 
 test('core.json, pending.json and places.json are written back byte for byte', () => {
@@ -15,15 +15,6 @@ test('core.json, pending.json and places.json are written back byte for byte', (
   assert.equal(coreWritten(JSON.parse(core)), core);
   assert.equal(pendingWritten(JSON.parse(pending)), pending);
   assert.equal(placesWritten(JSON.parse(places)), places);
-});
-
-test('a dated core.json wraps its names under since as it wraps them under core', () => {
-  const names = Array.from({ length: 12 }, (_, i) => `Namn nummer ${i}`);
-  const text = coreWritten({ core: { areas: names }, since: { '2027-01-05': names } });
-  const lines = text.split('\n');
-  assert.ok(lines.every((line) => line.length <= 79), text);
-  assert.equal(lines.filter((line) => line.includes('"Namn nummer 0"')).length, 2);
-  assert.deepEqual(JSON.parse(text), { core: { areas: names }, since: { '2027-01-05': names } });
 });
 
 const pending = {
@@ -67,84 +58,82 @@ test('a place joins with a description, which it keeps in its own entry', () => 
   assert.deepEqual(undescribed({ landmarks: ['U3', 'Tanken'] }, docs), ['Tanken has no description in learn/pending.json']);
 });
 
-test('a batch leaves pending.json for the end of its section in core.json and its date in since', () => {
-  const core = { core: { areas: ['Lugnet'], streets: ['Adelgatan'], bridges: [] }, since: { '2027-02-01': ['Gamla'], '2027-01-05': ['Annelund'] } };
-  const moved = move({ core, pending }, { areas: ['Höja'], streets: ['Hamngatan'] }, '2027-01-05');
-  assert.deepEqual(moved.core, {
-    core: { areas: ['Lugnet', 'Höja'], streets: ['Adelgatan', 'Hamngatan'], bridges: [] },
-    since: { '2027-01-05': ['Annelund', 'Höja', 'Hamngatan'], '2027-02-01': ['Gamla'] },
-  });
-  assert.deepEqual(Object.keys(moved.core.since), ['2027-01-05', '2027-02-01']);
+test('a batch leaves pending.json for the end of its section in core.json', () => {
+  const core = { core: { areas: ['Lugnet'], streets: ['Adelgatan'], bridges: [] } };
+  const moved = move({ core, pending }, { areas: ['Höja'], streets: ['Hamngatan'] });
+  assert.deepEqual(moved.core, { core: { areas: ['Lugnet', 'Höja'], streets: ['Adelgatan', 'Hamngatan'], bridges: [] } });
   assert.deepEqual(moved.pending, { ...pending, areas: ['Kroksbäck'], streets: ['Östergatan'] });
-  assert.deepEqual(move({ core: { core: { bridges: ['Ön'] } }, pending }, { bridges: ['Slussbron'] }, '2027-03-01').core, { core: { bridges: ['Ön', 'Slussbron'] }, since: { '2027-03-01': ['Slussbron'] } });
+  assert.deepEqual(move({ core: { core: { bridges: ['Ön'] } }, pending }, { bridges: ['Slussbron'] }).core, { core: { bridges: ['Ön', 'Slussbron'] } });
 });
 
-test('a place leaves pending.json whole for the end of places.json, and its name for core.json and since', () => {
+test('a place leaves pending.json whole for the end of places.json, and its name for core.json', () => {
   const core = { core: { areas: ['Lugnet'], landmarks: ['Stortorget'] } };
   const places = { places: [{ name: 'Stortorget', category: 'torg' }] };
-  const moved = move({ core, pending, places }, { areas: ['Höja'], landmarks: ['U3'] }, '2027-01-05');
+  const moved = move({ core, pending, places }, { areas: ['Höja'], landmarks: ['U3'] });
   assert.deepEqual(moved.places, { places: [{ name: 'Stortorget', category: 'torg' }, pending.landmarks[0]] });
   assert.deepEqual(moved.pending.landmarks, [pending.landmarks[1]]);
-  assert.deepEqual(moved.core, {
-    core: { areas: ['Lugnet', 'Höja'], landmarks: ['Stortorget', 'U3'] },
-    since: { '2027-01-05': ['Höja', 'U3'] },
-  });
-  assert.equal(move({ core, pending, places }, { areas: ['Höja'] }, '2027-01-05').places, places);
+  assert.deepEqual(moved.core, { core: { areas: ['Lugnet', 'Höja'], landmarks: ['Stortorget', 'U3'] } });
+  assert.equal(move({ core, pending, places }, { areas: ['Höja'] }).places, places);
 });
 
-test('pinning keeps the days already pinned and adds the rest through today', () => {
-  const items = fixture();
-  const today = laterKey(LAUNCH, 3);
-  const days = pin({ items, decoys: [] }, { [LAUNCH]: 'kept' }, today);
-  assert.deepEqual(Object.keys(days), [0, 1, 2, 3].map((n) => laterKey(LAUNCH, n)));
-  assert.equal(days[LAUNCH], 'kept');
-  assert.match(days[today], /^[0-9a-f]+$/);
+const items = fixture();
+const TODAY = laterKey(LAUNCH, 20);
+const names = new Set(items.map((it) => it.name));
+const deal = (day) => dailySet(items, day);
+const recorded = record({}, deal, TODAY);
+
+test('recording reaches the days a release needs, and is written a question a line', () => {
+  assert.equal(reach(TODAY), laterKey(TODAY, SOONEST));
+  assert.equal(lastOf(recorded), reach(TODAY));
+  assert.equal(lastOf({}), laterKey(LAUNCH, -1));
+  assert.deepEqual(recorded[LAUNCH], recordOf(deal(LAUNCH)));
+  const text = written(recorded);
+  assert.deepEqual(JSON.parse(text), { days: recorded });
+  assert.equal(text.split('\n').length, Object.keys(recorded).length * 12 + 5);
+  assert.equal(written({}), '{\n  "days": {\n\n  }\n}\n');
 });
 
-const TODAY = '2027-03-10';
-const LAST = '2027-03-09';
-const ahead = (n) => laterKey(TODAY, n);
-const docs = ({ since = {}, changes = {}, days = {} } = {}) => ({
-  core: { core: {}, since },
-  places: { places: [{ name: 'Konditori Katarina' }, { name: 'Lilla Torg', changes }] },
-  days: { days },
+test('the real record is written back byte for byte', () => {
+  const text = readFileSync(PLAYED, 'utf8');
+  assert.equal(written(JSON.parse(text).days), text);
 });
 
-test('without a new date the check passes, however old the pin', () => {
-  const base = docs({ since: { [ahead(-20)]: ['Höja'] }, changes: { [ahead(1)]: { lat: 55.6 } } });
-  assert.deepEqual(dateProblems(base, structuredClone(base), ahead(-40), TODAY), { fresh: [], problems: [] });
+test('a record as the base deals it, reaching far enough, passes', () => {
+  assert.deepEqual(recordProblems(recorded, deal, names, TODAY), []);
+  assert.deepEqual(recordProblems(record(recorded, (day) => dailySet(items, day, [], {}, recorded), laterKey(TODAY, 2)), (day) => dailySet(items, day, [], {}, recorded), names, laterKey(TODAY, 2)), []);
 });
 
-test('a new date far enough ahead passes, and one too close fails', () => {
-  const base = docs();
-  const far = dateProblems(base, docs({ since: { [ahead(SOONEST)]: ['Höja'] } }), LAST, TODAY);
-  assert.deepEqual(far.fresh.map((d) => [d.file, d.how, d.day]), [['learn/core.json', 'new', ahead(SOONEST)]]);
-  assert.deepEqual(far.problems, []);
-  assert.match(dateProblems(base, docs({ since: { [ahead(SOONEST - 1)]: ['Höja'] } }), LAST, TODAY).problems.join(), /must be 3 or more days ahead/);
-  assert.match(dateProblems(base, docs({ days: { [ahead(1)]: { by: null, slots: [] } } }), LAST, TODAY).problems.join(), /learn\/days\.json: new .* is 1 day away/);
-  assert.match(dateProblems(base, docs({ changes: { [ahead(0)]: { lat: 55.6 } } }), LAST, TODAY).problems.join(), /places\/places\.json: new .* for Lilla Torg is today/);
-  assert.match(dateProblems(base, docs({ since: { [LAST]: ['Höja'] } }), LAST, TODAY).problems.join(), /on or before 2027-03-09/);
+test('a record that ends too soon for a change of data fails', () => {
+  const later = laterKey(TODAY, 1);
+  assert.match(recordProblems(recorded, deal, names, later).join('\n'), new RegExp(`ends on ${reach(TODAY)}, and a change of data needs it to reach ${reach(later)}.*run node scripts/record\\.mjs`));
 });
 
-test('a date that is changed or removed counts as new', () => {
-  const base = docs({ since: { [ahead(1)]: ['Höja'] }, changes: { [ahead(2)]: { lat: 55.6 } } });
-  const grown = dateProblems(base, docs({ since: { [ahead(1)]: ['Höja', 'Hamngatan'] }, changes: { [ahead(2)]: { lat: 55.6 } } }), LAST, TODAY);
-  assert.deepEqual(grown.fresh.map((d) => [d.how, d.day]), [['changed', ahead(1)]]);
-  assert.equal(grown.problems.length, 1);
-  const moved = newDates(base, docs({ since: { [ahead(1)]: ['Höja'] }, changes: { [ahead(2)]: { lat: 55.7 } } }));
-  assert.deepEqual(moved.map((d) => [d.how, d.name]), [['changed', 'Lilla Torg']]);
-  assert.deepEqual(newDates(base, docs({ changes: { [ahead(2)]: { lat: 55.6 } } })).map((d) => [d.how, d.day]), [['removed', ahead(1)]]);
+test('a recorded day that is not what the base deals fails, whether it was recorded before or is new', () => {
+  const swapped = { ...recorded, [LAUNCH]: [...recorded[LAUNCH]].reverse() };
+  assert.match(recordProblems(swapped, deal, names, TODAY).join('\n'), new RegExp(`not recorded as the base deals them: ${LAUNCH}$`));
+  const fewer = items.filter((it) => it.name !== recorded[reach(TODAY)][0].target);
+  const other = record({}, (day) => dailySet(fewer, day), TODAY);
+  const found = recordProblems({ ...recorded, [reach(TODAY)]: other[reach(TODAY)] }, deal, names, TODAY).join('\n');
+  assert.match(found, new RegExp(`not recorded as the base deals them: ${reach(TODAY)}$`, 'm'));
 });
 
-test('a stale pin fails only when there is a new date', () => {
-  const base = docs();
-  const stale = laterKey(TODAY, -SOONEST - 1);
-  assert.deepEqual(dateProblems(base, docs(), stale, TODAY).problems, []);
-  assert.match(dateProblems(base, docs({ since: { [ahead(10)]: ['Höja'] } }), stale, TODAY).problems.join(), /run node scripts\/played\.mjs/);
-  assert.deepEqual(dateProblems(base, docs({ since: { [ahead(10)]: ['Höja'] } }), laterKey(TODAY, -SOONEST), TODAY).problems, []);
+test('a name that is gone may be in a day that has passed, and not in one still to be played', () => {
+  const coming = recorded[TODAY][0].target;
+  const todays = new Set(Object.keys(recorded).filter((day) => day >= TODAY).flatMap((day) => recorded[day].flatMap((r) => [r.target, r.from, r.to])));
+  const onlyPast = Object.keys(recorded).filter((day) => day < TODAY).flatMap((day) => recorded[day].map((r) => r.target)).find((name) => !todays.has(name));
+  assert.deepEqual(recordProblems(recorded, deal, new Set([...names].filter((n) => n !== onlyPast)), TODAY), []);
+  assert.match(recordProblems(recorded, deal, new Set([...names].filter((n) => n !== coming)), TODAY).join('\n'), new RegExp(`is recorded and still to be played, and asks what is not in the game: ${coming}`));
 });
 
-test('a file missing on the base counts every date in it as new', () => {
-  const fresh = newDates({ core: null, places: null, days: null }, docs({ days: { [ahead(5)]: { by: null, slots: [] } } }));
-  assert.deepEqual(fresh.map((d) => [d.file, d.how]), [['learn/days.json', 'new']]);
+test('the build refuses a record that skips a day, is short of a question, or holds a made day as another day', () => {
+  const problems = (days, made = {}) => { const found = []; playedDays({ days }, made, (p) => found.push(p)); return found; };
+  const second = laterKey(LAUNCH, 1);
+  const slots = recorded[second].map((r, i) => ({ target: r.target, type: r.type, seed: i }));
+  assert.deepEqual(problems(recorded, { [second]: { by: null, slots } }), []);
+  assert.equal(playedDays({ days: recorded }, {}, () => {}), recorded);
+  const { [second]: skipped, ...rest } = recorded;
+  assert.match(problems(rest)[0], new RegExp(`played.json: ${laterKey(LAUNCH, 2)} is not the day after the one before it`));
+  assert.match(problems({ ...recorded, [second]: skipped.slice(1) }).join(), new RegExp(`${second} needs 10 questions`));
+  assert.match(problems({ ...recorded, [second]: skipped.map((r) => ({ ...r, type: 'guess' })) }).join(), /guess is not a question type/);
+  assert.match(problems(recorded, { [second]: { by: null, slots: [...slots].reverse() } }).join(), new RegExp(`days.json: ${second} is recorded in played.json as another day`));
 });

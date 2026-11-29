@@ -1,4 +1,4 @@
-import { lasting, settled } from '/daily.mts';
+import { grouped } from '/daily.mts';
 import { metersBetween } from '/geo.mjs';
 import { KIND_ONE } from '/bygg/names.ts';
 import type { Hit, Ref, Tier } from '../types/builder.ts';
@@ -18,9 +18,9 @@ const [quiz, all, longlist, style]: [Quiz, Quiz | null, Longlist | null, any] = 
 export { all, style };
 
 const inCore = new Set(quiz.items.map((it) => it.name));
-const listed = settled([...quiz.items, ...(all?.items ?? []).filter((it) => !inCore.has(it.name))]);
+const listed = grouped([...quiz.items, ...(all?.items ?? []).filter((it) => !inCore.has(it.name))]);
 export const items = listed.filter((it) => inCore.has(it.name));
-export const decoys = lasting(quiz.decoys ?? []);
+export const decoys = quiz.decoys ?? [];
 export const core = new globalThis.Map(items.map((it) => [it.name, it]));
 const others = listed.filter((it) => !inCore.has(it.name));
 const tied = new Set((all?.items ?? []).flatMap((it) => it.osm ?? []));

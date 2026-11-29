@@ -115,16 +115,17 @@ test('the palette is applied to the basemap', { skip }, async () => {
 test('a day made by hand thanks its maker by its title before the first question, once, and a full score shows the day builder that day only', { skip }, async () => {
   const quiz = readJson('build/data/quiz.json');
   const key = clock.day;
-  const slots = dailySet(quiz.items, key, quiz.decoys).map((q, i) => ({ target: q.target.name, type: q.type, seed: i + 1 }));
+  const played = Object.fromEntries(Object.entries(quiz.played).filter(([day]) => day < key));
+  const slots = dailySet(quiz.items, key, quiz.decoys, undefined, played).map((q, i) => ({ target: q.target.name, type: q.type, seed: i + 1 }));
   const made = { [key]: { by: 'Kim', title: 'Broarnas dag', slots } };
-  const set = dailySet(quiz.items, key, quiz.decoys, made);
+  const set = dailySet(quiz.items, key, quiz.decoys, made, played);
   const finished = (score) => JSON.stringify({
     version: 1, key, targets: set.map((q) => q.target.name),
     done: set.map((q) => (TYPES[q.type].input === 'map' ? { score, distance: score === 100 ? 0 : 900 } : { score, choice: score === 100 ? q.target.name : 'fel' })),
   });
   const context = await at.browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await clock.pin(context);
-  await context.route('**/data/quiz.json', (route) => route.fulfill({ json: { ...quiz, made } }));
+  await context.route('**/data/quiz.json', (route) => route.fulfill({ json: { ...quiz, made, played } }));
   await context.route('**/api/**', (route) => route.abort());
   const page = await context.newPage();
   const end = async (score) => {

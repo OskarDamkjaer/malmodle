@@ -5,6 +5,7 @@ import { catchUp, fileKey } from '../worker/live.mts';
 import { localR2 } from '../scripts/lib/r2.mts';
 import { FEWEST_TO_RANK, UNLOCK, summarize, tally } from '../app/crowd.mts';
 import { localD1 } from '../scripts/lib/d1.mts';
+import { record } from '../scripts/lib/record.mts';
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -91,6 +92,16 @@ test('only the day\'s own set is taken, and one already played that day', async 
   delete env.ASSETS;
   assert.equal((await postAt(NOW + 3, { ...good, set: setFor('2026-10-14'), day: '2026-10-14', player: secret(4) })).status, 409);
   assert.equal((await postAt(NOW + 4, { ...good, player: secret(5) })).status, 200, 'without the quiz only played sets are taken');
+});
+
+test('a day that is recorded is taken under the set recorded, whatever the data deals', async () => {
+  fresh();
+  const before = ITEMS.slice(1);
+  const played = record({}, (day) => dailySet(before, day), good.day);
+  const old = setFor(good.day, before);
+  env.ASSETS = { fetch: async () => Response.json({ items: ITEMS, played }) };
+  assert.equal((await postAt(NOW, { ...good, set: good.set })).status, 409);
+  assert.equal((await (await postAt(NOW + 1, { ...good, set: old })).json()).day.set, old);
 });
 
 test('the day keeps a running count that matches the stored results', async () => {
