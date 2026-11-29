@@ -158,3 +158,7 @@ For the owner. Each is in a doc and rests on something outside the repo.
   inputs, so the owner does not have to start the workflow by hand.
 - The streak reads up to `STREAK_MOST` rows a post, which the cost table in
   `plans/live.md` leaves out.
+- In WebKit the test of a release sometimes fails: the new offline worker is
+  installed and the old cache is still there a minute later
+  (`test/browsers.test.mjs`). Either the test is impatient or Safari can be
+  left on an old version until the next visit. Worth finding out which.
