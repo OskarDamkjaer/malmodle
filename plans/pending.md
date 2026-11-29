@@ -1,9 +1,11 @@
-# What waits to join the game
+# What joined the game after its first names, and why
 
 `learn/pending.json` holds what is on its way in. The build checks it, the
-day builder shows it, and `quiz.json` leaves it out, so nothing here changes
-a live day. This plan records how each part was chosen, how far its
-descriptions have come, and what has to happen before it goes live.
+day builder shows it, and `quiz.json` leaves it out, so nothing there changes
+a live day. Everything below has been through it and has a date under `since`
+in `learn/core.json`. This plan records how each part was chosen, what its
+descriptions settled, and what the build does so a new place leaves the days
+before its date alone.
 
 ## How it was chosen
 
@@ -93,6 +95,7 @@ test deals.
 
 Areas, streets, bridges and places go live with `node scripts/join.mjs`,
 which moves them from `learn/pending.json` into `learn/core.json` under a
-date in `since`, and a place's entry to the end of `places/places.json`;
-`plans/release.md` has how and why. The build fails if `core.json` has a
+date in `since`, and a place's entry to the end of `places/places.json`.
+The pull request that carries the move is then released by hand before the
+date; `plans/release.md` has how and why. The build fails if `core.json` has a
 `pending` section, and a test fails if a waiting name reaches `quiz.json`.

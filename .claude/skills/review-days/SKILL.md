@@ -7,7 +7,7 @@ description: Take the days players sent in from the day builder into the game, o
 
 The owner wants to look, not to choose. Do everything up to a pull request,
 show them the page, and change what they ask for. Nothing is live until
-they merge.
+they merge and start a release.
 
 ## 1. Fetch
 
@@ -75,7 +75,8 @@ each day's number, sender and date. Push and open the pull request.
 Start `node scripts/serve.mjs` in the background unless something already
 answers on port 8080, and give the owner
 http://127.0.0.1:8080/dev/review.html with the pull request link and the
-date it must be merged by (three days before the first day).
+date it must be released by, with the Deploy workflow (three days before the
+first day).
 
 Say what a script cannot, a line per day and only where there is
 something: a name that looks like someone else's full name, a brand or an
@@ -105,5 +106,5 @@ They answer in words. Each change is an edit to the branch, then
 
 ## Report
 
-The pull request link, each day with its Friday, the merge-by date, the
+The pull request link, each day with its Friday, the release-by date, the
 days left waiting and why, and anything flagged in step 4.

@@ -1,6 +1,6 @@
 import { FEWEST_TO_RANK } from '../app/crowd.mjs';
 
-export const WRITE_GAP = 15000;
+const WRITE_GAP = 15000;
 export const CACHE = 'public, max-age=15';
 
 export const fileKey = (day, set) => `${day}/${set}.json`;
@@ -23,7 +23,7 @@ const claimSql = (set) => `UPDATE days SET written = ?1, written_players = playe
 
 const playerSet = '(SELECT set_id FROM results WHERE day = ?2 AND player = ?3)';
 
-export const claiming = (db, day, set, now) => db.prepare(claimSql('?3')).bind(now, day, set, WRITE_GAP);
+const claiming = (db, day, set, now) => db.prepare(claimSql('?3')).bind(now, day, set, WRITE_GAP);
 export const claimingFor = (db, day, player, now) => db.prepare(claimSql(playerSet)).bind(now, day, player, WRITE_GAP);
 
 export async function write(env, file, claimed) {
@@ -38,7 +38,7 @@ export async function write(env, file, claimed) {
   }
 }
 
-export async function publish(env, day, set, now = Date.now()) {
+async function publish(env, day, set, now = Date.now()) {
   if (!env.LIVE) return;
   const row = await claiming(env.DB, day, set, now).first();
   if (row) await write(env, dayFile(day, set, row), now);

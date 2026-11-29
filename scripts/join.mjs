@@ -93,7 +93,7 @@ function run() {
   node scripts/build-quiz.mjs
   node scripts/build-quiz.mjs --all --out build/data/quiz-all.json
   node --test 'test/*.test.mjs'
-  commit, open a pull request, and merge it by ${laterKey(day, -SOONEST)}, ${SOONEST} days before ${day}`);
+  commit, open a pull request, merge it, and release it with the Deploy workflow by ${laterKey(day, -SOONEST)}, ${SOONEST} days before ${day}`);
   if (picked.landmarks) console.log(`  ${PLACES} is an input of the map data, so the Check fails at the fetch until a release for the new inputs is published (CONTRIBUTING.md)`);
 }
 

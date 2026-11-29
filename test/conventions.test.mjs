@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { sources } from '../scripts/lib/dev-assets.mjs';
 
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
 const code = tracked.filter((f) => /\.(js|mjs)$/.test(f) && !f.startsWith('app/vendor/'));
@@ -80,6 +81,19 @@ test('what the browser and the Worker load imports nothing from outside the repo
     }
     for (const [, from] of read(file).matchAll(/(?:^|\n)\s*import\s*['"]([^'"]+)['"]/g)) {
       if (!/^(\.{1,2})?\//.test(from)) found.push(`${file}: ${from}`);
+    }
+  }
+  assert.deepEqual(found, []);
+});
+
+test('what a module exports is used by another', () => {
+  const texts = new Map(tracked.filter((f) => /\.(js|mjs|html)$/.test(f) && !f.startsWith('app/vendor/')).map((f) => [f, read(f)]));
+  const found = [];
+  const mapInputs = new Set(sources());
+  for (const file of code.filter((f) => !f.startsWith('test/') && !mapInputs.has(f))) {
+    for (const [, name] of texts.get(file).matchAll(/^export (?:async )?(?:const|function\*?|class) (\w+)/gm)) {
+      const word = new RegExp(`\\b${name}\\b`);
+      if (![...texts].some(([other, text]) => other !== file && word.test(text))) found.push(`${file}: ${name}`);
     }
   }
   assert.deepEqual(found, []);

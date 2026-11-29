@@ -228,7 +228,7 @@ async function take() {
     console.log(`\nLeft to do:
   node --test 'test/*.test.mjs'
   node scripts/check-dates.mjs
-  commit, open a pull request, and merge it by ${laterKey(first, -SOONEST)}, ${SOONEST} days before ${first}`);
+  commit, open a pull request, merge it, and release it with the Deploy workflow by ${laterKey(first, -SOONEST)}, ${SOONEST} days before ${first}`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

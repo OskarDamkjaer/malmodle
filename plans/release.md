@@ -21,9 +21,9 @@ and nothing a player notices except new questions.
   Every day before it is dealt as if the name were not there
   (`app/daily.mjs`).
 - `learn/played.json` pins the set id of every day played. A test fails if
-  the data or the deal changes one, or if a date in `since`, `changes` or
-  `learn/days.json` falls on or before the last pinned day
-  (`test/data.test.mjs`). `node scripts/played.mjs` pins up to today, through
+  the data or the deal changes one, or if a date in `since` or `changes`
+  falls on or before the last pinned day, or a made day does that is not
+  pinned itself (`test/data.test.mjs`). `node scripts/played.mjs` pins up to today, through
   `scripts/lib/played.mjs`.
 - The decoys of "Vad ligger här?" follow the dates too, so a place joins on
   a date like any name and the days before keep their decoys
@@ -49,8 +49,8 @@ In order, stopping at the first thing that is wrong:
 3. Pick the date: `--on`, or today plus `LEAD`. Refuse one closer than
    `SOONEST` days. Both are in `scripts/lib/made.mjs`, beside the made days'
    use of `LEAD`: `LEAD = 7`, `SOONEST = 3`.
-4. Refuse a name without a description, or one whose description is not
-   `verified`, where `plans/descriptions.md` says each kind keeps them.
+4. Refuse a name without a description, and an area, street or bridge whose
+   description is not `verified` (`scripts/lib/join.mjs`).
 5. Move the names: out of their section in `pending.json`, onto the end of
    the same section in `core.json`, and under the date in `since`, after any
    names already there. A place's whole entry goes to the end of
@@ -66,8 +66,8 @@ In order, stopping at the first thing that is wrong:
    asked within those 60.
 7. Write `core.json`, `pending.json`, `places.json` if a place moved, and
    `played.json`, unless `--dry`, and say what is left to do: rebuild, run
-   the tests, commit, open a pull request, and merge it at least `SOONEST`
-   days before the date, and for places, that the map data needs a release
+   the tests, commit, open a pull request, merge it, and release it at least
+   `SOONEST` days before the date, and for places, that the map data needs a release
    for its new inputs.
 
 ## The date check
@@ -95,12 +95,13 @@ versions of the three files, the pin's last day and today, tested in
 `test/release.test.mjs`. The script only reads the files and prints.
 
 The Check runs it after the quiz is built, against `main` fetched one commit
-deep: the whole history is hundreds of megabytes. The deploy runs it against
-`github.event.before`, what `main` was before the push, so a pull request
-that sat for a week after its Check passed is stopped there, before anything
-is live, and the fix is to move the date. A deploy started by hand skips it:
-there is no push to compare with, and redeploying what is already out must
-not fail on its own dates.
+deep: the whole history is hundreds of megabytes.
+
+Merging releases nothing: a release is started by hand, with the Deploy
+workflow. The Watch runs `scripts/check-live.mjs`, which fails while `main`
+deals another set than the live site for a day within `SOONEST` days, so a
+dated pull request that was merged and not released is noticed before its
+date.
 
 ## Not covered
 
@@ -108,17 +109,10 @@ not fail on its own dates.
   OpenStreetMap data, runs the tests against the pin and opens a pull
   request. Shapes move and scores with them; sets do not.
 
-## The first use
-
-The 46 areas, 37 streets and 12 bridges, in a pull request of their own made
-by running the command. Its date is the owner's to choose: the pull request
-is opened, not merged.
-
 ## Open
 
 - Whether `SOONEST` should be 3 days or more. The offline worker updates
   before the first answer of a page load, so only a tab left open across the
   date, or a phone offline since before the deploy, is still old.
-- Whether a batch should be spread over several dates. 95 names at once
-  deals three decks anew on one day. Joining on 2026-11-29, 44 are asked in
-  the first two weeks, 88 in the first 40 days, and the last on day 46.
+- Whether a batch should be spread over several dates. Many names at once
+  deal three decks anew on one day.

@@ -53,19 +53,24 @@ break reads "To do" first, then "Ideas for a later pass".
 - [x] Tests hold the conventions: no code comments, nothing under `app/`,
       `bygg/` or `worker/` imports from outside the repo, commit subjects have
       their shape, and no file or function grows past a size it has today.
-- [ ] No export is unused. The ones that are go, or get a test that uses them.
+- [x] No export is unused: what only its own module uses is not exported,
+      and a test holds it.
 
 Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
 
 ### 2. Docs that can be trusted
 
-- [ ] `BRIEF.md` is removed, and what refers to it follows.
-- [ ] `CLAUDE.md` holds commands, conventions and where things are, in a line
-      each. What a module does is read from the module.
-- [ ] A test runs every command `CLAUDE.md` lists, in its dry form.
-- [ ] Each claim in `CONTRIBUTING.md` and `plans/` is checked against the
+- [x] The brief, a description of an early version, is removed, and what
+      referred to it follows.
+- [x] `CLAUDE.md` holds commands, conventions, where things are and what
+      must hold, each with the test that holds it. What a module does is read
+      from the module.
+- [x] A test holds that a file a doc names is there, and that a flag a doc
+      gives a script is one the script takes (`test/docs.test.mjs`).
+- [x] Each claim in `CONTRIBUTING.md` and `plans/` is checked against the
       code. What is wrong or cannot be checked is listed for the owner, and
-      what repeats the code is cut.
+      what repeats the code is cut. The list is under "Claims nobody could
+      check".
 
 ### 3. Types
 
@@ -74,8 +79,11 @@ Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
       file differs from the source only where a type stood.
 - [ ] The shapes everything shares are written once: item, place, question,
       slot, made day, result, the day's numbers.
-- [ ] The pure modules are typed, one pull request each: `geo`, `questions`,
-      `crowd`, `daily`, `tiles`, `bygg/handmade`.
+- [ ] The pure modules are typed, one pull request each: `questions`,
+      `crowd`, `daily`, `tiles`, `bygg/handmade`. `geo` and the scripts that
+      build the map data stay as they are, with their types written beside
+      them: they name the map data's release, so changing them rebuilds it
+      from fresh OpenStreetMap data.
 - [ ] The Worker is typed.
 - [ ] `scripts/lib` is typed, then the scripts that are part of a release.
 - [ ] The Check type-checks, strictly, with no `any` it was not given.
@@ -113,6 +121,24 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
   mirror at malmoe.damk.eu could show the newest candidate instead of the
   live build, if nobody plays there.
 
+## Claims nobody could check
+
+For the owner. Each is in a doc and rests on something outside the repo.
+
+- `plans/live.md`, "Cost": Cloudflare's prices and free limits, as of October
+  2026, and the cache rule and rate limit set on the zone.
+- `plans/crowd.md` said a `www` record and redirect were still to add. The
+  line is cut; whether www.malmodle.se answers is not checked by anything.
+- `plans/streets.md`: the table of bus lines and businesses was counted by a
+  script that is not in the repo, and its totals do not match today's data.
+- `plans/pending.md` accounts for how each batch was chosen, but not for five
+  places that joined: Spegeln, Etage, Plan B, Blå Båten and Tanken.
+- `plans/descriptions.md`: the writing and reading by agents, and their
+  prompts, left no trace in the repo beyond the merged texts. `verified` is
+  set on 16 of 221 places, so it says little for places.
+- `CONTRIBUTING.md`: the rule for which link a name keeps is editorial, and
+  no test holds it.
+
 ## Ideas for a later pass
 
 - A notice that a new version is ready, in place of the reload the page does
@@ -120,3 +146,19 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
 - The Worker's errors read from Cloudflare into Watch (issue 26).
 - The "Open" sections of the plans as issues, so they are tracked in one place.
 - Faster browser tests: the suite takes four minutes, most of it in the browser.
+- `NBSP` in `app/crowd.mjs` is a plain space, so "30 %" can break over two
+  lines. Making it a real one changes what a player sees.
+- Types for `geo` and the map pipeline, in a pull request that is meant to
+  rebuild the map data.
+- `places/shapes.json` and `scripts/places-shapes.mjs` look unused, and
+  nothing reads `places/parked.json`. Remove or use.
+- Two streets of one name and road class are told apart by their order in
+  the street index (Kalkbrottsgatan). A refresh of the map data could swap them.
+- The Check builds the map data itself when a pull request changes its
+  inputs, so the owner does not have to start the workflow by hand.
+- The streak reads up to `STREAK_MOST` rows a post, which the cost table in
+  `plans/live.md` leaves out.
+- In WebKit the test of a release sometimes fails: the new offline worker is
+  installed and the old cache is still there a minute later
+  (`test/browsers.test.mjs`). Either the test is impatient or Safari can be
+  left on an old version until the next visit. Worth finding out which.

@@ -2,10 +2,10 @@ import { closest, contains, distanceTo, gap, meanDistance, metersBetween, offset
 
 export const MAX_SCORE = 100;
 export const NEAR_SCORE = 35;
-export const NEAR_FLOOR = 5;
+const NEAR_FLOOR = 5;
 
 const GRACE = { shape: 10, point: 100 };
-export const FALLOFF = { krog: 500, kafe: 500, street: 700, bridge: 700, museum: 700, other: 900 };
+const FALLOFF = { krog: 500, kafe: 500, street: 700, bridge: 700, museum: 700, other: 900 };
 
 export const falloff = (target) => FALLOFF[target.category] ?? FALLOFF[target.kind] ?? FALLOFF.other;
 
@@ -41,7 +41,7 @@ export function tappedOn(items, point, kind) {
   return best?.it ?? null;
 }
 
-export const NEAR_FALLOFF = { area: 400, street: 250, landmark: 150, bridge: 150 };
+const NEAR_FALLOFF = { area: 400, street: 250, landmark: 150, bridge: 150 };
 
 function nearMeters(target, other) {
   if (target.kind === 'street') return meanDistance(other.geometry, target.geometry);

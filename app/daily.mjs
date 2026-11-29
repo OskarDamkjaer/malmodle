@@ -12,7 +12,7 @@ export const SPLITS = [
 
 export const SET_SIZE = 10;
 
-export const EPOCH = '2026-01-01';
+const EPOCH = '2026-01-01';
 export const LAUNCH = '2026-10-10';
 export const SPACED = '2026-10-21';
 
@@ -214,7 +214,7 @@ function spacedDeck(cards, name, before) {
 
 export const inPlay = (items, key) => items.filter((it) => !it.since || it.since <= key);
 
-export function asOf(it, key) {
+function asOf(it, key) {
   if (!it.changes) return it;
   const change = it.changes.findLast((c) => c.on <= key);
   const { changes, ...base } = it;
@@ -246,7 +246,7 @@ function spread(old, fresh) {
   return out;
 }
 
-export const NONE = Object.freeze({});
+const NONE = Object.freeze({});
 
 export const makeQuestion = (type, seed, target, items, decoys, avoid) => TYPES[type].build({ target, items, rng: random(seed), avoid, decoys, own: () => random(seed) });
 
