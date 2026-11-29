@@ -11,7 +11,7 @@ export const weekdayOf = (day) => new Date(`${day}T00:00:00Z`).getUTCDay();
 
 export const askedOf = (entry) => entry.slots.map((s) => s.target).sort().join('\n');
 
-export const twinOf = (made, entry, day) => Object.keys(made ?? {}).find((other) => other !== day && askedOf(made[other]) === askedOf(entry)) ?? null;
+const twinOf = (made, entry, day) => Object.keys(made ?? {}).find((other) => other !== day && askedOf(made[other]) === askedOf(entry)) ?? null;
 
 export function problems(quiz, day, entry) {
   const found = [];

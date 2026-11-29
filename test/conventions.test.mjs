@@ -85,6 +85,18 @@ test('what the browser and the Worker load imports nothing from outside the repo
   assert.deepEqual(found, []);
 });
 
+test('what a module exports is used by another', () => {
+  const texts = new Map(tracked.filter((f) => /\.(js|mjs|html)$/.test(f) && !f.startsWith('app/vendor/')).map((f) => [f, read(f)]));
+  const found = [];
+  for (const file of code.filter((f) => !f.startsWith('test/'))) {
+    for (const [, name] of texts.get(file).matchAll(/^export (?:async )?(?:const|function\*?|class) (\w+)/gm)) {
+      const word = new RegExp(`\\b${name}\\b`);
+      if (![...texts].some(([other, text]) => other !== file && word.test(text))) found.push(`${file}: ${name}`);
+    }
+  }
+  assert.deepEqual(found, []);
+});
+
 test('package.json holds the tools only, pinned exactly', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.dependencies, undefined);

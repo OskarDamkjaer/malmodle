@@ -1,4 +1,4 @@
-export const SECTIONS = ['areas', 'streets', 'bridges', 'landmarks'];
+const SECTIONS = ['areas', 'streets', 'bridges', 'landmarks'];
 const WIDTH = 79;
 
 const nameOf = (entry) => (typeof entry === 'string' ? entry : entry.name);

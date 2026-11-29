@@ -53,7 +53,8 @@ break reads "To do" first, then "Ideas for a later pass".
 - [x] Tests hold the conventions: no code comments, nothing under `app/`,
       `bygg/` or `worker/` imports from outside the repo, commit subjects have
       their shape, and no file or function grows past a size it has today.
-- [ ] No export is unused. The ones that are go, or get a test that uses them.
+- [x] No export is unused: what only its own module uses is not exported,
+      and a test holds it.
 
 Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
 

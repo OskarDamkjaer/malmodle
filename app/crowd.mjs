@@ -2,26 +2,26 @@ import { MAX_SCORE } from './questions.mjs';
 import { SET_SIZE } from './daily.mjs';
 
 export const MAX_TOTAL = SET_SIZE * MAX_SCORE;
-export const BIN = 10;
+const BIN = 10;
 export const BINS = MAX_TOTAL / BIN;
 export const EXACT_BELOW = 50;
 
 export const FEWEST_TO_RANK = 10;
-export const FEWEST_TO_PEEK = 2;
-export const PLACES_NAMED = 10;
-export const TOP_PART = 1 / 4;
-export const TOP_ALWAYS = 0.005;
-export const LOW_SHARE = 0.03;
+const FEWEST_TO_PEEK = 2;
+const PLACES_NAMED = 10;
+const TOP_PART = 1 / 4;
+const TOP_ALWAYS = 0.005;
+const LOW_SHARE = 0.03;
 
-export const FEWEST_TO_COMPARE = 10;
-export const FEW_HITS = 10;
-export const LOWEST_SCORE = 40;
-export const RAREST = 0.3;
+const FEWEST_TO_COMPARE = 10;
+const FEW_HITS = 10;
+const LOWEST_SCORE = 40;
+const RAREST = 0.3;
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
-export const RECENT = 15 * MINUTE;
-export const POLL = [[5 * MINUTE, 20 * SECOND], [10 * MINUTE, MINUTE], [20 * MINUTE, 2 * MINUTE], [30 * MINUTE, 5 * MINUTE]];
+const RECENT = 15 * MINUTE;
+const POLL = [[5 * MINUTE, 20 * SECOND], [10 * MINUTE, MINUTE], [20 * MINUTE, 2 * MINUTE], [30 * MINUTE, 5 * MINUTE]];
 export const RETRY = 3 * SECOND;
 export const POSTED_KEY = 'malmodle-posted';
 
@@ -39,7 +39,7 @@ const cap = (text) => text[0].toUpperCase() + text.slice(1);
 const percent = (share) => `${Math.round(100 * share)}${NBSP}%`;
 const others = (n) => `${say(n)} ${n === 1 ? 'annan' : 'andra'}`;
 
-export const binOf = (total) => Math.min(BINS - 1, Math.floor(total / BIN));
+const binOf = (total) => Math.min(BINS - 1, Math.floor(total / BIN));
 
 export function tally(rows) {
   const totals = {};
@@ -174,7 +174,7 @@ export function place(crowd) {
   return { head: shared, dek: `Med ${others(tied)}, ${of}` };
 }
 
-export const BANDS = [
+const BANDS = [
   [0.95, 'Bland de allra bästa'],
   [0.9, 'Bland de bästa'],
   [0.75, 'Översta fjärdedelen'],

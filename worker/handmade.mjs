@@ -4,7 +4,7 @@ import { PLAYER, json, playerKey } from './results.mjs';
 
 export const LONGEST = 65536;
 export const LIMITS = { target: 200, note: 500, name: 80, title: 60, remark: 1500, notes: 100 };
-export const NOTES = ['add', 'remove', 'fix'];
+const NOTES = ['add', 'remove', 'fix'];
 export const PER_DAY = 10;
 export const ALL_DAY = 300;
 
