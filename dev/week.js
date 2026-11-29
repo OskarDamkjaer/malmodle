@@ -5,8 +5,8 @@ import { bounds } from '/geo.mjs';
 import { applyPalette, setupLayers, show } from '/map.js';
 import { LEVELS, addFalloff, reach } from '/bygg/falloff.js';
 import { unpack } from '/bygg/handmade.mts';
+import { el } from '/dom.mts';
 
-const el = (id) => document.getElementById(id);
 
 const params = new URLSearchParams(location.search);
 el('from').value = params.get('from') ?? dateKey();

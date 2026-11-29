@@ -517,7 +517,6 @@ export function verdict(total: number, max: number, daily?: boolean): string {
   return share ? `${praise} ${tomorrow}` : tomorrow;
 }
 
-export const SAVE_KEY = 'malmodle';
 const SAVE_VERSION = 1;
 
 const targetsOf = (set: Named[]): string[] => set.map((q) => q.target.name);

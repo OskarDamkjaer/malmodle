@@ -28,10 +28,8 @@ const MINUTE = 60 * SECOND;
 const RECENT = 15 * MINUTE;
 const POLL: [number, number][] = [[5 * MINUTE, 20 * SECOND], [10 * MINUTE, MINUTE], [20 * MINUTE, 2 * MINUTE], [30 * MINUTE, 5 * MINUTE]];
 export const RETRY = 3 * SECOND;
-export const POSTED_KEY = 'malmodle-posted';
 
 export const UNLOCK = { streak: 15, again: 10, total: MAX_TOTAL, top: 0.01, players: 100 };
-export const BUILDER_KEY = 'malmodle-builder';
 
 const NBSP = ' ';
 const BEST = ['Bäst', 'Näst bäst', 'Tredje bäst', 'Fjärde bäst', 'Femte bäst', 'Sjätte bäst', 'Sjunde bäst', 'Åttonde bäst', 'Nionde bäst', 'Tionde bäst'];

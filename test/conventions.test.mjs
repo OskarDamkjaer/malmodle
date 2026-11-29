@@ -10,7 +10,7 @@ const read = (file) => readFileSync(file, 'utf8');
 
 const SUBJECT = /^[A-ZÅÄÖ][^:]{1,30}: [a-zåäö0-9"'`”]/;
 const FILE_MOST = 600;
-const LARGE = { 'bygg/builder.js': 1241, 'app/app.js': 1101 };
+const LARGE = { 'bygg/builder.js': 1217, 'app/app.js': 1052 };
 const FUNCTION_MOST = 100;
 const LONG = { 'app/crowd-view.js chart': 278, 'dev/week.js build': 105 };
 const SLACK = 40;

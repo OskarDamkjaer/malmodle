@@ -1,7 +1,7 @@
 import { lasting, laterKey, settled } from '/daily.mts';
 import { FOOD_MOST, GROUP_NAMES, TYPE_NAMES, WHAT, assemble, flags, typical } from '/bygg/handmade.mts';
+import { el } from '/dom.mts';
 
-const el = (id) => document.getElementById(id);
 const make = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children.filter((c) => c !== null && c !== undefined && c !== false));

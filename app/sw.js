@@ -5,6 +5,8 @@ const CODE_FILES = [
   '/',
   '/app.css',
   '/app.js',
+  '/dom.mjs',
+  '/storage.mjs',
   '/palette.mjs',
   '/map.js',
   '/geo.mjs',
