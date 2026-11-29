@@ -2,7 +2,7 @@ const PIECES = 160;
 const LIFE = 3200;
 const FADE = 600;
 
-export function confetti(colors) {
+export function confetti(colors: string[]): () => void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !colors.length) return () => {};
   const canvas = document.createElement('canvas');
   canvas.className = 'confetti';
@@ -35,7 +35,7 @@ export function confetti(colors) {
 
   let start = null;
   let last = null;
-  const step = (now) => {
+  const step = (now: number) => {
     try {
       start ??= now;
       last ??= now;

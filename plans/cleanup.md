@@ -102,10 +102,12 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
       and cache names sit in one place. The offline worker cannot import, so
       it names its caches itself, and a test holds that the page agrees.
 - [x] `dealer` in `daily` is taken apart into named steps, the proof unchanged.
-- [ ] `app.js` is split into boot and offline worker, round state, and the
-      screens, each typed as it moves.
-- [ ] `chart` in `crowd-view.js` is split into its drawing, its reading by
-      hover and keyboard, and its states.
+- [x] The game's one large module is split into boot and offline worker
+      (`boot.mts`), round state (`round.mts`), and the screens (`app.ts`,
+      `reveal.mts`, `end.mts` and what it uses), each typed as it moved.
+      `map.ts` and `confetti.ts` are typed too.
+- [x] The chart on the comparison card is split into its drawing, its
+      reading by hover and keyboard, and its states, in `app/chart.mts`.
 - [ ] `builder.js` is split the same way, and its colours come from variables.
 
 Checkpoint: a release by hand, watched on a phone and a desktop.

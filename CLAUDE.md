@@ -39,9 +39,12 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   - `geo.mjs`: distances and containment.
   - `tiles.mts`: the streets read from the map's own tiles.
   - `crowd.mts`: the day's numbers as the end screen reads them, and what unlocks the builder.
-  - `crowd-view.js`: the comparison card on the end screen.
-  - `map.js`: layers, labels, framing and the pin. `palette.mts`: the colours of the map.
-  - `app.js`: boot, the offline worker's handshake, and the screens. `sw.js`: the offline worker.
+  - `crowd-view.ts`: the comparison card on the end screen. `chart.mts`: its chart.
+  - `map.ts`: layers, labels, framing and the pin. `palette.mts`: the colours of the map.
+  - `boot.mts`: the splash, the offline worker's handshake and the map itself. `sw.js`: the offline worker.
+  - `round.mts`: the round being played, as every screen reads it.
+  - `app.ts`: asking and answering. `reveal.mts`: what an answer shows. `end.mts`: the end screen,
+    with `sent.mts` for the Worker, `share.mts` and `install.mts`.
 - `types/game.ts`: the shapes everything shares: item, question, result, made day.
 - `bygg/`: the day builder at `/bygg/`. `handmade.mts` is its pure part.
 - `worker/`: the Cloudflare Worker behind `/api/`. `results.mts` takes a result,

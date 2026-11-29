@@ -2,7 +2,7 @@ import { Map, addProtocol } from '/vendor/maplibre-gl.mjs';
 import { BAND_COLORS, SET_SIZE, lasting, settled } from '/daily.mts';
 import { MAX_SCORE, TYPES, answerOf, formatDistance, several } from '/questions.mts';
 import { around, bounds, metersBetween, union } from '/geo.mjs';
-import { applyPalette, clear, setupLayers, show, showTap } from '/map.js';
+import { applyPalette, clear, setupLayers, show, showTap } from '/map.ts';
 import { el } from '/dom.mts';
 import { DRAFT_KEY, GUIDE_KEY, VIEW_KEY, playerId, readJson, readText, writeJson, writeText } from '/storage.mts';
 import { LEVELS, reach } from '/bygg/falloff.js';
