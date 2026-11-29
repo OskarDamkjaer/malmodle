@@ -1,8 +1,8 @@
 # Streets
 
 Which streets the game asks about, and why. The asked ones are `core.streets`
-in `learn/core.json`, the ones on their way in wait under `streets` in `learn/pending.json`,
-and every street the build knows is listed in `learn/streets.json`.
+in `learn/core.json`, a street on its way in waits under `streets` in
+`learn/pending.json`, and every street the build knows is listed in `learn/streets.json`.
 
 ## Decisions
 
@@ -10,9 +10,10 @@ and every street the build knows is listed in `learn/streets.json`.
   they ride a bus along it, shop on it, or give directions by it. Road class
   alone lets in the country roads at the city's edge (Särslövsvägen,
   Bjärshögsvägen, Törringevägen), which is where most obscure names come from.
-- **Three signals, none enough alone.** From the OpenStreetMap extract:
+- **Three signals, none enough alone.** From the OpenStreetMap extract,
+  counted when the 54 streets the game began with were all it asked:
 
-  | | Core (54) | Listed, not core (120) | Every other street (2,153) |
+  | | Asked (54) | Listed, not asked (120) | Every other street (2,153) |
   | --- | --- | --- | --- |
   | A city bus line along it | 37 | 74 | 90 |
   | Businesses at its addresses, median | 7 | 0 | 0 |
@@ -40,8 +41,9 @@ and every street the build knows is listed in `learn/streets.json`.
   busiest stops (Södervärn, Triangeln, Gustav Adolfs torg, Dalaplan,
   Davidshall, Värnhem, Nobeltorget) are already in the game as areas or places.
 - **One name, one street.** The build takes the instance of a name with the
-  highest road class. Of the pending streets only Kalkbrottsgatan exists
-  twice, and the build takes the one in Limhamn. A place with the same name as
+  highest road class, and among equals the first in the street index
+  (`scripts/build-quiz.mjs`). Kalkbrottsgatan exists twice with the same
+  class, and the one in Limhamn comes first. A place with the same name as
   a street wins in the build, which leaves the street's entry unused
   (Dalaplan, Triangeln, Dockplatsen).
 - **Short is fine.** Hamngatan (120 m), Södra Skolgatan (160 m) and Mäster
@@ -57,7 +59,8 @@ and every street the build knows is listed in `learn/streets.json`.
 ## How the counts are made
 
 From `data/cache/malmo.osm.pbf` and `data/cache/streets-raw.geojson`, with
-osmium and a short script:
+osmium and a short script that is not in the repo, so the table above cannot
+be made again from it:
 
 - Bus lines: the named highway ways in `route=bus` relations, a line counted
   as a city line when its `ref` is one or two digits, and the length of the
@@ -70,8 +73,9 @@ osmium and a short script:
 
 ## Descriptions
 
-Every street that joins has a text, fact-checked on the web. 17 have a
-Swedish Wikipedia article. For the rest the main source is Leif Ljungberg,
+Every street that joins has a text, fact-checked on the web. Where a street
+has a Swedish Wikipedia article that is its source. For the rest the main
+source is Leif Ljungberg,
 *Gatunamnen i Malmö* (1960, published by Malmö stad), digitised at
 <https://slaegtsbibliotek.dk/2025/947337.pdf>, for when and after what a
 street was named.

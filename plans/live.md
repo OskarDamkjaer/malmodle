@@ -18,16 +18,16 @@ others finished in the last quarter hour.
   writes nothing.
 - **One round trip a post.** The Worker sends a post's statements to D1 as
   one batch, which runs them in order as one transaction: the insert, your
-  first round, the claim on the file write, and the `days` row. The last
-  three find the set by your first round, so a replay from another set
-  answers with the one you played.
+  first round, your streak, the claim on the file write where there is a
+  bucket, and the `days` row. The `days` row is found by the set of your
+  first round, so a replay from another set answers with the one you played.
 - **One file for everyone.** The day's numbers are the same for every player,
   so they are a file, `<day>/<set>.json` in the R2 bucket `malmodle`,
   served at `data.malmodle.se` through Cloudflare's cache for 15 seconds.
   Polls never run the Worker: a cache hit is free, and R2 is read about once
   per 15 seconds per data centre.
-- **Your view on the client.** The post answers with your first round, the
-  day's numbers and the file's address. `summarize(day, you)` in
+- **Your view on the client.** The post answers with your first round and
+  streak, the day's numbers and the file's address. `summarize(day, you)` in
   `app/crowd.mjs` works out your place, share and per-question counts.
 - **One post per player and day.** The device keeps the answer to its first
   post under `malmodle-posted`, with how many players it saw. A reload or a
@@ -63,7 +63,8 @@ others finished in the last quarter hour.
 
 ## Cost
 
-Checked against Cloudflare's pricing in October 2026. Per player and day: one
+Checked against Cloudflare's pricing in October 2026, and not since. The rows
+the streak reads are not counted here. Per player and day: one
 Worker request and two D1 rows written. Claiming the file write adds one row,
 at most four a minute per day and set, under 6 000 a day. Free limits: 100 000 Worker
 requests and 100 000 D1 rows written a day, R2 1 million writes and 10 million
@@ -78,7 +79,7 @@ reads a month.
 | Polls | free | free |
 
 Without the cache rule on `data.malmodle.se`, Cloudflare does not cache
-`.json`, and every poll is an R2 read: at all of Malmö about $65 a month.
+`.json`, and every poll is an R2 read, which at all of Malmö is the largest cost by far.
 
 ## Setup
 

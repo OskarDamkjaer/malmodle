@@ -5,8 +5,8 @@ outside the project: they build a day of ten, suggest changes to what the
 game asks about, and send both in. The questions, what a usual day looks
 like and what is sent live in `bygg/handmade.mjs`, the page in
 `bygg/builder.js`, and it is served at `/bygg/`, on malmodle.se as on the
-local server. Nothing the builder does reaches the game until the owner picks
-a day that was sent in and gives it a date.
+local server. Nothing the builder does reaches the game until the owner takes
+a day that was sent in, which gives it a date, and releases it.
 
 ## Decisions
 
@@ -20,7 +20,7 @@ a day that was sent in and gives it a date.
   the day that happens, in a highlight under the score and the comparison
   that says why, and is gone the next day until it is earned again. The
   streak comes back with each posted result, counted back a day at a time by
-  key until the first day not played. Anyone with the address can still use the page.
+  key until the first day not played, `STREAK_MOST` days at most (`worker/results.mjs`). Anyone with the address can still use the page.
   It loads the game's own modules, the site's `quiz.json` and its own copy of
   everything in the data. The offline worker leaves it to the network, and
   its files are left out of the name of the game's code cache, so a change to
@@ -48,7 +48,8 @@ a day that was sent in and gives it a date.
   the first question points at an area, and a table of how many areas,
   streets and places a day has and of which types, with the restaurants
   among the places, beside the ranges the game deals. It is worked out from
-  the same numbers as `plan` in `daily.mjs`, and a test checks that every day
+  the splits and mixes `plan` in `daily.mjs` uses, with the builder's own
+  ranges for the places (`bygg/handmade.mjs`), and a test checks that every day
   the game plans for itself is usual. A count is marked only when it is over
   its range, or under it once the day has ten questions, and nothing unusual
   stops a day from being sent. Its heading folds it to one line, which then
@@ -112,7 +113,8 @@ a day that was sent in and gives it a date.
   key so `results` is never scanned, and suggests a date for each: the first
   Friday from a week ahead that fits, a week or more from every other made
   day, so each Friday can have one, and not next to another day by the same
-  sender while a day by someone else waits. A date given to `take` can be any day.
+  sender while a day by someone else waits. A date given to `take` can be any
+  day `LEAD` days ahead or more.
   `/dev/review.html` shows them with the name as players will see it, the
   remark, the suggestions, the questions with the builder's flags, what is
   unusual about the day, links to it in the builder and among the days
@@ -134,18 +136,19 @@ a day that was sent in and gives it a date.
   "Börja" at the bottom. A tab that has asked one of the day's questions does
   not show it again, so a reload or "Spela igen" goes straight to them. The
   questions look like any other day's, and the end screen says "Inskickat
-  av …" under the date. The days before it are dealt and built as if it were
+  av …" under the date. A day sent in with a title shows it on both. The days before it are dealt and built as if it were
   not there, and every deck is dealt anew from the day after, with what was
   asked lately at the back, so its targets wait like any other and the dealt targets it
   replaced come soon.
 - **A date has to fit.** Its targets must all be in the game by then, a place
   picked from the long list counting once the game has one of that name
   within 50 metres of it, every
-  question must build with its type, no other made day may have the date,
+  question must build with its type, no other made day may have the date or
+  be the same day over again,
   and the game must ask each question as the builder showed it. What a made
   day asks or shows may also be asked on the days around it: the waits
   between questions hold among the days the game deals, and a made day's
-  choices win over them. `scripts/lib/made.mjs` checks this for `take`, and
+  choices win over them. `scripts/lib/made.mjs` and `scripts/handmade.mjs` check this for `take`, and
   the data tests check the waits over a year around every made day in
   `learn/days.json`.
 - **The link is the day.** The address holds the target, type and seed of

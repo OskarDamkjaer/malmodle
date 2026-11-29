@@ -14,8 +14,9 @@ in `app/crowd.mjs`, the card in `app/crowd-view.js`, and
   of the curve, so being best tints all of it.
 - **Each share counts everyone but the person it is about.** Your share is of
   the others; a share read on another player's tick is of everyone but them;
-  a share read between ticks is of everyone. Shares are rounded down, so they
-  never flatter.
+  a share read between ticks is of everyone. Shares read from the chart are
+  rounded down, so they never flatter. The share in the fact under the chart
+  counts you too, and is rounded to the nearest.
 - **Exact while small.** Under 50 players the bar shows a tick for each
   total, and readings snap to them and count exactly. Above that, readings
   are taken from 10-point bins. Your own place is exact at any size.
@@ -23,7 +24,8 @@ in `app/crowd.mjs`, the card in `app/crowd-view.js`, and
   far as a blur, counts down, says how many others finished in the last
   quarter hour, and offers a link to share the game. Once anyone else has
   played, "Visa ändå" shows the chart for the few there are, with the
-  standing but no fact about a question, which needs ten. The card keeps its
+  standing but no fact about a question, which needs ten; the tip to try
+  practice takes its place. The card keeps its
   size in every state, including the highlight's space.
 - **Paused, not hidden.** When polling stops, the chart fades and says since
   when, with a button to update. Before ten have played the same line sits in
@@ -51,23 +53,8 @@ in `app/crowd.mjs`, the card in `app/crowd-view.js`, and
 - **Made-up crowds.** The dev page's tap distances are a guess; real days will
   show how lumpy totals are.
 
-## Hosting
+## Without the API
 
-- malmodle.se runs the Worker `malmodle` with the D1 database `malmodle`. It
-  is deployed by hand from a local checkout:
-
-  ```
-  node scripts/build-site.mjs
-  npx wrangler d1 migrations apply malmodle --remote   # when the schema changes
-  npx wrangler deploy
-  ```
-
-- On the zone: Always Use HTTPS is on, and the rate limit described in
-  `plans/live.md`. For www, a proxied `A` record for `www` (to `192.0.2.1`)
-  and the "Redirect from WWW to root" redirect rule are still to add. A
-  redirect in the Worker would miss most requests, since static files are
-  served without running it.
-- The site will deploy from `main` to Cloudflare at malmodle.se, with the API.
 - The end screen asks the API and works either way. While it asks, and when
   the card shows, the verdict is hidden, and once the chart ranks you the
   score moves into it. Without an API, as on the GitHub Pages copy, the
