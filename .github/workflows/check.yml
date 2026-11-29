@@ -59,6 +59,7 @@ jobs:
           fi
         env:
           HEADED: '1'
+          PR_TITLE: ${{ github.event.pull_request.title }}
 
       - name: Assemble the site
         run: node scripts/build-site.mjs

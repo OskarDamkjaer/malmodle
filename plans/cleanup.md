@@ -50,9 +50,9 @@ break reads "To do" first, then "Ideas for a later pass".
       the Watch and the session hook call it.
 - [x] `proof.mjs` builds `main` beside this build and compares the two data
       files and what every day asks, shows and scores, and the Check runs it.
-- [ ] Tests hold the conventions: no code comments, nothing under `app/` or
-      `worker/` imports from `node_modules`, commit subjects have their shape,
-      and no file or function grows past a size it has today.
+- [x] Tests hold the conventions: no code comments, nothing under `app/`,
+      `bygg/` or `worker/` imports from outside the repo, commit subjects have
+      their shape, and no file or function grows past a size it has today.
 - [ ] No export is unused. The ones that are go, or get a test that uses them.
 
 Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
