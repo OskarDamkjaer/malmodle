@@ -61,25 +61,7 @@ jobs:
       - name: The live site deals what main deals
         run: node scripts/check-live.mjs --site "$SITE"
 
-  when:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 2
-    outputs:
-      ahead: ${{ steps.hour.outputs.ahead }}
-    steps:
-      - name: Whether this run plays the days ahead
-        id: hour
-        run: |
-          case "$EVENT $(date -u +%H)" in
-            'workflow_dispatch '*|'schedule 03'|'schedule 15') echo 'ahead=true' >> "$GITHUB_OUTPUT" ;;
-            *) echo 'ahead=false' >> "$GITHUB_OUTPUT" ;;
-          esac
-        env:
-          EVENT: ${{ github.event_name }}
-
   ahead:
-    needs: when
-    if: needs.when.outputs.ahead == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
