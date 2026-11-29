@@ -33,3 +33,30 @@ jobs:
           echo "$reply"
           test "$(tail -n 1 <<<"$reply")" = 400
           grep -q '"invalid"' <<<"$reply"
+
+  released:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      SITE: https://malmodle.se
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Fetch the prebuilt map data
+        run: node scripts/fetch-dev-assets.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the quiz data
+        run: node scripts/build-quiz.mjs
+
+      - name: The live site deals what main deals
+        run: node scripts/check-live.mjs --site "$SITE"

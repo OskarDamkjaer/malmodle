@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { PIPELINE, PROSE, devAssetsTag, read, sources } from '../scripts/lib/dev-assets.mjs';
 
-test('the map data release covers every step of the deploy that builds it', () => {
-  const workflow = readFileSync('.github/workflows/deploy.yml', 'utf8');
+test('the map data release covers every step of the workflow that builds it', () => {
+  const workflow = readFileSync('.github/workflows/map-data.yml', 'utf8');
   const steps = workflow.slice(workflow.indexOf('Build the map data'), workflow.indexOf('Publish the map data'));
   const run = [...steps.matchAll(/scripts\/[\w-]+\.(?:mjs|sh)/g)].map(([path]) => path).filter((p) => p !== 'scripts/build-quiz.mjs');
   assert.deepEqual([...new Set(run)].sort(), [...PIPELINE].sort());
@@ -35,9 +35,9 @@ test('a new description or link leaves the map data release as it is, and a new 
   }
 });
 
-test('the fetch and the deploy use the same release name', () => {
+test('the fetch and the workflow use the same release name', () => {
   assert.match(readFileSync('scripts/fetch-dev-assets.mjs', 'utf8'), /const TAG = devAssetsTag\(\);/);
-  assert.match(readFileSync('.github/workflows/deploy.yml', 'utf8'), /m\.devAssetsTag\(\)/);
+  assert.match(readFileSync('.github/workflows/map-data.yml', 'utf8'), /m\.devAssetsTag\(\)/);
 });
 
 test('an unquoted path in a pipeline script counts as an input', () => {

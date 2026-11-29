@@ -180,15 +180,19 @@ The Check runs `node scripts/check-dates.mjs`, which compares the dates in
 `since`, in places' `changes` and in `learn/days.json` with `main`. A date
 that is new, changed or removed fails if it is less than `SOONEST` days away
 or on or before the last day in `learn/played.json`, and so does a pin that
-ends more than `SOONEST` days back. The deploy runs it against what `main`
-was before the push, so a pull request that sat after its Check passed is
-stopped before anything is live, and the fix is to move the date. Run it by
-hand with `--base` for another commit to compare with.
+ends more than `SOONEST` days back. Run it by hand with `--base` for another
+commit to compare with.
+
+`node scripts/check-live.mjs` compares the sets `build/data/quiz.json` deals
+over the coming days with the ones the live site's `quiz.json` deals, and
+fails when they part within `SOONEST` days: something dated is merged and not
+released. The Watch runs it against `main`.
 
 ## Rebuilding the map data
 
-Needs `osmium` and Java 21. The deploy workflow runs the same steps on GitHub
-and publishes the result as a release. The release is named after a hash of
+Needs `osmium` and Java 21. The Map data workflow
+(`.github/workflows/map-data.yml`) runs the same steps on GitHub on every push
+to `main` and publishes the result as a release. The release is named after a hash of
 everything these steps read: the scripts below, the modules they import, and
 the files they open, such as `places/places.json` and `config/bbox.json`
 (`scripts/lib/dev-assets.mjs` finds them by the paths written in the scripts, so
@@ -196,15 +200,16 @@ an input opened through a computed path has to be written out somewhere in the
 script to count). A JSON file counts without its `description`, `source`,
 `verified` and `why`, which the steps never read, so a new text or link
 rebuilds nothing. Changing anything else rebuilds the map
-data on the next deploy, and `fetch-dev-assets.mjs` fetches the new release
-once it is published. Until then the Check of a pull request that changes an
-input fails at the fetch: when the change cannot alter what the steps build,
-publish the current release's files under the new name.
+data on the next push to `main`, and `fetch-dev-assets.mjs` fetches the new
+release once it is published. Until then the Check of a pull request that
+changes an input fails at the fetch: start the Map data workflow by hand on
+the pull request's branch, which publishes the release its inputs name, and
+run the Check again.
 
 Refresh the data every few months, and before asking people to build days.
 OpenStreetMap keeps changing, and the day builder tells people to add what is
 missing there. `node scripts/places-collect.mjs --refresh` fetches the long
-list anew; committing the changed `places/longlist.json` makes the next deploy
+list anew; committing the changed `places/longlist.json` makes the next push to `main`
 rebuild the map data from a fresh OpenStreetMap extract. Locally,
 `build-basemap.sh` downloads a new extract once the one it has is a month old.
 
@@ -251,10 +256,11 @@ default) and `BUILD` the built site to compare with.
 The site and its API run as one Cloudflare Worker (`wrangler.jsonc`): the
 built site as static assets, `worker/` for `/api/`, a D1 database for
 the results, and an R2 bucket at data.malmodle.se for the day's numbers the
-end screen polls. Setting up the bucket is in `plans/live.md`. Pushing to
-`main` builds and tests the site once, then migrates the database and deploys
-the Worker, and publishes the same build to GitHub Pages at malmoe.damk.eu
-(`.github/workflows/deploy.yml`). `node scripts/build-site.mjs` builds the
+end screen polls. Setting up the bucket is in `plans/live.md`. A release is
+started by hand: the Deploy workflow (`.github/workflows/deploy.yml`), run on
+`main`, builds and tests the site once, then migrates the database and
+deploys the Worker, and publishes the same build to GitHub Pages at
+malmoe.damk.eu. Nothing is released by a push. `node scripts/build-site.mjs` builds the
 same folder locally in `build/site`. Addresses the site no longer has, listed in `MOVED` in
 `scripts/lib/site.mjs`, get a page that sends the visitor to the start page
 with the same hash, since GitHub Pages cannot redirect.
@@ -281,6 +287,7 @@ On GitHub Pages there is no API: the post is refused, and the end screen
 leaves the comparison out.
 
 `.github/workflows/watch.yml` checks the live site every half hour: that the
-page and `quiz.json` load and that the Worker answers a bad post with 400. It
+page and `quiz.json` load, that the Worker answers a bad post with 400, and
+that the live site deals the sets `main` deals for the days closest ahead. It
 writes nothing. A failed run is emailed to whoever last changed its schedule,
 and GitHub turns it off after 60 days without a push.
