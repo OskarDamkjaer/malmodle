@@ -6,7 +6,8 @@ import { localR2 } from '../scripts/lib/r2.mts';
 import { FEWEST_TO_RANK, UNLOCK, summarize, tally } from '../app/crowd.mts';
 import { localD1 } from '../scripts/lib/d1.mts';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import worker from '../worker/index.mts';
@@ -318,4 +319,13 @@ test('the API refuses what it cannot read', async () => {
   assert.equal((await worker.fetch(new Request('http://x/api/other'), env)).status, 404);
   const huge = await worker.fetch(new Request('http://x/api/result', { method: 'POST', body: 'x'.repeat(5000) }), env);
   assert.equal(huge.status, 413);
+});
+
+test('the Worker bundles, as a release would bundle it', { skip: !existsSync('node_modules/.bin/wrangler') && 'npm install has not been run' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bundle-'));
+  writeFileSync(join(dir, 'index.html'), '');
+  const run = spawnSync('node_modules/.bin/wrangler', ['deploy', '--dry-run', '--assets', dir, '--outdir', join(dir, 'out')], { encoding: 'utf8', env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.ok(readFileSync(join(dir, 'out', 'index.js'), 'utf8').includes('/api/'));
+  rmSync(dir, { recursive: true, force: true });
 });

@@ -41,9 +41,10 @@ in `learn/core.json`, a street on its way in waits under `streets` in
   busiest stops (Södervärn, Triangeln, Gustav Adolfs torg, Dalaplan,
   Davidshall, Värnhem, Nobeltorget) are already in the game as areas or places.
 - **One name, one street.** The build takes the instance of a name with the
-  highest road class, and among equals the first in the street index
-  (`scripts/build-quiz.mjs`). Kalkbrottsgatan exists twice with the same
-  class, and the one in Limhamn comes first. A place with the same name as
+  highest road class (`scripts/build-quiz.mjs`). Where two share it, the
+  street's entry in `learn/streets.json` says which with `near`, a point on
+  the one meant, and the build fails without it: Kalkbrottsgatan is the one
+  in Limhamn, Trelleborgsvägen the northern stretch. A place with the same name as
   a street wins in the build, which leaves the street's entry unused
   (Dalaplan, Triangeln, Dockplatsen).
 - **Short is fine.** Hamngatan (120 m), Södra Skolgatan (160 m) and Mäster

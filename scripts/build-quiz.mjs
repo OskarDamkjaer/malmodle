@@ -281,14 +281,19 @@ function streetGeometry(name, near) {
   return { type: 'MultiLineString', coordinates: lines };
 }
 
-const streetByName = new Map();
-for (const st of streetIndex) {
-  const prev = streetByName.get(st.name);
-  if (!prev || st.rank < prev.rank) streetByName.set(st.name, st);
+const streetsNamed = Map.groupBy(streetIndex, (st) => st.name);
+
+function streetFor(s) {
+  const named = streetsNamed.get(s.name) ?? [];
+  const best = Math.min(...named.map((st) => st.rank));
+  const top = named.filter((st) => st.rank === best);
+  if (top.length < 2) return top[0];
+  if (!s.near) { fail(`${s.name}: ${top.length} streets of that name and class, and no near in streets.json to say which`); return top[0]; }
+  return top.reduce((a, st) => (metersBetween(st.point, s.near) < metersBetween(a.point, s.near) ? st : a));
 }
 
 const streetItems = streetsDoc.streets.map((s) => {
-  const hit = streetByName.get(s.name);
+  const hit = streetFor(s);
   if (!hit) { fail(`${s.name}: street not in the street index`); return null; }
   const geometry = streetGeometry(s.name, hit.point);
   if (!geometry) { fail(`${s.name}: no geometry in the basemap`); return null; }
