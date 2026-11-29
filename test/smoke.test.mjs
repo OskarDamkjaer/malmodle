@@ -1,12 +1,11 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, statSync, utimesSync } from 'node:fs';
 import { PALETTE } from '../app/palette.mjs';
-import { SAVE_KEY, dailySet, dateKey, guestDay, laterKey } from '../app/daily.mjs';
+import { SAVE_KEY, dailySet, guestDay, laterKey } from '../app/daily.mjs';
 import { TYPES } from '../app/questions.mjs';
 import { BUILDER_KEY, unlockedText } from '../app/crowd.mjs';
-import { chromium, launch, underway } from './browser.mjs';
+import { chromium, clockOn, guess, launch, playThrough, serve, underway } from './browser.mjs';
 
 const NEEDED = ['build/style.json', 'build/data/quiz.json', 'build/data/quiz-all.json', 'data/cache/malmo.pmtiles', 'app/vendor/maplibre-gl.mjs', 'app/glyphs', 'app/sprite'];
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
@@ -18,19 +17,11 @@ const PORT = 8000 + Math.floor(Math.random() * 900);
 const URL = `http://127.0.0.1:${PORT}/`;
 let server;
 let browser;
-
-async function serve(port, ...args) {
-  const child = spawn(process.execPath, ['scripts/serve.mjs', '--port', String(port), ...args], { stdio: 'ignore' });
-  for (let i = 0; i < 50; i++) {
-    try { if ((await fetch(`http://127.0.0.1:${port}/`)).ok) break; } catch {}
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  return child;
-}
+const clock = clockOn();
 
 before(async () => {
   if (skip) return;
-  server = await serve(PORT);
+  server = await serve(PORT, clock);
   browser = await launch();
 });
 
@@ -41,6 +32,7 @@ after(async () => {
 
 async function open(viewport, path = '/', saved, device = {}) {
   const context = await browser.newContext({ viewport, ...device, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
+  await clock.pin(context);
   if (saved !== undefined) await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [SAVE_KEY, saved]);
   const page = await context.newPage();
   const errors = [];
@@ -50,34 +42,6 @@ async function open(viewport, path = '/', saved, device = {}) {
   await page.waitForSelector('#boot.done', { state: 'attached', timeout: 60000 });
   await underway(page);
   return { page, context, errors };
-}
-
-const visibleText = (page) => page.evaluate(() => window.map.getStyle().layers
-  .filter((l) => l.type === 'symbol' && l.id !== 'focus-label')
-  .filter((l) => (window.map.getLayoutProperty(l.id, 'visibility') ?? 'visible') !== 'none')
-  .map((l) => l.id));
-
-async function guess(page, x, y) {
-  await page.mouse.click(x, y);
-  await page.click('#guessbutton');
-}
-
-async function playThrough(page, viewport, count = 10) {
-  const prompts = [];
-  for (let i = 0; i < count; i++) {
-    await underway(page);
-    prompts.push(await page.textContent('#prompt'));
-    assert.deepEqual(await visibleText(page), [], 'a label is visible during a question');
-    if (await page.isVisible('#choices')) {
-      await page.locator('#choices button').first().click();
-    } else {
-      await guess(page, viewport.width / 2, viewport.height / 2);
-    }
-    await page.waitForSelector('#result:not([hidden])');
-    assert.match(await page.textContent('#points'), /^\d+$/);
-    await page.click('#next');
-  }
-  return prompts;
 }
 
 test('a page of a style that is gone leads to the start page, keeping the hash', { skip }, async () => {
@@ -92,7 +56,7 @@ for (const [name, viewport, touch] of [['desktop', { width: 1280, height: 800 },
     const { page, context, errors } = await open(viewport, '/', undefined, touch ? { hasTouch: true, isMobile: true } : {});
     const [x, y] = [viewport.width / 2, viewport.height / 2];
     const tap = (px, py) => (touch ? page.touchscreen.tap(px, py) : page.mouse.click(px, py));
-    const press = (selector) => (touch ? page.locator(selector).tap() : page.click(selector));
+    const press = (selector) => (touch ? page.locator(selector).first().tap() : page.click(selector));
     const pins = () => page.locator('.pin:not(.guessed)').count();
 
     assert.equal(await page.isVisible('.maplibregl-ctrl-zoom-in'), !touch, 'zoom buttons only on desktop');
@@ -236,9 +200,10 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['deskto
 
 test('the end screen compares you with a crowd without an error', { skip }, async () => {
   const port = PORT + 1000;
-  const crowded = await serve(port, '--fake', '200');
+  const crowded = await serve(port, clock, '--fake', '200');
   const viewport = { width: 390, height: 844 };
   const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
+  await clock.pin(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -287,7 +252,7 @@ test('a reload returns to the same place in the day', { skip }, async () => {
 });
 
 test('whatever is left in storage, the day starts', { skip }, async () => {
-  const key = dateKey();
+  const key = clock.day;
   for (const saved of [
     '{trasig',
     'null',
@@ -305,6 +270,7 @@ test('whatever is left in storage, the day starts', { skip }, async () => {
 
 test('the map is downloaded once and then comes from the service worker', { skip }, async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await clock.pin(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -340,6 +306,7 @@ test('a new version is taken before the first answer, and waits after one', { sk
   const { atime, mtime } = statSync(touched);
   const release = () => utimesSync(touched, atime, new Date());
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await clock.pin(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -380,6 +347,7 @@ test('a new version is taken before the first answer, and waits after one', { sk
 
 test('a start that is stuck with the offline worker starts over without it, once', { skip }, async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await clock.pin(context);
   await context.addInitScript(() => {
     const real = window.fetch;
     window.fetch = (url, ...rest) => (String(url).endsWith('/data/quiz.json') && performance.getEntriesByType('navigation')[0].type === 'reload' && !sessionStorage.getItem('malmodle-rescued')
@@ -415,7 +383,7 @@ test('the palette is applied to the basemap', { skip }, async () => {
 
 test('a day made by hand thanks its maker by its title before the first question, once, and a full score shows the day builder that day only', { skip }, async () => {
   const quiz = JSON.parse(readFileSync('build/data/quiz.json', 'utf8'));
-  const key = dateKey();
+  const key = clock.day;
   const slots = dailySet(quiz.items, key, quiz.decoys).map((q, i) => ({ target: q.target.name, type: q.type, seed: i + 1 }));
   const made = { [key]: { by: 'Kim', title: 'Broarnas dag', slots } };
   const set = dailySet(quiz.items, key, quiz.decoys, made);
@@ -424,6 +392,7 @@ test('a day made by hand thanks its maker by its title before the first question
     done: set.map((q) => (TYPES[q.type].input === 'map' ? { score, distance: score === 100 ? 0 : 900 } : { score, choice: score === 100 ? q.target.name : 'fel' })),
   });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await clock.pin(context);
   await context.route('**/data/quiz.json', (route) => route.fulfill({ json: { ...quiz, made } }));
   await context.route('**/api/**', (route) => route.abort());
   const page = await context.newPage();
@@ -463,6 +432,7 @@ test('a day made by hand thanks its maker by its title before the first question
 
 test('a day can be built by hand, changed, undone, kept over a reload, and take what the game never asks', { skip }, async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await clock.pin(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -512,6 +482,7 @@ test('a day can be built by hand, changed, undone, kept over a reload, and take 
 
 test('a finished day is sent to the Worker once, under the player the game knows', { skip }, async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  await clock.pin(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

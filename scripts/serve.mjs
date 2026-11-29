@@ -4,6 +4,7 @@ import { createReadStream, statSync, existsSync, readFileSync, readdirSync } fro
 import { resolve, normalize, extname, join } from 'node:path';
 import { DEV_MOUNTS, MIME, MOUNTS, MOVED, movedPage } from './lib/site.mjs';
 import { stampWorker } from './lib/stamp.mjs';
+import { shiftClock } from './lib/clock.mjs';
 import { localD1 } from './lib/d1.mjs';
 import { localR2 } from './lib/r2.mjs';
 import { dailySet, dateKey, random, setId } from '../app/daily.mjs';
@@ -18,6 +19,8 @@ const root = resolve(process.cwd());
 const db = localD1(arg('--db', ':memory:'));
 const fake = Number(arg('--fake', 0));
 const trickle = Number(arg('--trickle', 0));
+const shift = Number(arg('--shift', 0));
+if (shift) shiftClock(shift);
 const assets = {
   fetch: async (request) => {
     const mount = MOUNTS.find((m) => m.file && m.url === new URL(request.url).pathname);

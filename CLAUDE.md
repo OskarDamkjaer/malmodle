@@ -9,6 +9,7 @@ find the repo, `CONTRIBUTING.md` for working on it.
 npm install                            # the tools: playwright-core, wrangler
 node --test 'test/*.test.mjs'          # all tests, no runner or config
 node --test 'test/live/*.test.mjs'     # the live site, as the deploy checks it
+node --test 'test/ahead/*.test.mjs'    # the coming week played in a browser, as the Watch does
 node scripts/build-quiz.mjs            # build/data/quiz.json
 node scripts/build-quiz.mjs --all --out build/data/quiz-all.json  # and everything outside Grunden, for the builder
 node scripts/serve.mjs                 # http://127.0.0.1:8080, with the API

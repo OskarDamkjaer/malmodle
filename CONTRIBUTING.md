@@ -232,6 +232,14 @@ Tests that need built data or a browser skip when those are missing. The browser
 is driven by `playwright-core` from `npm install`, using its own Chromium or
 else the installed Chrome.
 
+The browser tests play one day, `DAY` in `test/browser.mjs`, whatever day it
+is: the local server and the page both run on a clock shifted to noon that
+day (`scripts/lib/clock.mjs`, `serve.mjs --shift`), so a test that passed
+yesterday passes today. The days to come are played by
+`node --test 'test/ahead/*.test.mjs'`, start to finish at a phone's and a
+desktop's size, `DAYS` days from `FROM` (seven from today). The Watch runs it
+too, so a day that cannot be played is known before it comes.
+
 `test/browsers.test.mjs` starts the day in Chromium, Firefox and WebKit, on a
 first visit, on one the offline worker answers, and on one after a release. Firefox and WebKit come
 from `npx playwright-core install firefox webkit`, or Firefox from the one
@@ -288,6 +296,6 @@ leaves the comparison out.
 
 `.github/workflows/watch.yml` checks the live site every half hour: that the
 page and `quiz.json` load, that the Worker answers a bad post with 400, and
-that the live site deals the sets `main` deals for the days closest ahead. It
-writes nothing. A failed run is emailed to whoever last changed its schedule,
+that the live site deals the sets `main` deals for the days closest ahead.
+It also plays the coming week from `main`. It writes nothing. A failed run is emailed to whoever last changed its schedule,
 and GitHub turns it off after 60 days without a push.
