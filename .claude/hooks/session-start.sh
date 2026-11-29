@@ -13,14 +13,4 @@ fi
 
 npm ci --no-fund --no-audit >/dev/null 2>&1 || echo "session-start: could not install the tools; browser tests will skip" >&2
 
-if [ ! -f build/style.json ]; then
-  node scripts/build-style.mjs || echo "session-start: could not build build/style.json" >&2
-fi
-
-if node scripts/fetch-dev-assets.mjs; then
-  node scripts/fetch-app-assets.mjs || echo "session-start: could not fetch app assets" >&2
-  node scripts/build-quiz.mjs || echo "session-start: could not build the quiz data" >&2
-  node scripts/build-quiz.mjs --all --out build/data/quiz-all.json >/dev/null || echo "session-start: could not build the builder's data" >&2
-else
-  echo "session-start: could not fetch dev assets; data-dependent tests will skip" >&2
-fi
+node scripts/prepare.mjs || echo "session-start: could not build everything; tests that need what is missing will skip" >&2

@@ -7,6 +7,7 @@ find the repo, `CONTRIBUTING.md` for working on it.
 
 ```
 npm install                            # the tools: playwright-core, wrangler
+node scripts/prepare.mjs               # fetch and build everything the site and the tests need
 node --test 'test/*.test.mjs'          # all tests, no runner or config
 node --test 'test/live/*.test.mjs'     # the live site, as the deploy checks it
 node --test 'test/ahead/*.test.mjs'    # the coming week played in a browser, as the Watch does
@@ -51,8 +52,7 @@ what has to happen before it goes live.
 Read the skip count, not just the failures. Tests that need `build/`, `data/`
 or a browser skip instead of failing, so a green run can be an empty one.
 
-In a web session `.claude/hooks/session-start.sh` builds the style, fetches the
-prebuilt map data and app assets, and builds `quiz.json` and `quiz-all.json`, so nothing should
+In a web session `.claude/hooks/session-start.sh` runs `prepare.mjs`, so nothing should
 skip but Firefox and WebKit in `test/browsers.test.mjs`, which the sandbox
 cannot download and the Check runs. Do not run the heavy pipeline there (`build-basemap.sh`,
 `build-districts.mjs`, `build-streets.mjs`, `build-shapes.mjs`): it needs

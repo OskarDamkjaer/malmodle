@@ -29,12 +29,10 @@ cookies or analytics.
 
 ## Running it
 
-Needs Node, nothing to install:
+Needs Node and the `gh` CLI, nothing to install:
 
 ```
-node scripts/fetch-app-assets.mjs
-node scripts/build-style.mjs
-node scripts/build-quiz.mjs
+node scripts/prepare.mjs             # fetch and build what the site needs
 node scripts/serve.mjs               # http://127.0.0.1:8080
 ```
 
