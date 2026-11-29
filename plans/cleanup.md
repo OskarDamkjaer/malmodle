@@ -61,8 +61,9 @@ Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
 ### 2. Docs that can be trusted
 
 - [x] `BRIEF.md` is removed, and what refers to it follows.
-- [ ] `CLAUDE.md` holds commands, conventions and where things are, in a line
-      each. What a module does is read from the module.
+- [x] `CLAUDE.md` holds commands, conventions, where things are and what
+      must hold, each with the test that holds it. What a module does is read
+      from the module.
 - [ ] A test runs every command `CLAUDE.md` lists, in its dry form.
 - [ ] Each claim in `CONTRIBUTING.md` and `plans/` is checked against the
       code. What is wrong or cannot be checked is listed for the owner, and
