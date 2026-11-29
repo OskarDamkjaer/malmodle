@@ -18,9 +18,10 @@ break reads "To do" first, then "Ideas for a later pass".
   nightly releases on. In between, a release is started by hand by the owner,
   at the checkpoints marked below, so no release carries more than one phase.
 - **The data out is the proof.** `build/data/quiz.json`, `quiz-all.json` and
-  the set of every day from launch to a year ahead are compared before and
-  after each refactoring pull request, and must be identical. `learn/played.json`
-  already pins the days played; this extends the same idea to the days to come.
+  what every day from launch to a year ahead asks, shows and scores are the
+  same as `main`'s in every pull request that leaves the data alone
+  (`scripts/proof.mjs`, in the Check). `learn/played.json` already pins the
+  days played; this extends the same idea to the days to come.
 - **One concern per pull request**, small enough to read, merged when its
   Check is green. With no automatic deploy, a merge releases nothing. A move and a
   rewrite of the same code are two pull requests.
@@ -47,8 +48,8 @@ break reads "To do" first, then "Ideas for a later pass".
       the coming week at a phone's and a desktop's size.
 - [x] One script builds everything the tests need. The Check, the deploy,
       the Watch and the session hook call it.
-- [ ] A script writes the proof named above (the two data files and a year of
-      set ids) to a file, and a test compares it with the one from `main`.
+- [x] `proof.mjs` builds `main` beside this build and compares the two data
+      files and what every day asks, shows and scores, and the Check runs it.
 - [ ] Tests hold the conventions: no code comments, nothing under `app/` or
       `worker/` imports from `node_modules`, commit subjects have their shape,
       and no file or function grows past a size it has today.

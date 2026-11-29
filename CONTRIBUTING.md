@@ -187,6 +187,14 @@ or on or before the last day in `learn/played.json`, and so does a pin that
 ends more than `SOONEST` days back. Run it by hand with `--base` for another
 commit to compare with.
 
+`node scripts/proof.mjs` builds `main` in a worktree of its own and compares
+it with this build: `quiz.json`, `quiz-all.json`, and what every day from
+launch to a year ahead asks, shows on the map and scores for a few answers.
+The Check runs it, and fails when they differ and nothing under `learn/`,
+`places/`, `landmarks/` or `config/` has changed, so a change to the code
+that was not meant to change the game cannot. A pull request that means to,
+without touching the data, carries the label `changes the game`.
+
 `node scripts/check-live.mjs` compares the sets `build/data/quiz.json` deals
 over the coming days with the ones the live site's `quiz.json` deals, and
 fails when they part within `SOONEST` days: something dated is merged and not

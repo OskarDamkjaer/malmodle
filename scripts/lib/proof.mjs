@@ -1,0 +1,64 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+export const AHEAD = 365;
+const TAPS = [[0, 0], [0.002, 0.001], [0.01, -0.006], [-0.04, 0.02]];
+
+const sha = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
+
+function plain(value) {
+  if (Array.isArray(value)) return value.map(plain);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.keys(value).sort().map((k) => [k, plain(value[k])]));
+}
+
+function day({ dailySet, TYPES }, quiz, key) {
+  const items = quiz.items.filter((it) => !it.since || it.since <= key);
+  return dailySet(quiz.items, key, quiz.decoys ?? [], quiz.made).map((q) => {
+    const type = TYPES[q.type];
+    const answers = type.input === 'map'
+      ? TAPS.map(([x, y]) => [q.target.point[0] + x, q.target.point[1] + y])
+      : q.options.map((o) => o.name ?? o);
+    return plain({
+      q,
+      prompt: type.prompt(q),
+      view: type.view(q),
+      showing: type.showing(q),
+      grades: answers.map((a) => type.grade(q, a, items)),
+    });
+  });
+}
+
+export const DATA = ['learn/', 'places/', 'landmarks/', 'config/'];
+
+export async function proofOf(root, today) {
+  const load = (file) => import(pathToFileURL(resolve(root, file)).href);
+  const { LAUNCH, dailySet, laterKey } = await load('app/daily.mjs');
+  const { TYPES } = await load('app/questions.mjs');
+  const quizText = readFileSync(join(root, 'build/data/quiz.json'), 'utf8');
+  const allText = readFileSync(join(root, 'build/data/quiz-all.json'), 'utf8');
+  const quiz = JSON.parse(quizText);
+  const months = {};
+  for (let key = LAUNCH; key <= laterKey(today, AHEAD); key = laterKey(key, 1)) {
+    const month = key.slice(0, 7);
+    months[month] ??= createHash('sha256');
+    months[month].update(JSON.stringify(day({ dailySet, TYPES }, quiz, key)));
+  }
+  return {
+    quiz: sha(quizText),
+    all: sha(allText),
+    days: Object.fromEntries(Object.entries(months).map(([m, h]) => [m, h.digest('hex').slice(0, 16)])),
+  };
+}
+
+export function differs(before, after) {
+  const out = [];
+  if (before.quiz !== after.quiz) out.push('build/data/quiz.json');
+  if (before.all !== after.all) out.push('build/data/quiz-all.json');
+  for (const month of new Set([...Object.keys(before.days), ...Object.keys(after.days)])) {
+    if (before.days[month] !== after.days[month]) out.push(`what is asked, shown or scored in ${month}`);
+  }
+  return out;
+}
