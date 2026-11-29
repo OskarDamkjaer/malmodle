@@ -169,11 +169,10 @@ For the owner. Each is in a doc and rests on something outside the repo.
   fails that way again, the cause is another.
 - `stripTypeScriptTypes` is marked experimental in Node 22 and warns when a
   script uses it. `test/strip.test.mjs` holds what it does.
-- Types for the scripts that are run: `build-quiz`, `serve`, `handmade`,
-  `join` and the rest. `build-quiz` is 587 lines at the top level of a file
-  and reads fourteen JSON files, so it wants taking apart into functions
-  first, and its output is already held byte for byte by the proof. Typing
-  them renames every command in the docs and the workflows.
+- Types for the scripts that are run: `serve`, `handmade`, `join` and the
+  rest. Typing them renames every command in the docs and the workflows,
+  unless the script stays a few lines of JavaScript over typed modules, as
+  `build-quiz.mjs` is over `scripts/lib/quiz/`.
 - The day builder's modules import each other in circles, which works
   because only the first five (`make`, `names`, `atlas`, `state`, `layers`)
   do work when loaded, and those import in one direction.
@@ -190,3 +189,9 @@ For the owner. Each is in a doc and rests on something outside the repo.
   handler resets the highlighted row before it asks for it.
 - A place without a category would get one named "undefined" in the
   builder's filters (`bygg/atlas.ts`). The build may already rule it out.
+- The quiz build does not report two entries with one name in
+  `places/places.json`, records a `sent` it cannot use in `sentOn` all the
+  same, and reports a change to a field outside `CHANGEABLE` but applies it.
+  Its checks for an item with no geometry or no point cannot be reached.
+  Each is kept as it was when the build was taken apart
+  (`scripts/lib/quiz/`).

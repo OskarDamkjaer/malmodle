@@ -82,10 +82,10 @@ skill in `.claude/skills/` takes the waiting days to a pull request.
   `category` and OpenStreetMap ids. `apart` names the place a place belongs
   with, a chain lists its `branches` and says how it is asked under `asked`,
   and `changes` maps a date to the fields that change on it (`CHANGEABLE` in
-  `scripts/build-quiz.mjs`).
+  `scripts/lib/quiz/places.mts`).
 - `places/longlist.json`: the wider pool the places came from, by category.
   The build takes the ones the game does not ask about as decoys for "Vad
-  ligger här?" (`scripts/build-quiz.mjs`).
+  ligger här?" (`scripts/lib/quiz/decoys.mts`).
 - `places/parked.json`: art kept for a later picture question. Nothing reads it.
 - `config/bbox.json`: the part of the world the map covers.
 
