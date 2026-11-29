@@ -1,5 +1,6 @@
 import { Map, AttributionControl, NavigationControl, addProtocol } from './vendor/maplibre-gl.mjs';
-import { BAND_COLORS, PRACTICE, SET_SIZE, band, dailySet, dateKey, guestDay, inPlay, onDay, practiceSet, recall, remember, setId, shareText, carry, arrive, verdict, issue, played } from './daily.mts';
+import { BAND_COLORS, PRACTICE, SET_SIZE, band, dailySet, dateKey, guestDay, inPlay, onDay, practiceSet, setId, shareText, verdict, issue } from './daily.mts';
+import { arrive, carry, played, recall, remember } from './saved.mts';
 import { crowdCard } from './crowd-view.js';
 import { RETRY, counted, pollDelay, posted, recentOthers, summarize, unlockedText, unlocks } from './crowd.mts';
 import { TYPES, answerOf, formatDistance, readMore, several, MAX_SCORE } from './questions.mts';

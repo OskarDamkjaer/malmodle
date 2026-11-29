@@ -34,7 +34,8 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
 
 - `app/`: the game, loaded by the browser as written, less its types.
   - `questions.mts`: the question types (`TYPES`): how each is built, asked, shown and graded.
-  - `daily.mts`: the day's set from the date, the deal, the saved round and the share text.
+  - `daily.mts`: the day's set from the date, the deal and the share text. `saved.mts`: the saved round.
+  - `dom.mts`: an element by its id. `storage.mts`: every storage key, and storage that may fail.
   - `geo.mjs`: distances and containment.
   - `tiles.mts`: the streets read from the map's own tiles.
   - `crowd.mts`: the day's numbers as the end screen reads them, and what unlocks the builder.

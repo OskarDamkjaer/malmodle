@@ -10,9 +10,7 @@ type Dealt = { slots: Planned[] | null, targets: (Item | null)[] };
 type Era = { decks: Record<DeckName, Deck>, cursor: (key: string) => Tally, deal: (key: string) => { slots: Planned[], targets: Item[] } };
 type Mix = { point: [number, number], identify: [number, number], special: [number, number], type: TypeName };
 type Band = 'green' | 'yellow' | 'orange' | 'red';
-type Answer = { score: number, distance?: number, choice?: string };
 type Named = { target: { name: string } };
-type Round = { key: string, set: Question[], results: { q: Question, result: Result }[] };
 
 export const SPLITS = [
   { area: 4, street: 2, place: 4, weight: 4 },
@@ -288,7 +286,7 @@ function madeSet(key: string, slots: Slot[], items: Item[], decoys: Decoy[]): Qu
   return set;
 }
 
-function dealer(items: Item[], made: Made) {
+function timeline(items: Item[], made: Made) {
   const madeOn = (key: string): MadeDay | null => (key > SPACED && made[key]) || null;
   const afterMade = Object.keys(made).filter(madeOn).map((d) => laterKey(d, 1));
   const starts = [...new Set([SPACED, ...items.map((it) => it.since).filter((d) => d && d > SPACED), ...afterMade])].sort() as string[];
@@ -306,6 +304,62 @@ function dealer(items: Item[], made: Made) {
     }
     return pools.get(id)!;
   };
+  return { madeOn, starts, eraOf, version };
+}
+
+function lastShown(items: Item[], made: Made, start: string, dealtOn: (day: string) => Item[]): (it: Item) => string {
+  const last = new Map<string, string>();
+  for (const day of daysBetween(LAUNCH, start)) {
+    const shown: Built[] = day >= laterKey(start, -SHOWN_GAP) ? dailySet(items, day, [], made) : dealtOn(day).map((target) => ({ target }));
+    for (const q of shown) for (const it of [q.target, q.from, q.to]) if (it) last.set(it.name, day);
+  }
+  return (it) => last.get(it.name) ?? '';
+}
+
+function eraDecks(cards: Item[], start: string, prev: Era | null, remade: boolean, asked: (it: Item) => string): { decks: Record<DeckName, Deck>, carried: Tally } {
+  const decks = {} as Record<DeckName, Deck>;
+  const carried = {} as Tally;
+  for (const name of Object.keys(DECKS) as DeckName[]) {
+    const mine = cards.filter(DECKS[name]).sort((a, b) => (a.name < b.name ? -1 : 1));
+    const fresh = prev ? mine.filter((it) => it.since === start) : [];
+    if (prev && !fresh.length && !remade) {
+      decks[name] = prev.decks[name];
+      carried[name] = prev.cursor(start)[name];
+      continue;
+    }
+    const old = mine.filter((it) => !fresh.includes(it)).sort((a, b) => (asked(a) < asked(b) ? -1 : asked(a) > asked(b) ? 1 : 0));
+    decks[name] = spacedDeck(mine, prev ? `${name}:${start}` : name, spread(old, fresh));
+    carried[name] = 0;
+  }
+  return { decks, carried };
+}
+
+function eraFrom(start: string, decks: Record<DeckName, Deck>, carried: Tally): Era {
+  const deckOf = (name: DeckName): DeckName => (decks[name].size ? name : 'place');
+  const counts = [carried];
+  const cursor = (key: string): Tally => {
+    const at = dayCount(start, key);
+    while (counts.length <= at) {
+      const next = { ...counts[counts.length - 1] };
+      for (const slot of plan(dayRandom(laterKey(start, counts.length - 1)))) next[deckOf(slot.deck)] += 1;
+      counts.push(next);
+    }
+    return { ...counts[at] };
+  };
+  const deal = (key: string) => {
+    const slots = plan(dayRandom(key));
+    const next = cursor(key);
+    const targets = slots.map((slot) => {
+      const name = deckOf(slot.deck);
+      return decks[name].at(next[name]++);
+    });
+    return { slots, targets };
+  };
+  return { decks, cursor, deal };
+}
+
+function dealer(items: Item[], made: Made) {
+  const { madeOn, starts, eraOf, version } = timeline(items, made);
   const pool = (key: string): Item[] => version(key).list;
   const days = new Map<string, Dealt>();
   const shuffled = Object.fromEntries((Object.keys(DECKS) as DeckName[]).map((d) => [d, deck(pool(''), d)])) as Record<DeckName, Deck>;
@@ -316,7 +370,7 @@ function dealer(items: Item[], made: Made) {
         days.set(key, { slots: null, targets: madeOn(key)!.slots.map((s) => now.get(s.target) ?? null) });
         return days.get(key)!;
       }
-      const { slots, targets } = key < SPACED ? drawn(pool(key), key, shuffled) : spaced(key);
+      const { slots, targets } = key < SPACED ? drawn(pool(key), key, shuffled) : era(eraOf(key)).deal(key);
       days.set(key, { slots, targets: targets.map((it) => it && (now.get(it.name) ?? it)) });
     }
     return days.get(key)!;
@@ -324,54 +378,13 @@ function dealer(items: Item[], made: Made) {
   const eras = new Map<string, Era>();
   const era = (start: string): Era => {
     if (eras.has(start)) return eras.get(start)!;
-    const last = new Map<string, string>();
-    for (const day of daysBetween(LAUNCH, start)) {
-      const shown: Built[] = day >= laterKey(start, -SHOWN_GAP) ? dailySet(items, day, [], made) : (on(day).targets.filter(Boolean) as Item[]).map((target) => ({ target }));
-      for (const q of shown) for (const it of [q.target, q.from, q.to]) if (it) last.set(it.name, day);
-    }
-    const asked = (it: Item) => last.get(it.name) ?? '';
+    const asked = lastShown(items, made, start, (day) => on(day).targets.filter(Boolean) as Item[]);
     const prev = start === SPACED ? null : era(starts[starts.indexOf(start) - 1]);
-    const decks = {} as Record<DeckName, Deck>;
-    const carried = {} as Tally;
-    for (const name of Object.keys(DECKS) as DeckName[]) {
-      const cards = pool(start).filter(DECKS[name]).sort((a, b) => (a.name < b.name ? -1 : 1));
-      const fresh = prev ? cards.filter((it) => it.since === start) : [];
-      if (prev && !fresh.length && !madeOn(laterKey(start, -1))) {
-        decks[name] = prev.decks[name];
-        carried[name] = prev.cursor(start)[name];
-        continue;
-      }
-      const old = cards.filter((it) => !fresh.includes(it)).sort((a, b) => (asked(a) < asked(b) ? -1 : asked(a) > asked(b) ? 1 : 0));
-      decks[name] = spacedDeck(cards, prev ? `${name}:${start}` : name, spread(old, fresh));
-      carried[name] = 0;
-    }
-    const deckOf = (name: DeckName): DeckName => (decks[name].size ? name : 'place');
-    const counts = [carried];
-    const cursor = (key: string): Tally => {
-      const at = dayCount(start, key);
-      while (counts.length <= at) {
-        const next = { ...counts[counts.length - 1] };
-        for (const slot of plan(dayRandom(laterKey(start, counts.length - 1)))) next[deckOf(slot.deck)] += 1;
-        counts.push(next);
-      }
-      return { ...counts[at] };
-    };
-    const deal = (key: string) => {
-      const slots = plan(dayRandom(key));
-      const next = cursor(key);
-      const targets = slots.map((slot) => {
-        const name = deckOf(slot.deck);
-        return decks[name].at(next[name]++);
-      });
-      return { slots, targets };
-    };
-    const it = { decks, cursor, deal };
+    const { decks, carried } = eraDecks(pool(start), start, prev, Boolean(madeOn(laterKey(start, -1))), asked);
+    const it = eraFrom(start, decks, carried);
     eras.set(start, it);
     return it;
   };
-  function spaced(key: string) {
-    return era(eraOf(key)).deal(key);
-  }
   const ahead = (from: string, key: string) => (eraOf(from) === eraOf(key) && !madeOn(key) ? on(key) : era(eraOf(from)).deal(key)).targets.filter(Boolean) as Item[];
   return { on, pool, ahead, madeOn };
 }
@@ -517,73 +530,6 @@ export function verdict(total: number, max: number, daily?: boolean): string {
   return share ? `${praise} ${tomorrow}` : tomorrow;
 }
 
-const SAVE_VERSION = 1;
-
-const targetsOf = (set: Named[]): string[] => set.map((q) => q.target.name);
+export const targetsOf = (set: Named[]): string[] => set.map((q) => q.target.name);
 
 export const setId = (set: Named[]): string => hash(targetsOf(set).join('\n')).toString(16);
-const isScore = (n: number): boolean => Number.isInteger(n) && n >= 0 && n <= MAX_SCORE;
-const isTotal = (n: number): boolean => Number.isInteger(n) && n >= 0 && n <= SET_SIZE * MAX_SCORE;
-const totalOf = (answers: Answer[]): number => answers.reduce((sum, a) => sum + a.score, 0);
-
-function parseAnswer(raw: any, q: Question): Answer | null {
-  if (!isScore(raw?.score)) return null;
-  if (TYPES[q.type].input === 'map') {
-    return Number.isFinite(raw.distance) && raw.distance >= 0 ? { score: raw.score, distance: raw.distance } : null;
-  }
-  return typeof raw.choice === 'string' ? { score: raw.score, choice: raw.choice } : null;
-}
-
-function parseAnswers(raw: any, set: Question[]): Answer[] | undefined {
-  if (!Array.isArray(raw) || raw.length === 0 || raw.length > set.length) return undefined;
-  const answers = raw.map((a, i) => parseAnswer(a, set[i]));
-  return answers.every(Boolean) ? answers as Answer[] : undefined;
-}
-
-function parseSaved(raw: any, key: string, set: Question[]): { done?: Answer[], playing?: Answer[], rounds: number[] } | null {
-  if (raw?.version !== SAVE_VERSION || raw.key !== key) return null;
-  const targets = targetsOf(set);
-  if (!Array.isArray(raw.targets) || raw.targets.length !== targets.length) return null;
-  if (raw.targets.some((t: unknown, i: number) => t !== targets[i])) return null;
-  const done = parseAnswers(raw.done, set);
-  const playing = parseAnswers(raw.playing, set);
-  const finished = done?.length === set.length ? done : undefined;
-  const rounds = Array.isArray(raw.rounds) && raw.rounds.every(isTotal) ? raw.rounds : finished ? [totalOf(finished)] : [];
-  return finished || playing ? { done: finished, playing, rounds } : null;
-}
-
-export function remember(raw: any, { key, set, results, finished }: Round & { finished?: boolean }) {
-  const answers = results.map(({ q, result }) => parseAnswer(result, q)) as Answer[];
-  const before = parseSaved(raw, key, set);
-  const saved = { version: SAVE_VERSION, key, targets: targetsOf(set) };
-  if (finished) {
-    const rounds = before?.playing || !before?.rounds.length ? [...(before?.rounds ?? []), totalOf(answers)] : before.rounds;
-    return { ...saved, done: answers, rounds };
-  }
-  return { ...saved, done: before?.done, playing: answers, rounds: before?.rounds ?? [] };
-}
-
-export const played = (raw: any, key: string, set: Question[]): number[] => parseSaved(raw, key, set)?.rounds ?? [];
-
-export function recall(raw: any, key: string, set: Question[]) {
-  const saved = parseSaved(raw, key, set);
-  const answers = saved?.playing ?? saved?.done ?? [];
-  return answers.map((result, i) => ({ q: set[i], result }));
-}
-
-const toCode = (text: string): string => btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const fromCode = (code: string): string => new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
-
-export function carry({ key, set, results }: Round): string {
-  const packed = results.map(({ q, result }) => [result.score, TYPES[q.type].input === 'map' ? Math.round(result.distance!) : result.choice]);
-  return toCode(JSON.stringify([key, setId(set), packed]));
-}
-
-export function arrive(raw: any, code: string, key: string, set: Question[]) {
-  let day: unknown, id: unknown, packed: unknown;
-  try { [day, id, packed] = JSON.parse(fromCode(code)); } catch { return raw; }
-  if (day !== key || id !== setId(set) || parseSaved(raw, key, set)?.done || !Array.isArray(packed)) return raw;
-  const done = packed.map((a, i) => Array.isArray(a) && set[i] && (TYPES[set[i].type].input === 'map' ? { score: a[0], distance: a[1] } : { score: a[0], choice: a[1] }));
-  const answers = parseAnswers(done, set);
-  return answers?.length === set.length ? { version: SAVE_VERSION, key, targets: targetsOf(set), done: answers } : raw;
-}

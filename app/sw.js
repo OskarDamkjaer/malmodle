@@ -11,6 +11,7 @@ const CODE_FILES = [
   '/map.js',
   '/geo.mjs',
   '/daily.mjs',
+  '/saved.mjs',
   '/crowd.mjs',
   '/crowd-view.js',
   '/confetti.js',
