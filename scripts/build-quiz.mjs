@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { bboxGap, bboxOf, dissolve, distance, interiorPoint } from './lib/geo.mjs';
 import { layerFeatures, tiles } from './lib/pmtiles.mjs';
@@ -6,9 +6,8 @@ import { neighbourhood } from './lib/adjacency.mjs';
 import { closest, contains, metersBetween } from '../app/geo.mjs';
 import { SET_SIZE } from '../app/daily.mts';
 import { TYPES } from '../app/questions.mts';
+import { arg, args, readJson } from './lib/args.mts';
 
-const args = process.argv.slice(2);
-const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const outFile = arg('--out', 'build/data/quiz.json');
 const archive = arg('--pmtiles', 'data/cache/malmo.pmtiles');
 const everything = args.includes('--all');
@@ -20,23 +19,22 @@ const daysFile = arg('--days', 'learn/days.json');
 const STREET_ZOOM = 14;
 const STREET_LINK_M = 500;
 
-const json = async (f) => JSON.parse(await readFile(f, 'utf8'));
 
 const [districts, placesDoc, bridgesDoc, streetsDoc, aboutDoc, streetIndex, coreDoc, pendingDoc, sourcesDoc, shapesDoc, longlist, bboxDoc, regionsDoc, daysDoc] = await Promise.all([
-  json('build/data/districts.geojson'),
-  json(placesFile),
-  json('learn/bridges.json'),
-  json('learn/streets.json'),
-  json('learn/about.json'),
-  json('data/cache/streets.json'),
-  json(coreFile),
-  json(pendingFile),
-  json('learn/sources.json'),
-  json('data/cache/shapes.json'),
-  json('places/longlist.json'),
-  json('config/bbox.json'),
-  json('learn/regions.json'),
-  json(daysFile),
+  readJson('build/data/districts.geojson'),
+  readJson(placesFile),
+  readJson('learn/bridges.json'),
+  readJson('learn/streets.json'),
+  readJson('learn/about.json'),
+  readJson('data/cache/streets.json'),
+  readJson(coreFile),
+  readJson(pendingFile),
+  readJson('learn/sources.json'),
+  readJson('data/cache/shapes.json'),
+  readJson('places/longlist.json'),
+  readJson('config/bbox.json'),
+  readJson('learn/regions.json'),
+  readJson(daysFile),
 ]);
 
 const problems = [];

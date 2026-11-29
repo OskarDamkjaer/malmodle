@@ -1,9 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { contains, distanceTo } from '../app/geo.mjs';
+import { arg, readJson } from './lib/args.mts';
 
-const args = process.argv.slice(2);
-const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const pbf = arg('--pbf', 'data/cache/malmo.osm.pbf');
 const outFile = arg('--out', 'places/shapes.json');
 const tmp = 'data/cache/places/shapes';
@@ -14,10 +13,9 @@ const POINT_CATEGORIES = new Set(['krog', 'kafe', 'konst']);
 const MAX_ENCLOSING_M2 = 60000;
 const ENCLOSING_TAGS = ['building', 'leisure', 'amenity', 'tourism', 'historic', 'natural', 'railway', 'public_transport'];
 
-const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const osmium = (...a) => { try { execFileSync('osmium', a, { stdio: ['ignore', 'ignore', 'inherit'] }); } catch {} };
 
-const longlist = json('places/longlist.json');
+const longlist = readJson('places/longlist.json');
 const entries = Object.values(longlist.categories).flatMap((c) => c.places)
   .filter((p) => p.osm)
   .map((p) => ({ key: `${p.category}:${p.osm}`, name: p.name, category: p.category, ids: p.osm.split(','), point: p.lat != null ? [p.lon, p.lat] : null }));
@@ -31,7 +29,7 @@ osmium('export', `${tmp}/around.osm.pbf`, '-o', `${tmp}/around.geojson`, '-f', '
 
 const idOf = (f) => `${f.properties['@type']}/${f.properties['@id']}`;
 const own = new Map();
-for (const f of json(`${tmp}/own.geojson`).features) {
+for (const f of readJson(`${tmp}/own.geojson`).features) {
   if (!own.has(idOf(f))) own.set(idOf(f), []);
   own.get(idOf(f)).push(f.geometry);
 }
@@ -53,7 +51,7 @@ function boxOf(g) {
   return [w, s, e, n];
 }
 
-const around = json(`${tmp}/around.geojson`).features
+const around = readJson(`${tmp}/around.geojson`).features
   .filter((f) => f.properties.boundary !== 'administrative')
   .map((f) => ({ id: idOf(f), geometry: f.geometry, box: boxOf(f.geometry), m2: squareMeters(f.geometry), building: !!f.properties.building, name: f.properties.name ?? null }))
   .filter((a) => a.m2 <= MAX_ENCLOSING_M2);

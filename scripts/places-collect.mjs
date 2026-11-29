@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { distance } from './lib/geo.mjs';
+import { args, readJson } from './lib/args.mts';
 
-const args = process.argv.slice(2);
 const refresh = args.includes('--refresh');
 const CACHE = 'data/cache/places';
 const OUT = 'places/longlist.json';
@@ -10,7 +10,7 @@ const OUT_MD = 'places/longlist.md';
 const USER_AGENT = 'malmoemaps-build/1.0 (Malmödle, a daily map quiz; contact via repo)';
 const BROWSER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36';
 
-const { bbox } = JSON.parse(await readFile('config/bbox.json', 'utf8'));
+const { bbox } = readJson('config/bbox.json');
 const inBbox = (lat, lon) => lat >= bbox.south && lat <= bbox.north && lon >= bbox.west && lon <= bbox.east;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -275,7 +275,7 @@ async function malmoKonst() {
     }));
 }
 
-const landmarks = JSON.parse(await readFile('landmarks/landmarks.json', 'utf8')).landmarks;
+const landmarks = readJson('landmarks/landmarks.json').landmarks;
 
 console.log('fetching sources');
 const [elements, wd, wg, mi, wv, vm, konst] = await Promise.all([overpass(), wikidata(), whiteGuide(), michelin(), wikivoyage(), visitMalmo(), malmoKonst()]);

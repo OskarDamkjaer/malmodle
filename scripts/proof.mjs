@@ -4,10 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { dateKey } from '../app/daily.mts';
 import { DATA, differs, proofOf } from './lib/proof.mts';
+import { arg } from './lib/args.mts';
 
-const args = process.argv.slice(2);
-const at = args.indexOf('--base');
-const base = at >= 0 ? args[at + 1] : 'origin/main';
+const base = arg('--base', 'origin/main');
 const today = dateKey();
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' });
 

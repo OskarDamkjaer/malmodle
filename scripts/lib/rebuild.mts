@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { dailySet, laterKey, setId } from '../../app/daily.mts';
 import type { Played, Quiz } from '../../types/data.ts';
+import { readJson } from './args.mts';
 
 export function buildQuiz(out: string, ...extra: string[]): Quiz {
   try {
@@ -9,7 +9,7 @@ export function buildQuiz(out: string, ...extra: string[]): Quiz {
   } catch (err) {
     throw new Error(`the quiz does not build:\n${String((err as { stderr: unknown }).stderr).trim()}`);
   }
-  return JSON.parse(readFileSync(out, 'utf8'));
+  return readJson(out);
 }
 
 export const asked = (quiz: Quiz, day: string): string => JSON.stringify(dailySet(quiz.items, day, quiz.decoys, quiz.made)

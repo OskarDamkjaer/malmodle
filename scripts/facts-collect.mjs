@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { readJson } from './lib/args.mts';
 
 const USER_AGENT = 'malmoemaps-build/1.0 (Lar dig Malmo, a daily map quiz; https://github.com/OskarDamkjaer)';
 const CACHE = 'data/cache/facts';
@@ -8,7 +9,6 @@ const CAP = 3000;
 const OSM_KEYS = ['start_date', 'architect', 'cuisine', 'heritage', 'building', 'operator', 'description', 'amenity', 'shop', 'tourism', 'leisure', 'historic', 'sport', 'brand'];
 const WIKIDATA_PROPS = { P31: 'instance of', P571: 'inception', P1619: 'opening', P576: 'dissolved', P84: 'architect', P1435: 'heritage designation', P138: 'named after', P149: 'architectural style', P2048: 'height' };
 
-const json = async (file) => JSON.parse(await readFile(file, 'utf8'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const slug = (name) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -150,7 +150,7 @@ function voyageListings(wikitext, name) {
 async function firstSeen(ref) {
   const [type, id] = ref.split('/');
   try {
-    const h = await json(`data/cache/places/history/${type}-${id}.json`);
+    const h = await readJson(`data/cache/places/history/${type}-${id}.json`);
     const years = h.elements.map((e) => e.timestamp?.slice(0, 4)).filter(Boolean).sort();
     return years[0] ?? null;
   } catch {
@@ -188,13 +188,13 @@ async function main() {
   await mkdir(CACHE, { recursive: true });
   await mkdir(OUT, { recursive: true });
   const [core, pending, places, sources, intros, overpass, voyageSv, voyageEn, konst, wg] = await Promise.all([
-    json('learn/core.json'), json('learn/pending.json'), json('places/places.json'), json('learn/sources.json'), json('data/cache/places/wikipedia-intros.json'),
-    json('data/cache/places/overpass.json'), json('data/cache/places/wikivoyage-sv.json'), json('data/cache/places/wikivoyage-en.json'),
-    json('data/cache/places/malmo-konst.geojson'), json('data/cache/places/whiteguide.json'),
+    readJson('learn/core.json'), readJson('learn/pending.json'), readJson('places/places.json'), readJson('learn/sources.json'), readJson('data/cache/places/wikipedia-intros.json'),
+    readJson('data/cache/places/overpass.json'), readJson('data/cache/places/wikivoyage-sv.json'), readJson('data/cache/places/wikivoyage-en.json'),
+    readJson('data/cache/places/malmo-konst.geojson'), readJson('data/cache/places/whiteguide.json'),
   ]);
   const research = new Map();
   for (const f of (await readdir('places/research')).filter((f) => f.endsWith('.json'))) {
-    const doc = await json(`places/research/${f}`);
+    const doc = await readJson(`places/research/${f}`);
     for (const r of [...(doc.core ?? []), ...(doc.everything ?? [])]) if (r.why) research.set(r.name, r.why);
   }
   const osm = new Map(overpass.elements.map((e) => [`${e.type}/${e.id}`, e.tags ?? {}]));

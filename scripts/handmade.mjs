@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,6 +9,7 @@ import { localD1 } from './lib/d1.mts';
 import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';
 import { buildQuiz, untouched } from './lib/rebuild.mts';
+import { readJson } from './lib/args.mts';
 
 register('./lib/resolve.mts', import.meta.url);
 const { WHAT, assemble, pack, variant } = await import('../bygg/handmade.mts');
@@ -27,7 +28,6 @@ const flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 
 const file = flag('--db');
 const [command = 'review', ...rest] = args;
 
-const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const plain = (text) => String(text).replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, ' ');
 const when = (at) => new Date(at).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
 const weekday = (day) => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long' });
@@ -58,7 +58,7 @@ async function playedBy(players) {
 }
 
 const entryOf = (row) => ({ by: row.name || null, ...(row.title && { title: row.title }), sent: row.id, slots: row.slots.map(({ target, type, seed }) => ({ target, type, seed })) });
-const declinedIn = () => new Set(read(DECLINED).declined);
+const declinedIn = () => new Set(readJson(DECLINED).declined);
 const takenIn = (doc) => new Map(Object.entries(doc.days).filter(([, entry]) => entry.sent).map(([day, entry]) => [entry.sent, day]));
 const outsideOf = (quiz, row) => {
   const inGame = new Map(settled(quiz.items).map((it) => [it.name, it]));
@@ -93,7 +93,7 @@ const fits = (quiz, day, entry) => {
 async function review() {
   const quiz = buildQuiz(QUIZ);
   buildQuiz(ALL, '--all');
-  const doc = read(DAYS);
+  const doc = readJson(DAYS);
   const taken = takenIn(doc);
   const all = await sentIn();
   const declined = declinedIn();
@@ -151,7 +151,7 @@ function picked() {
 }
 
 async function waiting() {
-  const taken = takenIn(read(DAYS));
+  const taken = takenIn(readJson(DAYS));
   const declined = declinedIn();
   return (await sentIn()).filter((row) => !taken.has(row.id) && !declined.has(row.id)).map((row) => ({ id: row.id, day: null }));
 }
@@ -166,7 +166,7 @@ async function take() {
     if (day && !isDate(day)) throw new Error(`#${id}: ${day} is not a date`);
     if (day && day < soonest) throw new Error(`#${id}: ${day} is too soon: a made day changes the days around it, so the first date is ${soonest}`);
   }
-  const doc = read(DAYS);
+  const doc = readJson(DAYS);
   const taken = takenIn(doc);
   for (const { id } of picks) if (taken.has(id)) throw new Error(`#${id} is already played on ${taken.get(id)}`);
   const declined = declinedIn();
@@ -192,7 +192,7 @@ async function take() {
     if (twins.length && !all) throw new Error(twins.join('\n'));
     for (const line of twins) console.log(`left waiting, ${line}`);
     if (!picks.length) return console.log('No day waiting can be played yet.');
-    const pins = pin(before, read(PLAYED).days, today);
+    const pins = pin(before, readJson(PLAYED).days, today);
 
     const dated = picks.filter((p) => p.day).map((p) => ({ day: p.day, entry: entryOf(rows.get(p.id)), label: `#${p.id}` }));
     const unfit = fitTogether(before, dated, fits);
@@ -237,7 +237,7 @@ async function take() {
 async function decline() {
   const picks = picked();
   if (picks.some((p) => p.day)) throw new Error(USAGE);
-  const taken = takenIn(read(DAYS));
+  const taken = takenIn(readJson(DAYS));
   for (const { id } of picks) if (taken.has(id)) throw new Error(`#${id} is played on ${taken.get(id)}, so it cannot be declined`);
   const found = new Set((await query(`SELECT id FROM handmade WHERE id IN (${picks.map((p) => p.id)})`)).map((row) => row.id));
   for (const { id } of picks) if (!found.has(id)) throw new Error(`no day #${id} has been sent in`);

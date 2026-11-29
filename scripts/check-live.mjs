@@ -1,10 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { dateKey, laterKey } from '../app/daily.mts';
 import { AHEAD, behind } from './lib/live.mts';
 import { SOONEST } from './lib/made.mts';
+import { arg, readJson } from './lib/args.mts';
 
-const args = process.argv.slice(2);
-const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const site = arg('--site', 'https://malmodle.se');
 const file = arg('--quiz', 'build/data/quiz.json');
 
@@ -14,7 +12,7 @@ if (!res.ok) {
   process.exit(1);
 }
 const live = await res.json();
-const main = JSON.parse(readFileSync(file, 'utf8'));
+const main = readJson(file);
 const today = dateKey();
 const days = behind(live, main, today);
 

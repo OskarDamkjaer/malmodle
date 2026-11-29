@@ -1,7 +1,6 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
+import { arg, args, readJson } from './lib/args.mts';
 
-const args = process.argv.slice(2);
-const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const outDir = arg('--out', 'build');
 const refresh = args.includes('--refresh');
 
@@ -65,10 +64,10 @@ if (!existsSync(cacheFile) || refresh) {
 } else {
   console.log(`using cached OSM Liberty @ ${LIBERTY_SHA.slice(0, 7)}`);
 }
-const style = JSON.parse(readFileSync(cacheFile, 'utf8'));
+const style = readJson(cacheFile);
 const before = style.layers.length;
 
-const { bbox, minzoom, maxzoom } = JSON.parse(readFileSync('config/bbox.json', 'utf8'));
+const { bbox, minzoom, maxzoom } = readJson('config/bbox.json');
 
 style.name = 'Malmö';
 style.metadata = {
