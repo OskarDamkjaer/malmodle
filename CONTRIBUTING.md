@@ -10,11 +10,15 @@ Needs Node 22 or later. `npm install` fetches the tools: `playwright-core` for
 the browser tests and `wrangler` for the Worker. The site itself needs neither.
 
 ```
-node scripts/fetch-app-assets.mjs    # map library, fonts and icons
-node scripts/build-style.mjs         # the map style
-node scripts/build-quiz.mjs          # the quiz, from learn/, places/ and the map data
+node scripts/prepare.mjs             # fetch and build what the site and the tests need
 node scripts/serve.mjs               # http://127.0.0.1:8080
 ```
+
+`prepare.mjs` runs, in order, `fetch-app-assets.mjs` (map library, fonts and
+icons), `build-icons.mjs`, `build-style.mjs`, `fetch-dev-assets.mjs` (the
+prebuilt map data) and `build-quiz.mjs` twice, for the game and for the
+builder. The Check, the deploy, the Watch and the web session's hook run the
+same script. After a change to the data, `build-quiz.mjs` alone is enough.
 
 `serve.mjs` also answers the API, from an SQLite database in memory (or
 `--db file`), and the day's numbers under `/live/` in place of the R2 bucket.

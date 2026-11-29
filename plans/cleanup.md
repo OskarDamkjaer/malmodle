@@ -45,8 +45,8 @@ break reads "To do" first, then "Ideas for a later pass".
 
 - [x] The browser tests play a pinned day, not today's, and the Watch plays
       the coming week at a phone's and a desktop's size.
-- [ ] One script builds everything the tests need. The Check, the deploy and
-      the session hook call it.
+- [x] One script builds everything the tests need. The Check, the deploy,
+      the Watch and the session hook call it.
 - [ ] A script writes the proof named above (the two data files and a year of
       set ids) to a file, and a test compares it with the one from `main`.
 - [ ] Tests hold the conventions: no code comments, nothing under `app/` or

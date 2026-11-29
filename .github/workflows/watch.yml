@@ -50,13 +50,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fetch the prebuilt map data
-        run: node scripts/fetch-dev-assets.mjs
+      - name: Build what the tests need
+        run: node scripts/prepare.mjs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build the quiz data
-        run: node scripts/build-quiz.mjs
 
       - name: The live site deals what main deals
         run: node scripts/check-live.mjs --site "$SITE"
@@ -76,25 +73,10 @@ jobs:
           node-version: '22'
           cache: npm
 
-      - name: Fetch the prebuilt map data
-        run: node scripts/fetch-dev-assets.mjs
+      - name: Build what the tests need
+        run: node scripts/prepare.mjs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Fetch vendored runtime assets
-        run: node scripts/fetch-app-assets.mjs
-
-      - name: Draw the home-screen icons
-        run: node scripts/build-icons.mjs
-
-      - name: Build the map style
-        run: node scripts/build-style.mjs
-
-      - name: Build the quiz data
-        run: node scripts/build-quiz.mjs
-
-      - name: Build the day builder's data
-        run: node scripts/build-quiz.mjs --all --out build/data/quiz-all.json
 
       - name: Install the tools
         run: npm ci --no-fund --no-audit
