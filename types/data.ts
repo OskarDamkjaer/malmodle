@@ -25,7 +25,7 @@ export type PlaceEntry = Named & Partial<Spot> & {
   changes?: Record<string, PlaceChange>,
 };
 export type StreetEntry = Named & { near?: Position };
-type BridgeEntry = Named & Spot;
+type BridgeEntry = Named & Spot & { osm?: string[] };
 
 export type Core = { core: Record<string, string[]>, since?: Record<string, string[]> };
 export type Pending = { areas?: string[], streets?: string[], bridges?: string[], landmarks?: PlaceEntry[] };

@@ -138,14 +138,15 @@ is missing, and publishes the result as that release, which
 `fetch-dev-assets.mjs` fetches:
 
 ```
-scripts/build-basemap.sh             # the pinned clip of OpenStreetMap → data/cache/malmo.pmtiles
+node scripts/build-basemap.mjs       # the pinned clip of OpenStreetMap → data/cache/malmo.pmtiles
 node scripts/build-districts.mjs     # → build/data/districts.geojson
 node scripts/build-streets.mjs       # → data/cache/streets.json
 node scripts/build-shapes.mjs        # → data/cache/shapes.json, outlines and street addresses of places and bridges
 ```
 
 The release is named after a hash of everything these steps read
-(`scripts/lib/dev-assets.mts`): the four scripts, the modules they import,
+(`scripts/lib/dev-assets.mts`): the four scripts, the modules they import
+(`scripts/lib/map/`, the two `geo.mts`), though not the types those import,
 and `places/places.json`, `learn/bridges.json`, `config/bbox.json` and
 `config/osm.json`, without the fields that hold only text and links.
 Changing any of them names a release that is not there yet. The Check of
@@ -157,7 +158,7 @@ and the release is published on the push to `main`.
 Every step reads OpenStreetMap from one file, the clip to the bounding box,
 `data/cache/malmo.osm.pbf`. The clip is kept as a release of its own, named
 `osm-` and the day of its newest edit. `config/osm.json` names that date and
-the clip's SHA-256, `build-basemap.sh` fetches it with `fetch-clip.mjs`,
+the clip's SHA-256, `build-basemap.mjs` fetches it with `fetch-clip.mjs`,
 which takes only the bytes with that hash, and nothing is downloaded from
 Geofabrik. So the same inputs build from the same OpenStreetMap, and a
 change to a script moves no shape.

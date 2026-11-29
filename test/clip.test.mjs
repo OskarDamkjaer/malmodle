@@ -42,7 +42,8 @@ test('a run that makes a clip publishes the clip and builds no map data', () => 
 
 test('what a clip moves is built by the steps that build the map data', () => {
   const script = readFileSync('scripts/moved.mjs', 'utf8');
-  for (const step of PIPELINE.filter((p) => p.endsWith('.mjs'))) assert.ok(script.includes(`'${step}'`), step);
+  for (const step of PIPELINE.filter((p) => p !== 'scripts/build-basemap.mjs')) assert.ok(script.includes(`'${step}'`), step);
+  assert.match(script, /The basemap archive is not built here/);
   for (const file of Object.keys(READ)) assert.match(readFileSync('scripts/fetch-dev-assets.mjs', 'utf8'), new RegExp(`'${file}'`));
 });
 

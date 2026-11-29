@@ -16,10 +16,11 @@ test('the map data release covers every step of the workflow that builds it', ()
 
 test('the map data release is named after what the pipeline reads', () => {
   const read = sources();
-  for (const file of [...PIPELINE, 'places/places.json', 'learn/bridges.json', 'config/bbox.json', PIN, 'scripts/fetch-clip.mjs', 'app/geo.mts', 'scripts/lib/geo.mts']) {
+  for (const file of [...PIPELINE, 'places/places.json', 'learn/bridges.json', 'config/bbox.json', PIN, 'scripts/fetch-clip.mjs', 'app/geo.mts', 'scripts/lib/geo.mts', 'scripts/lib/map/basemap.mts', 'scripts/lib/map/districts.mts', 'scripts/lib/map/streets.mts', 'scripts/lib/map/shapes.mts', 'scripts/lib/map/osmium.mts']) {
     assert.ok(read.includes(file), file);
   }
   assert.ok(!read.some((file) => /^(data|build)\//.test(file)));
+  assert.ok(!read.some((file) => file.startsWith('types/')), 'a type cannot change what is built');
   assert.match(devAssetsTag(), /^dev-assets-[0-9a-f]{12}$/);
 });
 
@@ -30,7 +31,7 @@ test('a new description or link leaves the map data release as it is, and a new 
   assert.notEqual(read('places.json', doc({ ...place, osm: ['node/2'] })), read('places.json', doc(place)));
   assert.notEqual(read('places.json', doc({ ...place, lat: 55.7 })), read('places.json', doc(place)));
   assert.equal(read('build.mjs', 'const description = 1;'), 'const description = 1;');
-  for (const script of PIPELINE.filter((p) => p.endsWith('.mjs'))) {
+  for (const script of sources().filter((file) => /^scripts\/(build-|lib\/map\/)/.test(file))) {
     const text = readFileSync(script, 'utf8');
     for (const field of PROSE) assert.doesNotMatch(text, new RegExp(`\\b${field}\\b`), `${script} reads ${field}`);
   }
@@ -42,9 +43,8 @@ test('another clip is another map data release, and the build reads OpenStreetMa
   assert.notEqual(read(PIN, doc({ ...pin, sha256: 'b'.repeat(64) })), read(PIN, doc(pin)));
   assert.notEqual(read(PIN, doc({ ...pin, date: '2026-12-21' })), read(PIN, doc(pin)));
   assert.equal(read(PIN, doc({ ...pin, description: 'The same clip.' })), read(PIN, doc(pin)));
-  const basemap = readFileSync('scripts/build-basemap.sh', 'utf8');
-  assert.match(basemap, /^node scripts\/fetch-clip\.mjs$/m);
-  for (const script of PIPELINE) assert.doesNotMatch(readFileSync(script, 'utf8'), /geofabrik|osmium['"]?,? \[?['"]?extract/i, script);
+  assert.match(readFileSync('scripts/lib/map/basemap.mts', 'utf8'), /\n  run\(process\.execPath, 'scripts\/fetch-clip\.mjs'\);\n/);
+  for (const script of sources().filter((file) => /^scripts\/(build-|lib\/map\/)/.test(file))) assert.doesNotMatch(readFileSync(script, 'utf8'), /geofabrik|osmium['"]?,? \[?['"]?extract/i, script);
 });
 
 test('the fetch and the workflow use the same release name', () => {
@@ -106,7 +106,7 @@ test('an unquoted path in a pipeline script counts as an input', () => {
   mkdirSync(join(dir, 'scripts/lib'), { recursive: true });
   mkdirSync(join(dir, 'config'));
   for (const file of ['scripts/build-districts.mjs', 'scripts/build-streets.mjs', 'scripts/build-shapes.mjs']) writeFileSync(join(dir, file), '');
-  writeFileSync(join(dir, 'scripts/build-basemap.sh'), 'STYLE=config/layers.yml\n');
+  writeFileSync(join(dir, 'scripts/build-basemap.mjs'), 'STYLE=config/layers.yml\n');
   writeFileSync(join(dir, 'config/layers.yml'), 'x');
   const script = `import('${join(process.cwd(), 'scripts/lib/dev-assets.mts')}').then((m) => console.log(JSON.stringify(m.sources())))`;
   const found = JSON.parse(execFileSync(process.execPath, ['-e', script], { cwd: dir, encoding: 'utf8' }));

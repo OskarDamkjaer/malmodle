@@ -3,13 +3,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
 export const PIPELINE = [
-  'scripts/build-basemap.sh',
+  'scripts/build-basemap.mjs',
   'scripts/build-districts.mjs',
   'scripts/build-streets.mjs',
   'scripts/build-shapes.mjs',
 ];
 
 const MADE = /^(data|build|tools)\//;
+const TYPES = /^import type [^;]*;$/gm;
 const IMPORT = /from '(\.{1,2}\/[^']+)'/g;
 const PATH = /(?:^|[\s'"`(=:,])(?:\.\/)?([a-z][\w-]*\/[\w./-]+\.\w+)/gm;
 
@@ -18,7 +19,7 @@ export function sources(): string[] {
   const visit = (file: string) => {
     if (seen.has(file)) return;
     seen.add(file);
-    const text = readFileSync(file, 'utf8');
+    const text = readFileSync(file, 'utf8').replace(TYPES, '');
     for (const [, rel] of text.matchAll(IMPORT)) visit(normalize(join(dirname(file), rel)));
     for (const [, path] of text.matchAll(PATH)) if (!MADE.test(path) && existsSync(path)) visit(path);
   };

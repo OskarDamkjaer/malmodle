@@ -2,11 +2,11 @@
 
 Three things that wait on each other, in this order: the OpenStreetMap
 extract is pinned, the Check builds the map data when a pull request changes
-what it is built from, and the modules the build reads get their types. The
-first is built, and waits for its first clip: `config/osm.json` names a
-clip that is not there, and has to name the one the first run published.
-The second is built too, and has not run: its first run is the Check of the
-pull request that brings it. The third is planned.
+what it is built from, and the modules the build reads get their types. All
+three are built. The first waits for its first clip: `config/osm.json`
+names a clip that is not there, and has to name the one the first run
+published. The other two have not run in a workflow: their first run is the
+Check of the pull request that brings them.
 
 ## Why
 
@@ -19,15 +19,13 @@ reads (`scripts/lib/dev-assets.mts`).
   another day's OpenStreetMap each time. Then any change to a file the
   build reads, a type or a renamed variable included, moves shapes, and
   what an answer scores with them. The pin ends that.
-- Until a pinned build has been shown to come out the same twice,
-  `app/geo.mjs`, `scripts/lib/geo.mjs` and the four build scripts have
-  their types written beside them and are otherwise left alone: a change
-  to them cannot yet be shown to change nothing.
+- With the pin, a change to `geo` or a build script can be shown to change
+  nothing: the Check builds from the same clip, and the proof compares.
 
 ## 1. The extract is pinned
 
 Every step reads one file: the clip to the bounding box,
-`data/cache/malmo.osm.pbf`. `build-basemap.sh` fetches it, and the three
+`data/cache/malmo.osm.pbf`. `build-basemap.mjs` fetches it, and the three
 other scripts read it.
 
 - `scripts/clip.mjs` clips a Sweden extract from Geofabrik, the latest or a
@@ -38,7 +36,7 @@ other scripts read it.
 - It writes the date and the hash to `config/osm.json`, the pin. The pin is
   an input of the map data like `config/bbox.json`, so it is in the name of
   the map data's release (`test/dev-assets.test.mjs`).
-- `build-basemap.sh` fetches the clip with `scripts/fetch-clip.mjs`, which
+- `build-basemap.mjs` fetches the clip with `scripts/fetch-clip.mjs`, which
   takes only the bytes with the pin's hash (`scripts/lib/clip.mts`,
   `test/clip.test.mjs`). It downloads nothing from Geofabrik.
 - `scripts/moved.mjs` builds the polygons, the street index and the shapes
@@ -80,13 +78,20 @@ between runs would save those minutes.
 
 ## 3. Types for the modules the build reads
 
-`app/geo.mjs` and `scripts/lib/geo.mjs` become `.mts`, and the four build
-scripts a few lines over typed modules, as `build-quiz.mjs` is over
-`scripts/lib/quiz/`.
+`app/geo.mts` and `scripts/lib/geo.mts` carry their own types. Without
+them each is the JavaScript it was, differing only by blanks. The four build
+scripts are a few lines each over typed modules in `scripts/lib/map/`, as
+`build-quiz.mjs` is over `scripts/lib/quiz/`: one module a step, and one
+for running osmium. The basemap step is a script like the others, no longer
+a shell script, and gives Planetiler the same arguments.
 
-The pull request renames the map data's release, so it builds anew. With
-the clip pinned, the proof is that the new build is the old one: the same
-polygons, street index and shapes, byte for byte, and the same quiz files.
+The types a module imports are not in the name of the map data's release
+(`scripts/lib/dev-assets.mts`): a type cannot change what is built, and
+`types/game.ts` changes often.
+
+The proof is the Check's: built from the same clip, the quiz files are the
+ones `main` builds. Short of that, `test/map.test.mjs` holds each step on
+small made-up input.
 
 ## Open
 

@@ -58,7 +58,7 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   `handmade.mts` stores a day sent in, `migrations/` is the schema.
 - `learn/`, `places/`, `landmarks/`, `config/`: the data. `CONTRIBUTING.md` says what each file holds.
 - `scripts/`: the build, the local server and the commands above. `scripts/lib/` is what they share,
-  and `scripts/lib/quiz/` the steps of `build-quiz.mjs`.
+  `scripts/lib/quiz/` the steps of `build-quiz.mjs`, and `scripts/lib/map/` those of the map data.
 - `dev/`: pages for looking at things, served only by `serve.mjs`:
   `/dev/crowd.html`, `/dev/week.html`, `/dev/frame.html`, `/dev/review.html`.
 - `test/`: `*.test.mjs` is the Check, `live/` checks a deployed site, `ahead/` plays the coming week.
@@ -107,7 +107,7 @@ or a browser skip instead of failing, so a green run can be an empty one.
 In a web session `.claude/hooks/session-start.sh` runs `prepare.mjs`, so
 nothing should skip but Firefox and WebKit in `test/browsers.test.mjs`, which
 the sandbox cannot download and the Check runs. Do not run the heavy pipeline
-there (`build-basemap.sh`, `build-districts.mjs`, `build-streets.mjs`,
+there (`build-basemap.mjs`, `build-districts.mjs`, `build-streets.mjs`,
 `build-shapes.mjs`): it needs osmium, Java and hosts the sandbox cannot reach.
 
 ## Conventions
