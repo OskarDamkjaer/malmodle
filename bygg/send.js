@@ -5,7 +5,7 @@ import { ready, sending } from '/bygg/handmade.mts';
 import { SENT, SENT_SAY } from '/bygg/names.js';
 import { b, save } from '/bygg/state.js';
 
-export const draft = (player) => JSON.stringify(sending({ slots: b.slots, entries: b.entries, notes: b.notes, name: b.credit, title: b.dayTitle, remark: b.remark, player }));
+const draft = (player) => JSON.stringify(sending({ slots: b.slots, entries: b.entries, notes: b.notes, name: b.credit, title: b.dayTitle, remark: b.remark, player }));
 
 async function send() {
   if (!ready(b.entries) || b.outcome?.state === 'sending') return;

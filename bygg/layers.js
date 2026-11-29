@@ -36,7 +36,7 @@ for (const [layer, prop] of [['focus-fill', 'fill-color'], ['focus-line', 'line-
 
 export const feature = (geometry, properties) => ({ type: 'Feature', geometry, properties });
 export const collection = (features) => ({ type: 'FeatureCollection', features });
-export const props = (it, tier) => ({ name: it.name, kind: it.kind, cat: it.kind === 'landmark' ? it.category : it.kind, tier });
+const props = (it, tier) => ({ name: it.name, kind: it.kind, cat: it.kind === 'landmark' ? it.category : it.kind, tier });
 
 map.addSource('atlas', { type: 'geojson', data: collection([...known.values()].map(({ it, tier }) => feature(it.geometry, props(it, tier)))) });
 const spots = (it) => (several(it) ? it.geometry.coordinates : [it.point]);
@@ -54,9 +54,9 @@ const isTier = (tier) => ['==', ['get', 'tier'], tier];
 const isCore = isTier('core');
 const isDecoy = ['==', ['get', 'decoy'], 1];
 const byKind = ['match', ['get', 'kind'], 'area', COLOR.area, 'street', COLOR.street, 'bridge', COLOR.bridge, COLOR.landmark];
-export const broken = ['==', ['get', 'broken'], true];
+const broken = ['==', ['get', 'broken'], true];
 const halo = { 'text-halo-color': PAPER, 'text-halo-width': 1.6 };
-export const label = (font, size) => ({
+const label = (font, size) => ({
   'text-field': ['get', 'name'],
   'text-font': [font],
   'text-size': size,

@@ -36,7 +36,7 @@ function whatOf(hit) {
   return [kind, TIERS[hit.tier], n ? `fråga ${n}` : null].filter(Boolean).join(' · ');
 }
 
-export function tip(e) {
+function tip(e) {
   const box = el('tip');
   const lines = [];
   const hits = hitsAt(e.point);

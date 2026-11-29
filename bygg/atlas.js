@@ -5,9 +5,11 @@ import { KIND_ONE } from '/bygg/names.js';
 const SAME_PLACE = 50;
 
 const load = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-export const [quiz, all, longlist, style] = await Promise.all([
+const [quiz, all, longlist, style] = await Promise.all([
   load('/data/quiz.json'), load('/bygg/data/all.json'), load('/bygg/data/longlist.json'), load('/style.json'),
 ]);
+
+export { all, style };
 
 const inCore = new Set(quiz.items.map((it) => it.name));
 const listed = settled([...quiz.items, ...(all?.items ?? []).filter((it) => !inCore.has(it.name))]);
@@ -22,7 +24,7 @@ export const decoyItems = new globalThis.Map(decoys.map((d) => [d.name, { ...d, 
 export const CATS = {};
 export const pool = decoys.map((d) => ({ name: d.name, cat: d.category, point: d.point, tier: 'out', decoy: 1 }));
 const curated = new Set([...known.keys()].map((n) => n.toLowerCase()));
-export const placed = new globalThis.Map();
+const placed = new globalThis.Map();
 for (const d of pool) placed.set(d.name.toLowerCase(), [...(placed.get(d.name.toLowerCase()) ?? []), d.point]);
 for (const [cat, { label, places }] of Object.entries(longlist?.categories ?? {})) {
   CATS[cat] = label;
