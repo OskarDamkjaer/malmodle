@@ -27,7 +27,8 @@ more every 10 seconds. It serves `dev/`, which is never part of the built
 site: `/dev/crowd.html` (the comparison card for made-up crowds),
 `/dev/week.html` (the coming days' sets on the map), `/dev/frame.html` (the
 game at a phone's, a tablet's or a desktop's size) and `/dev/review.html`
-(the days sent in).
+(the days sent in). A `POST` to `/dev/release` makes it serve the offline worker
+as a new version, which is how the tests release.
 
 ## The day builder
 
