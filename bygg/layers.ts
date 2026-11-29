@@ -2,8 +2,13 @@ import { BAND_COLORS } from '/daily.mts';
 import { Map, addProtocol } from '/vendor/maplibre-gl.mjs';
 import { applyPalette, setupLayers } from '/map.ts';
 import { several } from '/questions.mts';
-import { decoyItems, known, pool, style } from '/bygg/atlas.js';
-import { BROKEN, COLOR, FAINT, INK, PAPER, POINTED, POOL_COLOR, WHITE } from '/bygg/names.js';
+import { decoyItems, known, pool, style } from '/bygg/atlas.ts';
+import { BROKEN, COLOR, FAINT, INK, PAPER, POINTED, POOL_COLOR, WHITE } from '/bygg/names.ts';
+import type { Flags, Tier } from '../types/builder.ts';
+import type { Item, Position } from '../types/game.ts';
+
+type Layer = { id: string, base?: unknown, fade?: [string, unknown][], paint?: Record<string, unknown>, [key: string]: unknown };
+type Faded = Layer & { fade: [string, unknown][] };
 
 const protocol = new pmtiles.Protocol();
 addProtocol('pmtiles', protocol.tile);
@@ -12,7 +17,7 @@ protocol.add(new pmtiles.PMTiles(new pmtiles.FileSource(new File([archive], 'mal
 style.sprite = location.origin + style.sprite;
 style.glyphs = location.origin + style.glyphs;
 
-export const map = new Map({
+export const map: any = new Map({
   container: 'buildmap',
   style,
   center: [13.0, 55.59],
@@ -24,22 +29,22 @@ export const map = new Map({
 });
 map.touchZoomRotate.disableRotation();
 map.keyboard.disable();
-window.map = map;
+(window as any).map = map;
 
 await new Promise((resolve) => map.on('load', resolve));
 applyPalette(map);
-export const baseLabels = map.getStyle().layers.filter((l) => l.type === 'symbol').map((l) => l.id);
+export const baseLabels: string[] = map.getStyle().layers.filter((l: any) => l.type === 'symbol').map((l: any) => l.id);
 setupLayers(map);
 for (const [layer, prop] of [['focus-fill', 'fill-color'], ['focus-line', 'line-color'], ['focus-circle', 'circle-color'], ['focus-label', 'text-color']]) {
   map.setPaintProperty(layer, prop, ['match', ['get', 'role'], 'close', BAND_COLORS.orange, map.getPaintProperty(layer, prop)]);
 }
 
-export const feature = (geometry, properties) => ({ type: 'Feature', geometry, properties });
-export const collection = (features) => ({ type: 'FeatureCollection', features });
-const props = (it, tier) => ({ name: it.name, kind: it.kind, cat: it.kind === 'landmark' ? it.category : it.kind, tier });
+export const feature = (geometry: unknown, properties: Record<string, unknown>) => ({ type: 'Feature', geometry, properties });
+export const collection = (features: unknown[]) => ({ type: 'FeatureCollection', features });
+const props = (it: Item, tier: Tier) => ({ name: it.name, kind: it.kind, cat: it.kind === 'landmark' ? it.category : it.kind, tier });
 
 map.addSource('atlas', { type: 'geojson', data: collection([...known.values()].map(({ it, tier }) => feature(it.geometry, props(it, tier)))) });
-const spots = (it) => (several(it) ? it.geometry.coordinates : [it.point]);
+const spots = (it: Item): Position[] => (several(it) ? it.geometry.coordinates as Position[] : [it.point]);
 map.addSource('atlas-points', { type: 'geojson', data: collection([...known.values()].flatMap(({ it, tier }) => spots(it).map((c) => feature({ type: 'Point', coordinates: c }, props(it, tier))))) });
 map.addSource('pool', { type: 'geojson', data: collection(pool.map((p) => feature({ type: 'Point', coordinates: p.point }, { name: p.name, kind: 'landmark', cat: p.cat, tier: p.tier, decoy: p.decoy }))) });
 map.addSource('day', { type: 'geojson', data: collection([]) });
@@ -49,14 +54,14 @@ map.addSource('noted', { type: 'geojson', data: collection([]) });
 
 const poly = ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]];
 const line = ['in', ['geometry-type'], ['literal', ['LineString', 'MultiLineString']]];
-const isKind = (...kinds) => ['in', ['get', 'kind'], ['literal', kinds]];
-const isTier = (tier) => ['==', ['get', 'tier'], tier];
+const isKind = (...kinds: string[]) => ['in', ['get', 'kind'], ['literal', kinds]];
+const isTier = (tier: Tier) => ['==', ['get', 'tier'], tier];
 const isCore = isTier('core');
 const isDecoy = ['==', ['get', 'decoy'], 1];
 const byKind = ['match', ['get', 'kind'], 'area', COLOR.area, 'street', COLOR.street, 'bridge', COLOR.bridge, COLOR.landmark];
 const broken = ['==', ['get', 'broken'], true];
 const halo = { 'text-halo-color': PAPER, 'text-halo-width': 1.6 };
-const label = (font, size) => ({
+const label = (font: string, size: number) => ({
   'text-field': ['get', 'name'],
   'text-font': [font],
   'text-size': size,
@@ -66,7 +71,7 @@ const label = (font, size) => ({
   'text-optional': true,
 });
 
-export const ATLAS = [
+export const ATLAS: Faded[] = [
   { id: 'atlas-area-fill', type: 'fill', source: 'atlas', base: ['all', isKind('area'), poly], paint: { 'fill-color': COLOR.area }, fade: [['fill-opacity', ['case', isCore, 0.07, 0.03]]] },
   { id: 'atlas-area-core', type: 'line', source: 'atlas', base: ['all', isKind('area'), isCore], paint: { 'line-color': COLOR.area, 'line-width': 1.4 }, fade: [['line-opacity', 0.8]] },
   { id: 'atlas-area-out', type: 'line', source: 'atlas', base: ['all', isKind('area'), isTier('out')], paint: { 'line-color': COLOR.area, 'line-width': 1, 'line-dasharray': [3, 2] }, fade: [['line-opacity', 0.55]] },
@@ -104,11 +109,11 @@ export const ATLAS = [
   { id: 'atlas-label-core', type: 'symbol', source: 'atlas-points', base: ['all', ['!', isKind('area', 'street')], isCore], layout: label('Roboto Medium', 12), paint: { 'text-color': byKind, ...halo }, fade: [['text-opacity', 1]] },
 ];
 
-export const DAY_LAYERS = [
+export const DAY_LAYERS: Layer[] = [
   { id: 'day-line', type: 'line', source: 'day', filter: ['any', poly, line], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['case', broken, BROKEN, byKind], 'line-width': ['case', poly, 2.5, 6], 'line-opacity': 0.9 } },
 ];
 
-export const TOP_LAYERS = [
+export const TOP_LAYERS: Layer[] = [
   { id: 'noted-ring', type: 'circle', source: 'noted', paint: { 'circle-radius': 12, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': POINTED, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0.8 } },
   { id: 'peek-fill', type: 'fill', source: 'peek', filter: poly, paint: { 'fill-color': POINTED, 'fill-opacity': 0.12 } },
   { id: 'peek-line', type: 'line', source: 'peek', filter: ['any', poly, line], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': POINTED, 'line-width': 4, 'line-opacity': 0.85 } },
@@ -130,17 +135,17 @@ export const TOP_LAYERS = [
   },
 ];
 
-const bare = ({ base, fade, ...layer }) => layer;
+const bare = ({ base, fade, ...layer }: Layer) => layer;
 for (const layer of [...ATLAS, ...DAY_LAYERS]) {
   const paint = { ...layer.paint, ...Object.fromEntries(layer.fade ?? []) };
   map.addLayer({ ...bare(layer), paint }, 'focus-fill');
 }
 for (const layer of TOP_LAYERS) map.addLayer(layer);
 
-export const visible = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-export const on = (flags) => Object.keys(flags).filter((k) => flags[k]);
+export const visible = (id: string, on: boolean): void => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+export const on = (flags: Flags): string[] => Object.keys(flags).filter((k) => flags[k]);
 
-export function peek(name, point) {
+export function peek(name?: string | null, point?: Position | null): void {
   const geometry = point ? { type: 'Point', coordinates: point } : name ? known.get(name)?.it.geometry ?? decoyItems.get(name)?.geometry : null;
   map.getSource('peek').setData(collection(geometry ? [feature(geometry, {})] : []));
 }

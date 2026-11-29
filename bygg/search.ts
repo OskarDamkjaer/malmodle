@@ -1,11 +1,13 @@
 import { SET_SIZE } from '/daily.mts';
 import { el } from '/dom.mts';
-import { everything, fold, labelOf } from '/bygg/atlas.js';
-import { cancelSwap, pick } from '/bygg/edit.js';
-import { peek } from '/bygg/layers.js';
-import { make } from '/bygg/make.js';
-import { SEARCH_KINDS, TIER_RANK } from '/bygg/names.js';
-import { b, usedAt } from '/bygg/state.js';
+import { everything, fold, labelOf } from '/bygg/atlas.ts';
+import { cancelSwap, pick } from '/bygg/edit.ts';
+import { peek } from '/bygg/layers.ts';
+import { make } from '/bygg/make.ts';
+import { SEARCH_KINDS, TIER_RANK } from '/bygg/names.ts';
+import { b, usedAt } from '/bygg/state.ts';
+import type { Found } from '../types/builder.ts';
+import type { Item } from '../types/game.ts';
 
 function renderRest() {
   const full = b.slots.length >= SET_SIZE;
@@ -16,11 +18,11 @@ function renderRest() {
     make('button', { type: 'button', className: 'slot', tabIndex: -1, onclick: () => el('search').focus() }, make('span', { className: 'n' }, String(from + k))))));
 }
 
-function results() {
-  const query = fold(el('search').value.trim());
+function results(): Found[] {
+  const query = fold(el<HTMLInputElement>('search').value.trim());
   if (!query && b.searchKind === 'all') return [];
   const fits = everything.filter(({ it }) => (b.searchKind === 'all' || it.kind === b.searchKind) && (!query || fold(it.name).includes(query)));
-  const starts = (it) => (query && fold(it.name).startsWith(query) ? 0 : 1);
+  const starts = (it: Item) => (query && fold(it.name).startsWith(query) ? 0 : 1);
   fits.sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || starts(a.it) - starts(b.it) || a.it.name.localeCompare(b.it.name, 'sv'));
   return fits.slice(0, 80).map(({ it, tier }) => {
     const at = it.pool ? it.point : null;
@@ -30,7 +32,7 @@ function results() {
   });
 }
 
-export function renderSearch() {
+export function renderSearch(): void {
   b.found = results();
   if (b.active >= b.found.length || b.found[b.active]?.disabled) b.active = b.found.findIndex((r) => !r.disabled);
   el('searchkinds').replaceChildren(...SEARCH_KINDS.map(([kind, text]) => make('button', {
@@ -39,7 +41,7 @@ export function renderSearch() {
   }, text)));
   el('results').replaceChildren(...b.found.map((r, i) => make('li', {
     role: 'option', id: `result-${i}`, 'aria-selected': String(i === b.active), 'aria-disabled': r.disabled ? 'true' : null,
-    onmousedown: (e) => { e.preventDefault(); if (!r.disabled) pick(r.it.name, r.at); },
+    onmousedown: (e: MouseEvent) => { e.preventDefault(); if (!r.disabled) pick(r.it.name, r.at); },
     onmouseenter: () => { peek(r.it.name, r.at); if (!r.disabled) { b.active = i; markActive(); } },
   }, make('span', {}, r.it.name, r.tier === 'core' ? null : make('span', { className: 'tag' }, 'inte i spelet än')), make('span', { className: 'what' }, [labelOf(r.it), r.why].filter(Boolean).join(' · ')))));
   el('search').setAttribute('aria-expanded', String(b.found.length > 0));
@@ -55,7 +57,7 @@ function markActive() {
   el('results').children[b.active]?.scrollIntoView({ block: 'nearest' });
 }
 
-function step(direction) {
+function step(direction: number) {
   if (!b.found.length) return;
   let i = b.active;
   for (let n = 0; n < b.found.length; n++) {
@@ -67,7 +69,7 @@ function step(direction) {
   peek(b.found[i]?.it.name, b.found[i]?.at);
 }
 
-export const search = el('search');
+export const search = el<HTMLInputElement>('search');
 search.addEventListener('input', () => { b.active = -1; renderSearch(); peek(b.found[b.active]?.it.name); });
 search.addEventListener('focus', renderSearch);
 search.addEventListener('blur', () => peek(null));

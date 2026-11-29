@@ -109,8 +109,8 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
 - [x] The chart on the comparison card is split into its drawing, its
       reading by hover and keyboard, and its states, in `app/chart.mts`.
 - [x] The day builder is split the same way, around one object that holds
-      the day being built (`bygg/state.js`), and its colours are named in
-      `bygg/names.js`. It stays JavaScript: see "Ideas for a later pass".
+      the day being built (`bygg/state.ts`), and its colours are named in
+      `bygg/names.ts`. Its shapes are in `types/builder.ts`.
 
 Checkpoint: a release by hand, watched on a phone and a desktop.
 
@@ -156,12 +156,8 @@ For the owner. Each is in a doc and rests on something outside the repo.
 - The Worker's errors read from Cloudflare into Watch (issue 26).
 - The "Open" sections of the plans as issues, so they are tracked in one place.
 - Faster browser tests: the suite takes four minutes, most of it in the browser.
-- `NBSP` in `app/crowd.mts` is a plain space, so "30 %" can break over two
-  lines. Making it a real one changes what a player sees.
 - Types for `geo` and the map pipeline, in a pull request that is meant to
   rebuild the map data.
-- Two streets of one name and road class are told apart by their order in
-  the street index (Kalkbrottsgatan). A refresh of the map data could swap them.
 - The Check builds the map data itself when a pull request changes its
   inputs, so the owner does not have to start the workflow by hand.
 - The streak reads up to `STREAK_MOST` rows a post, which the cost table in
@@ -178,10 +174,19 @@ For the owner. Each is in a doc and rests on something outside the repo.
   and reads fourteen JSON files, so it wants taking apart into functions
   first, and its output is already held byte for byte by the proof. Typing
   them renames every command in the docs and the workflows.
-- Types for the day builder. Its modules import each other in circles, which
-  works because only the first five (`make`, `names`, `atlas`, `state`,
-  `layers`) do work when loaded, and those import in one direction.
-- `make` is written three times: in `app/dom.mts`, `bygg/make.js` and
-  `dev/review.js`. The last two are the same and take other arguments than
-  the first.
+- The day builder's modules import each other in circles, which works
+  because only the first five (`make`, `names`, `atlas`, `state`, `layers`)
+  do work when loaded, and those import in one direction.
+- `make` is written three times: in `app/dom.mts`, `bygg/make.ts` and
+  `dev/review.js`. The last two take properties and children where the first
+  takes a class and a text, and differ from each other: the builder's also
+  takes listeners and attributes and flattens lists of children, the review
+  page's assigns the properties as they are.
 - The builder's map colours repeat four of the game's (`app/palette.mts`).
+- In the day builder's search, Enter picks the highlighted hit by its name
+  alone, where a click also passes where it is (`bygg/search.ts`). Of two
+  places from the long list with one name, Enter may take the other.
+- Typing in the builder's search never shows the first hit on the map: the
+  handler resets the highlighted row before it asks for it.
+- A place without a category would get one named "undefined" in the
+  builder's filters (`bygg/atlas.ts`). The build may already rule it out.

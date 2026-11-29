@@ -1,20 +1,24 @@
 import { VIEW_KEY, writeJson } from '/storage.mts';
 import { el } from '/dom.mts';
-import { CATS, catOrder, things } from '/bygg/atlas.js';
-import { renderSelection } from '/bygg/day.js';
-import { ATLAS, DAY_LAYERS, TOP_LAYERS, baseLabels, map, on, visible } from '/bygg/layers.js';
-import { make } from '/bygg/make.js';
-import { COLOR, INK, KINDS, POOL_COLOR, TIERS, TIER_TIPS } from '/bygg/names.js';
-import { b } from '/bygg/state.js';
+import { CATS, catOrder, things } from '/bygg/atlas.ts';
+import { renderSelection } from '/bygg/day.ts';
+import { ATLAS, DAY_LAYERS, TOP_LAYERS, baseLabels, map, on, visible } from '/bygg/layers.ts';
+import { make } from '/bygg/make.ts';
+import { COLOR, INK, KINDS, POOL_COLOR, TIERS, TIER_TIPS } from '/bygg/names.ts';
+import { b } from '/bygg/state.ts';
+import type { View } from '../types/builder.ts';
 
-function counted(group, key) {
-  const fits = (t) => (group === 'tiers' ? t.tier === key : b.view.tiers[t.tier])
+type Group = 'tiers' | 'kinds' | 'cats';
+type Swatch = { className?: string, color?: string };
+
+function counted(group: Group, key: string): number {
+  const fits = (t: (typeof things)[number]) => (group === 'tiers' ? t.tier === key : b.view.tiers[t.tier])
     && (group === 'kinds' ? t.kind === key : b.view.kinds[t.kind])
-    && (group === 'cats' ? t.cat === key : t.kind !== 'landmark' || b.view.cats[t.cat]);
+    && (group === 'cats' ? t.cat === key : t.kind !== 'landmark' || b.view.cats[t.cat!]);
   return things.filter(fits).length;
 }
 
-export function applyView() {
+export function applyView(): void {
   const shown = ['all',
     ['in', ['get', 'tier'], ['literal', on(b.view.tiers)]],
     ['in', ['get', 'kind'], ['literal', on(b.view.kinds)]],
@@ -33,27 +37,27 @@ export function applyView() {
   writeJson(VIEW_KEY, b.view);
 }
 
-export function fade() {
+export function fade(): void {
   const f = b.selected >= 0 && !b.previewing ? 0.45 : 1;
   for (const layer of ATLAS) {
     for (const [prop, value] of layer.fade) map.setPaintProperty(layer.id, prop, typeof value === 'number' ? value * f : ['*', f, value]);
   }
 }
 
-function setView(change) {
+function setView(change: (v: View) => void) {
   change(b.view);
   applyView();
   renderSelection();
 }
 
-function chip({ key, text, pressed, onclick, swatch, count, tip }) {
+function chip({ key, text, pressed, onclick, swatch, count, tip }: { key: string, text: string, pressed: boolean, onclick: (e: MouseEvent) => void, swatch?: Swatch, count?: number, tip?: string }) {
   return make('button', { type: 'button', 'data-key': key, 'aria-pressed': String(pressed), 'data-tip': tip, onclick },
     swatch ? make('i', { className: swatch.className ?? '', style: swatch.color ? `--sw: ${swatch.color}` : null }) : null,
     text,
     count != null ? make('span', { className: 'count' }, String(count)) : null);
 }
 
-function toggle(group, key, alone) {
+function toggle(group: Group, key: string, alone: boolean) {
   setView((v) => {
     if (alone) for (const k of Object.keys(v[group])) v[group][k] = k === key;
     else v[group][key] = !v[group][key];
@@ -61,8 +65,8 @@ function toggle(group, key, alone) {
 }
 
 function renderFilters() {
-  const focused = document.activeElement?.closest?.('#filters') ? document.activeElement.dataset.key : null;
-  const tierSwatch = { core: { color: INK }, out: { className: 'out' }, long: { className: 'dot', color: POOL_COLOR.long } };
+  const focused = document.activeElement?.closest?.('#filters') ? (document.activeElement as HTMLElement).dataset.key : null;
+  const tierSwatch: Record<string, Swatch> = { core: { color: INK }, out: { className: 'out' }, long: { className: 'dot', color: POOL_COLOR.long } };
   const hiddenCats = catOrder.filter((c) => !b.view.cats[c]).length;
   const rows = [
     make('div', { className: 'strip' },
@@ -91,5 +95,5 @@ function renderFilters() {
       }))));
   }
   el('filters').replaceChildren(...rows);
-  if (focused) el('filters').querySelector(`[data-key="${focused}"]`)?.focus();
+  if (focused) el('filters').querySelector<HTMLElement>(`[data-key="${focused}"]`)?.focus();
 }

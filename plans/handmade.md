@@ -4,7 +4,7 @@ How the builder is meant to work, and what is still open. It is for people
 outside the project: they build a day of ten, suggest changes to what the
 game asks about, and send both in. The questions, what a usual day looks
 like and what is sent live in `bygg/handmade.mts`, the page in
-`bygg/builder.js`, and it is served at `/bygg/`, on malmodle.se as on the
+`bygg/builder.ts`, and it is served at `/bygg/`, on malmodle.se as on the
 local server. Nothing the builder does reaches the game until the owner takes
 a day that was sent in, which gives it a date, and releases it.
 
