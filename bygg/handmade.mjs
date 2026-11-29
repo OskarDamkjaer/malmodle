@@ -1,5 +1,5 @@
 import { DECKS, GROUP, MIXES, SET_SIZE, SPLITS, makeQuestion as make } from '/daily.mjs';
-import { several } from '/questions.mjs';
+import { several } from '/questions.mts';
 
 export const TYPE_NAMES = { point: 'Peka ut', identify: 'Vad ligger här?', neighbour: 'Direkt … om', route: 'Från A till B' };
 export const GROUP_NAMES = { area: ['område', 'områden'], street: ['gata', 'gator'], place: ['plats', 'platser'] };

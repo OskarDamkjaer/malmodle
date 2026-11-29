@@ -1,4 +1,4 @@
-import { MAX_SCORE, TYPES } from './questions.mjs';
+import { MAX_SCORE, TYPES } from './questions.mts';
 
 export const SPLITS = [
   { area: 4, street: 2, place: 4, weight: 4 },

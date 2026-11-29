@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync, utimesSync } from 'node:fs';
 import { PALETTE } from '../app/palette.mts';
 import { SAVE_KEY, dailySet, guestDay, laterKey } from '../app/daily.mjs';
-import { TYPES } from '../app/questions.mjs';
+import { TYPES } from '../app/questions.mts';
 import { BUILDER_KEY, unlockedText } from '../app/crowd.mjs';
 import { chromium, clockOn, guess, launch, playThrough, serve, underway } from './browser.mjs';
 

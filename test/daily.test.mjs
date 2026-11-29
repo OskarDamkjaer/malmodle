@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DECKS, GROUP, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, SOON_DAYS, SOON_SHARE, SPACED, SPLITS, dailySet, decoysOn, lasting, setId, dateKey, guestDay, hash, laterKey, plan, practiceSet, random, recall, remember, shareText, carry, arrive, square, upcoming, issue, played } from '../app/daily.mjs';
-import { MAX_SCORE, TYPES } from '../app/questions.mjs';
+import { MAX_SCORE, TYPES } from '../app/questions.mts';
 import { metersBetween } from '../app/geo.mjs';
 import { fixture } from './fixture.mjs';
 

@@ -1,5 +1,5 @@
 import { SET_SIZE } from '../app/daily.mjs';
-import { TYPES } from '../app/questions.mjs';
+import { TYPES } from '../app/questions.mts';
 import { PLAYER, json, playerKey } from './results.mjs';
 
 export const LONGEST = 65536;

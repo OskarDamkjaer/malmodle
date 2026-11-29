@@ -1,4 +1,4 @@
-import { MAX_SCORE } from '../app/questions.mjs';
+import { MAX_SCORE } from '../app/questions.mts';
 import { SET_SIZE } from '../app/daily.mjs';
 import { claimingFor, dayFile, fileUrl, write } from './live.mjs';
 import { daySet } from './sets.mjs';

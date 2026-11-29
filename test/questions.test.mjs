@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_SCORE, NEAR_SCORE, TYPES, answerOf, distanceScore, falloff, formatDistance, nearScore, readMore, tappedOn } from '../app/questions.mjs';
+import { MAX_SCORE, NEAR_SCORE, TYPES, answerOf, distanceScore, falloff, formatDistance, nearScore, readMore, tappedOn } from '../app/questions.mts';
 import { dailySet, laterKey, random } from '../app/daily.mjs';
 import { band } from '../app/daily.mjs';
 import { fixture } from './fixture.mjs';

@@ -1,4 +1,4 @@
-import { MAX_SCORE } from './questions.mjs';
+import { MAX_SCORE } from './questions.mts';
 import { SET_SIZE } from './daily.mjs';
 
 export const MAX_TOTAL = SET_SIZE * MAX_SCORE;

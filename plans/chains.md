@@ -2,7 +2,7 @@
 
 A chain is one place entry with its branches under `branches`, asked as
 "Var ligger en X?" with `asked` giving the phrase ("ett Systembolag"). The
-nearest branch counts. How it is asked is `point` in `app/questions.mjs`; the
+nearest branch counts. How it is asked is `point` in `app/questions.mts`; the
 data shape is in `CONTRIBUTING.md`.
 
 ## Decisions

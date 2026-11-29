@@ -75,7 +75,7 @@ skill in `.claude/skills/` takes the waiting days to a pull request.
   page on malmo.se, or the place's own site, with English Wikipedia where
   there is no Swedish article. A place without a link gets one to Google Maps
   instead, and a street, area or bridge none (`readMore` in
-  `app/questions.mjs`).
+  `app/questions.mts`).
 - `learn/regions.json`: the delområden in each of the ten stadsdelar. The
   build merges them into the outlines a chain is asked within.
 - `places/places.json`: the places the game asks about, each with its

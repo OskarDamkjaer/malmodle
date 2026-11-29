@@ -1,5 +1,5 @@
 import { BAND_COLORS } from '/daily.mjs';
-import { distanceScore } from '/questions.mjs';
+import { distanceScore } from '/questions.mts';
 import { around, bounds, closest } from '/geo.mjs';
 
 export const LEVELS = [75, 50, 25];

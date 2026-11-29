@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { sourceFor } from './strip.mjs';
 
 export const AHEAD = 365;
 const TAPS = [[0, 0], [0.002, 0.001], [0.01, -0.006], [-0.04, 0.02]];
@@ -34,7 +35,7 @@ function day({ dailySet, TYPES }, quiz, key) {
 export const DATA = ['learn/', 'places/', 'landmarks/', 'config/'];
 
 export async function proofOf(root, today) {
-  const load = (file) => import(pathToFileURL(resolve(root, file)).href);
+  const load = (file) => import(pathToFileURL(sourceFor(resolve(root, file))).href);
   const { LAUNCH, dailySet, laterKey } = await load('app/daily.mjs');
   const { TYPES } = await load('app/questions.mjs');
   const quizText = readFileSync(join(root, 'build/data/quiz.json'), 'utf8');

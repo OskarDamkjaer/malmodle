@@ -5,7 +5,7 @@ import { layerFeatures, tiles } from './lib/pmtiles.mjs';
 import { neighbourhood } from './lib/adjacency.mjs';
 import { closest, contains, metersBetween } from '../app/geo.mjs';
 import { SET_SIZE } from '../app/daily.mjs';
-import { TYPES } from '../app/questions.mjs';
+import { TYPES } from '../app/questions.mts';
 
 const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };

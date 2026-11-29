@@ -33,7 +33,7 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
 ## Where things are
 
 - `app/`: the game, loaded by the browser as written, less its types.
-  - `questions.mjs`: the question types (`TYPES`): how each is built, asked, shown and graded.
+  - `questions.mts`: the question types (`TYPES`): how each is built, asked, shown and graded.
   - `daily.mjs`: the day's set from the date, the deal, the saved round and the share text.
   - `geo.mjs`: distances and containment.
   - `tiles.mjs`: the streets read from the map's own tiles.
@@ -41,6 +41,7 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   - `crowd-view.js`: the comparison card on the end screen.
   - `map.js`: layers, labels, framing and the pin. `palette.mts`: the colours of the map.
   - `app.js`: boot, the offline worker's handshake, and the screens. `sw.js`: the offline worker.
+- `types/game.ts`: the shapes everything shares: item, question, result, made day.
 - `bygg/`: the day builder at `/bygg/`. `handmade.mjs` is its pure part.
 - `worker/`: the Cloudflare Worker behind `/api/`. `results.mjs` takes a result,
   `sets.mjs` works out the day's set, `live.mjs` writes the day's numbers,
@@ -54,7 +55,7 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   `plans/cleanup.md` is the plan under way and holds what is left to do.
 - `.claude/skills/review-days`: takes the days players sent in to a pull request.
 
-`questions.mjs`, `daily.mjs`, `crowd.mjs`, `geo.mjs` and `bygg/handmade.mjs` are
+`questions.mts`, `daily.mjs`, `crowd.mjs`, `geo.mjs` and `bygg/handmade.mjs` are
 pure and tested without a browser. To add a question type, add it to `TYPES`
 and give it slots in `plan` in `daily.mjs`.
 
