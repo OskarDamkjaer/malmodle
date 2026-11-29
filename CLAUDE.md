@@ -68,7 +68,7 @@ Each line is held by the test or script named after it.
   every day before it is dealt as if the name were not there. A place changes
   on a date the same way, under `changes`. `scripts/join.mjs`, `test/daily.test.mjs`.
 - A day made by hand, in `learn/days.json`, is played in place of the dealt
-  one, and the days before it stay as dealt. `scripts/handmade.mjs`, `scripts/lib/made.mjs`.
+  one, and the days before it stay as dealt. `scripts/handmade.mjs`, `scripts/lib/made.mts`.
 - A new date is `SOONEST` days ahead or more. `scripts/check-dates.mjs`, in the Check.
 - The Worker takes a result only for the set it works out for that day
   itself, so the page and the Worker have to deal alike. `worker/sets.mts`,
@@ -105,7 +105,7 @@ tools, the shape of a commit's subject, and how long a file or a function may be
 - Types are TypeScript's, in `.mts` and `.ts` files, written so that taking
   them away leaves the JavaScript that runs (`erasableSyntaxOnly`). A typed
   file is imported by its own name and served under `.mjs` or `.js`:
-  `scripts/lib/strip.mjs`, `test/strip.test.mjs`. `test/types.test.mjs` is
+  `scripts/lib/strip.mts`, `test/strip.test.mjs`. `test/types.test.mjs` is
   the type check.
 - No code comments.
 - No version history in docs or code: describe what is, not what was.

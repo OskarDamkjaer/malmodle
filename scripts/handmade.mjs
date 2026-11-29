@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LAUNCH, dailySet, dateKey, lasting, laterKey, settled } from '../app/daily.mts';
 import { metersBetween } from '../app/geo.mjs';
-import { localD1 } from './lib/d1.mjs';
-import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mjs';
-import { PLAYED, pin, pinned } from './lib/played.mjs';
-import { buildQuiz, untouched } from './lib/rebuild.mjs';
+import { localD1 } from './lib/d1.mts';
+import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
+import { PLAYED, pin, pinned } from './lib/played.mts';
+import { buildQuiz, untouched } from './lib/rebuild.mts';
 
-register('./lib/resolve.mjs', import.meta.url);
+register('./lib/resolve.mts', import.meta.url);
 const { WHAT, assemble, pack, variant } = await import('../bygg/handmade.mts');
 
 const PAGE = 'http://127.0.0.1:8080/dev/review.html';

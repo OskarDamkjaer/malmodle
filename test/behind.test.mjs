@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { behind } from '../scripts/lib/live.mjs';
+import { behind } from '../scripts/lib/live.mts';
 import { fixture } from './fixture.mjs';
 
 const TODAY = '2027-03-01';

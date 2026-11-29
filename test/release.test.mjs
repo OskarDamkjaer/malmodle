@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LAUNCH, laterKey } from '../app/daily.mts';
-import { dateProblems, newDates } from '../scripts/lib/dates.mjs';
-import { coreWritten, move, pendingWritten, pick, placesWritten, undescribed } from '../scripts/lib/join.mjs';
-import { SOONEST } from '../scripts/lib/made.mjs';
-import { pin } from '../scripts/lib/played.mjs';
+import { dateProblems, newDates } from '../scripts/lib/dates.mts';
+import { coreWritten, move, pendingWritten, pick, placesWritten, undescribed } from '../scripts/lib/join.mts';
+import { SOONEST } from '../scripts/lib/made.mts';
+import { pin } from '../scripts/lib/played.mts';
 import { fixture } from './fixture.mjs';
 
 test('core.json, pending.json and places.json are written back byte for byte', () => {

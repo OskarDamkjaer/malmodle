@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { stampWorker } from '../scripts/lib/stamp.mjs';
+import { stampWorker } from '../scripts/lib/stamp.mts';
 
 const ORIGIN = 'https://malmodle.se';
 const OLD = 'malmo-code-000000000000';

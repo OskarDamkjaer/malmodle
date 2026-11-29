@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dailySet, laterKey } from '../app/daily.mts';
-import { APART, WEEKDAY, fitTogether, problems, schedule, weekdayOf } from '../scripts/lib/made.mjs';
+import { APART, WEEKDAY, fitTogether, problems, schedule, weekdayOf } from '../scripts/lib/made.mts';
 
 const QUIZ = 'build/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;

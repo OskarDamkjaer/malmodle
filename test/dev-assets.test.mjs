@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { PIPELINE, PROSE, devAssetsTag, read, sources } from '../scripts/lib/dev-assets.mjs';
+import { PIPELINE, PROSE, devAssetsTag, read, sources } from '../scripts/lib/dev-assets.mts';
 
 test('the map data release covers every step of the workflow that builds it', () => {
   const workflow = readFileSync('.github/workflows/map-data.yml', 'utf8');
@@ -47,7 +47,7 @@ test('an unquoted path in a pipeline script counts as an input', () => {
   for (const file of ['scripts/build-districts.mjs', 'scripts/build-streets.mjs', 'scripts/build-shapes.mjs']) writeFileSync(join(dir, file), '');
   writeFileSync(join(dir, 'scripts/build-basemap.sh'), 'STYLE=config/layers.yml\n');
   writeFileSync(join(dir, 'config/layers.yml'), 'x');
-  const script = `import('${join(process.cwd(), 'scripts/lib/dev-assets.mjs')}').then((m) => console.log(JSON.stringify(m.sources())))`;
+  const script = `import('${join(process.cwd(), 'scripts/lib/dev-assets.mts')}').then((m) => console.log(JSON.stringify(m.sources())))`;
   const found = JSON.parse(execFileSync(process.execPath, ['-e', script], { cwd: dir, encoding: 'utf8' }));
   assert.ok(found.includes('config/layers.yml'), found.join(', '));
 });

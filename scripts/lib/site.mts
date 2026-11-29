@@ -1,4 +1,6 @@
-export const MOUNTS = [
+type Mount = { url: string, dir?: string, file?: string };
+
+export const MOUNTS: Mount[] = [
   { url: '/', dir: 'app' },
   { url: '/style.json', file: 'build/style.json' },
   { url: '/data/quiz.json', file: 'build/data/quiz.json' },
@@ -8,7 +10,7 @@ export const MOUNTS = [
   { url: '/bygg/data/longlist.json', file: 'places/longlist.json' },
 ];
 
-export const DEV_MOUNTS = [
+export const DEV_MOUNTS: Mount[] = [
   { url: '/dev/', dir: 'dev' },
   { url: '/dev/data/review.json', file: 'build/review.json' },
 ];
@@ -23,7 +25,7 @@ export const movedPage = `<!doctype html>
 <meta http-equiv="refresh" content="0; url=/">
 `;
 
-export const MIME = {
+export const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',

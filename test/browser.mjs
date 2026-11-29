@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { shiftClock, shiftTo } from '../scripts/lib/clock.mjs';
+import { shiftClock, shiftTo } from '../scripts/lib/clock.mts';
 
 const loaded = await import('playwright-core').catch(() => null);
 

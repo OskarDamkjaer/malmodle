@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { builtName, isTyped, renamed, sourceFor, typedName, untyped } from '../scripts/lib/strip.mjs';
+import { builtName, isTyped, renamed, sourceFor, typedName, untyped } from '../scripts/lib/strip.mts';
 
 const BLANK = /^\s$/;
 const typed = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(isTyped);

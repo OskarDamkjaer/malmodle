@@ -6,7 +6,7 @@ import { DECKS, GROUP, SPLITS, dailySet, lasting, laterKey, plan, random, settle
 import { fixture } from './fixture.mjs';
 import { parseHandmade } from '../worker/handmade.mts';
 
-register('../scripts/lib/resolve.mjs', import.meta.url);
+register('../scripts/lib/resolve.mts', import.meta.url);
 const { LIMITS, TYPES_FOR, another, assemble, flags, pack, proposals, ready, sending, typical, unpack } = await import('../bygg/handmade.mts');
 
 const QUIZ = 'build/data/quiz.json';

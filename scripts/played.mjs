@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dateKey } from '../app/daily.mts';
-import { PLAYED, pin, pinned } from './lib/played.mjs';
+import { PLAYED, pin, pinned } from './lib/played.mts';
 
 const quiz = JSON.parse(readFileSync('build/data/quiz.json', 'utf8'));
 const { days } = JSON.parse(readFileSync(PLAYED, 'utf8'));

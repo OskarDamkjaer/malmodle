@@ -30,7 +30,7 @@ jobs:
       - name: Find the release for these inputs
         id: release
         run: |
-          tag=$(node -e "import('./scripts/lib/dev-assets.mjs').then((m) => console.log(m.devAssetsTag()))")
+          tag=$(node -e "import('./scripts/lib/dev-assets.mts').then((m) => console.log(m.devAssetsTag()))")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"

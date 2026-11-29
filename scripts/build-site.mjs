@@ -1,8 +1,8 @@
 import { cpSync, existsSync, mkdirSync, rmSync, statSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { MOUNTS, MOVED, movedPage } from './lib/site.mjs';
-import { codeHash, mapHash, stampWorker } from './lib/stamp.mjs';
-import { built, builtName, isTyped } from './lib/strip.mjs';
+import { MOUNTS, MOVED, movedPage } from './lib/site.mts';
+import { codeHash, mapHash, stampWorker } from './lib/stamp.mts';
+import { built, builtName, isTyped } from './lib/strip.mts';
 
 const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };

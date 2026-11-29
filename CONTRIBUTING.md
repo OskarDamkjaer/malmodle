@@ -50,7 +50,7 @@ node scripts/handmade.mjs review --db file.db  # the same from serve.mjs's datab
 Reading D1 goes through `wrangler`, so it needs a login to the Cloudflare
 account. Nothing writes to D1: a taken day goes into `learn/days.json` and a
 declined day's number into `learn/declined.json`. What makes a date fit a day
-is in `scripts/handmade.mjs` and `scripts/lib/made.mjs`. The `review-days`
+is in `scripts/handmade.mjs` and `scripts/lib/made.mts`. The `review-days`
 skill in `.claude/skills/` takes the waiting days to a pull request.
 
 ## The data
@@ -112,7 +112,7 @@ else. `plans/release.md` has what it guards against.
 
 After `join.mjs` or `handmade.mjs take`: rebuild the quiz, run the tests,
 open a pull request, and once it is merged start a release (below) at least
-`SOONEST` days before the first date (`scripts/lib/made.mjs`).
+`SOONEST` days before the first date (`scripts/lib/made.mts`).
 
 Three checks hold this together:
 
@@ -141,7 +141,7 @@ node scripts/build-shapes.mjs        # → data/cache/shapes.json, outlines and 
 ```
 
 The release is named after a hash of everything these steps read
-(`scripts/lib/dev-assets.mjs`): the four scripts, the modules they import,
+(`scripts/lib/dev-assets.mts`): the four scripts, the modules they import,
 and `places/places.json`, `learn/bridges.json` and `config/bbox.json`,
 without the fields that hold only text and links. Changing any of them
 rebuilds the map data on the next push to `main`, from a fresh OpenStreetMap
@@ -169,7 +169,7 @@ without a display, so on a machine without one run the tests as
 `HEADED=1 xvfb-run -a node --test 'test/*.test.mjs'`, as the Check does.
 
 The browser tests play one day, `DAY` in `test/browser.mjs`, whatever day it
-is, on a clock shifted to noon that day (`scripts/lib/clock.mjs`). The days
+is, on a clock shifted to noon that day (`scripts/lib/clock.mts`). The days
 to come are played by `test/ahead`, which the Watch runs.
 
 `test/live` checks a deployed site and never finishes a day, so it never
@@ -191,7 +191,7 @@ Nothing is released by a push. A failure after the release means fixing
 forward; nothing is rolled back.
 
 `node scripts/build-site.mjs` builds the same folder locally in `build/site`.
-Addresses the site no longer has, `MOVED` in `scripts/lib/site.mjs`, get a
+Addresses the site no longer has, `MOVED` in `scripts/lib/site.mts`, get a
 page that sends the visitor to the start page. On GitHub Pages there is no
 API: the post is refused, and the end screen leaves the comparison out.
 

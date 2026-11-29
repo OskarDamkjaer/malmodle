@@ -148,7 +148,7 @@ a day that was sent in, which gives it a date, and releases it.
   and the game must ask each question as the builder showed it. What a made
   day asks or shows may also be asked on the days around it: the waits
   between questions hold among the days the game deals, and a made day's
-  choices win over them. `scripts/lib/made.mjs` and `scripts/handmade.mjs` check this for `take`, and
+  choices win over them. `scripts/lib/made.mts` and `scripts/handmade.mjs` check this for `take`, and
   the data tests check the waits over a year around every made day in
   `learn/days.json`.
 - **The link is the day.** The address holds the target, type and seed of

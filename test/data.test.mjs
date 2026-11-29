@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { GROUP, LAUNCH, PRACTICE, PRACTICE_SIZE, SHOWN_GAP, SPACED, dailySet, dateKey, decoysOn, lasting, laterKey, practiceSet, setId } from '../app/daily.mts';
 import { contains, distanceTo } from '../app/geo.mjs';
 import { TYPES } from '../app/questions.mts';
-import { WAIT } from '../scripts/lib/made.mjs';
+import { WAIT } from '../scripts/lib/made.mts';
 
 const QUIZ = 'build/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;

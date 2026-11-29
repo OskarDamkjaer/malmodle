@@ -13,9 +13,9 @@ const MADE = /^(data|build|tools)\//;
 const IMPORT = /from '(\.{1,2}\/[^']+)'/g;
 const PATH = /(?:^|[\s'"`(=:,])(?:\.\/)?([a-z][\w-]*\/[\w./-]+\.\w+)/gm;
 
-export function sources() {
-  const seen = new Set();
-  const visit = (file) => {
+export function sources(): string[] {
+  const seen = new Set<string>();
+  const visit = (file: string) => {
     if (seen.has(file)) return;
     seen.add(file);
     const text = readFileSync(file, 'utf8');
@@ -28,12 +28,12 @@ export function sources() {
 
 export const PROSE = ['description', 'source', 'verified', 'why'];
 
-export function read(file, text = readFileSync(file, 'utf8')) {
+export function read(file: string, text = readFileSync(file, 'utf8')): string {
   if (!file.endsWith('.json')) return text;
   return JSON.stringify(JSON.parse(text), (key, value) => (PROSE.includes(key) ? undefined : value));
 }
 
-export function devAssetsTag() {
+export function devAssetsTag(): string {
   const hash = createHash('sha256');
   for (const file of sources()) hash.update(`${file}\0`).update(read(file)).update('\0');
   return `dev-assets-${hash.digest('hex').slice(0, 12)}`;
