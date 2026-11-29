@@ -1,0 +1,83 @@
+name: Build map data
+
+on:
+  workflow_call:
+    outputs:
+      tag:
+        description: The release the inputs name
+        value: ${{ jobs.build.outputs.tag }}
+      built:
+        description: Whether that release was missing, so that this run built the map data and keeps it as an artifact
+        value: ${{ jobs.build.outputs.built }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      built: ${{ steps.release.outputs.missing }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Find the release for these inputs
+        id: release
+        run: |
+          tag=$(node -e "import('./scripts/lib/dev-assets.mts').then((m) => console.log(m.devAssetsTag()))")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "missing=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
+      - if: steps.release.outputs.missing == 'true'
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install osmium
+        if: steps.release.outputs.missing == 'true'
+        run: sudo apt-get update && sudo apt-get install -y osmium-tool
+
+      - name: Build the map data
+        if: steps.release.outputs.missing == 'true'
+        run: |
+          scripts/build-basemap.sh
+          node scripts/build-districts.mjs
+          node scripts/build-streets.mjs
+          node scripts/build-shapes.mjs
+          node scripts/build-quiz.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pack the map data
+        if: steps.release.outputs.missing == 'true'
+        run: |
+          tar --sort=name --owner=0 --group=0 --numeric-owner -czf dev-assets.tar.gz \
+            build/data/districts.geojson data/cache/malmo.pmtiles data/cache/streets.json \
+            data/cache/shapes.json
+          sha256sum dev-assets.tar.gz | cut -d' ' -f1 > dev-assets.tar.gz.sha256
+
+      - if: steps.release.outputs.missing == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: map-data
+          path: |
+            dev-assets.tar.gz
+            dev-assets.tar.gz.sha256
+          retention-days: 30
+          if-no-files-found: error

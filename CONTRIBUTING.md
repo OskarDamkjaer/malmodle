@@ -89,6 +89,7 @@ skill in `.claude/skills/` takes the waiting days to a pull request.
   ligger här?" (`scripts/lib/quiz/decoys.mts`).
 - `places/parked.json`: art kept for a later picture question. Nothing reads it.
 - `config/bbox.json`: the part of the world the map covers.
+- `config/osm.json`: the clip of OpenStreetMap the map data is built from, by the date of its release and its SHA-256.
 
 `build-quiz.mjs --all` builds every place rather than only the ones in
 `core.json`, for the builder.
@@ -132,11 +133,12 @@ Three checks hold this together:
 
 Needs `osmium` and Java 21. The Map data workflow
 (`.github/workflows/map-data.yml`) runs these on every push to `main`, as
-the first step of the Candidate workflow, and publishes the result as a
-release, which `fetch-dev-assets.mjs` fetches:
+the first step of the Candidate workflow, when the release their inputs name
+is missing, and publishes the result as that release, which
+`fetch-dev-assets.mjs` fetches:
 
 ```
-scripts/build-basemap.sh             # OpenStreetMap → data/cache/malmo.pmtiles
+scripts/build-basemap.sh             # the pinned clip of OpenStreetMap → data/cache/malmo.pmtiles
 node scripts/build-districts.mjs     # → build/data/districts.geojson
 node scripts/build-streets.mjs       # → data/cache/streets.json
 node scripts/build-shapes.mjs        # → data/cache/shapes.json, outlines and street addresses of places and bridges
@@ -144,33 +146,38 @@ node scripts/build-shapes.mjs        # → data/cache/shapes.json, outlines and 
 
 The release is named after a hash of everything these steps read
 (`scripts/lib/dev-assets.mts`): the four scripts, the modules they import,
-and `places/places.json`, `learn/bridges.json` and `config/bbox.json`,
-without the fields that hold only text and links. Changing any of them
-rebuilds the map data on the next push to `main`, from a fresh OpenStreetMap
-extract. Until then the Check of a pull request that changes one fails at the
-fetch: start the Map data workflow by hand on the pull request's branch,
-which publishes the release its inputs name, and run the Check again.
+and `places/places.json`, `learn/bridges.json`, `config/bbox.json` and
+`config/osm.json`, without the fields that hold only text and links.
+Changing any of them names a release that is not there yet. The Check of
+such a pull request builds the map data itself, with the same steps
+(`.github/workflows/build-map-data.yml`), and tests against that build. It
+publishes nothing: the build is kept as the artifact `map-data` of the run,
+and the release is published on the push to `main`.
 
-Every step reads one file, the clip of OpenStreetMap to the bounding box,
-`data/cache/malmo.osm.pbf`. A clip can be kept as a release of its own, named
-`osm-` and the day of its newest edit, so that the map data can be built
-from the same OpenStreetMap twice (`plans/map-data.md`):
+Every step reads OpenStreetMap from one file, the clip to the bounding box,
+`data/cache/malmo.osm.pbf`. The clip is kept as a release of its own, named
+`osm-` and the day of its newest edit. `config/osm.json` names that date and
+the clip's SHA-256, `build-basemap.sh` fetches it with `fetch-clip.mjs`,
+which takes only the bytes with that hash, and nothing is downloaded from
+Geofabrik. So the same inputs build from the same OpenStreetMap, and a
+change to a script moves no shape.
+
+Refreshing OpenStreetMap is a pull request that changes `config/osm.json`:
 
 ```
-node scripts/clip.mjs                   # clip Geofabrik's latest Sweden extract, and write the date and hash that pin it under config/
+node scripts/clip.mjs                   # clip Geofabrik's latest Sweden extract, and write config/osm.json
 node scripts/clip.mjs --day 261121      # or the extract of that day
 node scripts/moved.mjs                  # what the clip builds, against the map data here
 node scripts/clip.mjs --keep --publish  # publish the clip that is there
-node scripts/fetch-clip.mjs             # fetch the pinned clip, and refuse one with another hash
 ```
 
 The Map data workflow does the same when it is started by hand with `clip`
 ticked: it publishes the clip, says in its summary what the clip moves and
-what pins it, and builds no map data.
+the `config/osm.json` to commit, and builds no map data. The pull request
+shows what moved. `scripts/proof.mjs` does not step aside for a new clip, so
+when shapes move the pull request is labelled `changes the game`.
 
-Locally, `build-basemap.sh` downloads a new extract once the one it has is a
-month old. `node scripts/places-collect.mjs --refresh` fetches the long list
-anew.
+`node scripts/places-collect.mjs --refresh` fetches the long list anew.
 
 ## Tests
 
