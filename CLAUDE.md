@@ -146,6 +146,9 @@ day looks like, and what it sends:
 
 ## Conventions
 
+`test/conventions.test.mjs` holds the ones a test can: comments, imports, pinned
+tools, the shape of a commit's subject, and how long a file or a function may be.
+
 - No framework, bundler or runtime dependencies. The browser loads the modules
   as written, and nothing under `app/` or `worker/` imports from `node_modules`.
   `package.json` holds the tools only, pinned exactly: `playwright-core` and
