@@ -88,8 +88,10 @@ Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
       from fresh OpenStreetMap data.
 - [x] The Worker is typed, against the few parts of Cloudflare it uses,
       written out in `types/worker.ts`.
-- [ ] `scripts/lib` is typed, then the scripts that are part of a release.
-- [ ] The Check type-checks, strictly, with no `any` it was not given.
+- [x] `scripts/lib` is typed, with the shapes of the data files in
+      `types/data.ts`. The scripts themselves stay JavaScript for now: see
+      "Ideas for a later pass".
+- [x] The Check type-checks, strictly: `test/types.test.mjs` runs it.
 
 Checkpoint: a release by hand, watched on a phone and a desktop.
 
@@ -167,3 +169,10 @@ For the owner. Each is in a doc and rests on something outside the repo.
   left on an old version until the next visit. Worth finding out which.
 - `stripTypeScriptTypes` is marked experimental in Node 22 and warns when a
   script uses it. `test/strip.test.mjs` holds what it does.
+- Types for the scripts that are run: `build-quiz`, `serve`, `handmade`,
+  `join` and the rest. `build-quiz` is 587 lines at the top level of a file
+  and reads fourteen JSON files, so it wants taking apart into functions
+  first, and its output is already held byte for byte by the proof. Typing
+  them renames every command in the docs and the workflows.
+- A test that the Worker still bundles (`wrangler deploy --dry-run`), so a
+  bad import is found by the Check and not by the deploy.
