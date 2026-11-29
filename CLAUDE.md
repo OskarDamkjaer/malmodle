@@ -55,7 +55,8 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   `sets.mts` works out the day's set, `live.mts` writes the day's numbers,
   `handmade.mts` stores a day sent in, `migrations/` is the schema.
 - `learn/`, `places/`, `landmarks/`, `config/`: the data. `CONTRIBUTING.md` says what each file holds.
-- `scripts/`: the build, the local server and the commands above. `scripts/lib/` is what they share.
+- `scripts/`: the build, the local server and the commands above. `scripts/lib/` is what they share,
+  and `scripts/lib/quiz/` the steps of `build-quiz.mjs`.
 - `dev/`: pages for looking at things, served only by `serve.mjs`:
   `/dev/crowd.html`, `/dev/week.html`, `/dev/frame.html`, `/dev/review.html`.
 - `test/`: `*.test.mjs` is the Check, `live/` checks a deployed site, `ahead/` plays the coming week.

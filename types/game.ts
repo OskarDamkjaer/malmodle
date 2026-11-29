@@ -43,7 +43,7 @@ export type Decoy = { name: string, category: string, point: Position, since?: s
 export type TypeName = 'point' | 'identify' | 'neighbour' | 'route';
 
 export type Slot = { target: string, type: TypeName, seed: number };
-export type MadeDay = { by?: string, title?: string, slots: Slot[] };
+export type MadeDay = { by?: string | null, title?: string, slots: Slot[] };
 export type Made = Record<string, MadeDay>;
 
 

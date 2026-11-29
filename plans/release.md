@@ -27,7 +27,7 @@ and nothing a player notices except new questions.
   `scripts/lib/played.mts`.
 - The decoys of "Vad ligger här?" follow the dates too, so a place joins on
   a date like any name and the days before keep their decoys
-  (`scripts/build-quiz.mjs`).
+  (`scripts/lib/quiz/decoys.mts`).
 - A description or a link can change without rebuilding the map data
   (`scripts/lib/dev-assets.mts`).
 
