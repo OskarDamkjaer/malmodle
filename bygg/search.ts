@@ -70,7 +70,7 @@ function step(direction: number) {
 }
 
 export const search = el<HTMLInputElement>('search');
-search.addEventListener('input', () => { b.active = -1; renderSearch(); peek(b.found[b.active]?.it.name); });
+search.addEventListener('input', () => { b.active = -1; renderSearch(); peek(null); });
 search.addEventListener('focus', renderSearch);
 search.addEventListener('blur', () => peek(null));
 search.addEventListener('keydown', (e) => {
@@ -79,7 +79,7 @@ search.addEventListener('keydown', (e) => {
   else if (e.key === 'Enter') {
     e.preventDefault();
     const choice = b.found[b.active] ?? b.found.find((r) => !r.disabled);
-    if (choice && !choice.disabled) pick(choice.it.name);
+    if (choice && !choice.disabled) pick(choice.it.name, choice.at);
   } else if (e.key === 'Escape') {
     e.preventDefault();
     if (search.value) { search.value = ''; renderSearch(); } else if (b.swapping) cancelSwap(); else search.blur();

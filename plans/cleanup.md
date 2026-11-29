@@ -183,13 +183,8 @@ For the owner. Each is in a doc and rests on something outside the repo.
   takes listeners and attributes and flattens lists of children, the review
   page's assigns the properties as they are.
 - The builder's map colours repeat four of the game's (`app/palette.mts`).
-- In the day builder's search, Enter picks the highlighted hit by its name
-  alone, where a click also passes where it is (`bygg/search.ts`). Of two
-  places from the long list with one name, Enter may take the other.
-- Typing in the builder's search never shows the first hit on the map: the
-  handler resets the highlighted row before it asks for it.
 - A place without a category would get one named "undefined" in the
-  builder's filters (`bygg/atlas.ts`). The build may already rule it out.
+  builder's filters (`bygg/atlas.ts`). Every place in the build has one.
 - The quiz build does not report two entries with one name in
   `places/places.json`, records a `sent` it cannot use in `sentOn` all the
   same, and reports a change to a field outside `CHANGEABLE` but applies it.

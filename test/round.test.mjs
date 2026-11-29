@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SAVE_KEY } from '../app/storage.mts';
+import { DRAFT_KEY, SAVE_KEY } from '../app/storage.mts';
 import { playThrough, serve, site, underway } from './browser.mjs';
 
 const at = site();
@@ -122,6 +122,34 @@ test('a finished day is sent to the Worker once, under the player the game knows
     assert.equal(await button.textContent(), 'Skicka in');
     assert.ok(await button.isEnabled());
     assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test('Enter in the day builder takes the place that is marked, of two with one name', { skip }, async () => {
+  const context = await at.browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  await clock.pin(context);
+  const page = await context.newPage();
+  try {
+    await page.goto(new globalThis.URL('/bygg/', URL).href);
+    await page.waitForFunction(() => window.map?.loaded() && document.querySelector('#filters button'), null, { timeout: 60000 });
+    const twice = await page.evaluate(async () => {
+      const { pool } = await import('/bygg/atlas.ts');
+      const points = Map.groupBy(pool, (p) => p.name);
+      const name = [...points.keys()].find((n) => points.get(n).length === 2 && pool.every((p) => p.name === n || !p.name.toLowerCase().includes(n.toLowerCase())));
+      return { name, points: points.get(name).map((p) => p.point) };
+    });
+    for (let n = 0; n < 2; n++) {
+      await page.fill('#search', twice.name);
+      await page.keyboard.press('Enter');
+      await page.waitForSelector(`#questions li:nth-child(${n + 1})`);
+    }
+    const slots = await page.evaluate(async (key) => {
+      const { unpack } = await import('/bygg/handmade.mts');
+      return unpack(JSON.parse(localStorage.getItem(key)).day).slots;
+    }, DRAFT_KEY);
+    assert.deepEqual(slots.map((s) => [s.target, s.at]), twice.points.map((point) => [twice.name, point]));
   } finally {
     await context.close();
   }
