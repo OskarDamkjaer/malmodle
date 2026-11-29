@@ -9,8 +9,8 @@ import { built, sourceFor } from './lib/strip.mjs';
 import { localD1 } from './lib/d1.mjs';
 import { localR2 } from './lib/r2.mjs';
 import { dailySet, dateKey, random, setId } from '../app/daily.mts';
-import worker from '../worker/index.mjs';
-import { catchUp } from '../worker/live.mjs';
+import worker from '../worker/index.mts';
+import { catchUp } from '../worker/live.mts';
 
 const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };

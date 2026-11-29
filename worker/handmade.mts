@@ -1,6 +1,7 @@
 import { SET_SIZE } from '../app/daily.mts';
 import { TYPES } from '../app/questions.mts';
-import { PLAYER, json, playerKey } from './results.mjs';
+import { PLAYER, json, playerKey } from './results.mts';
+import type { Env } from '../types/worker.ts';
 
 export const LONGEST = 65536;
 export const LIMITS = { target: 200, note: 500, name: 80, title: 60, remark: 1500, notes: 100 };
@@ -13,24 +14,24 @@ const DAY = 86400000;
 const UNSEEN = /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/;
 const UNSEEN_BUT_LINES = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/;
 
-const isName = (value) => typeof value === 'string' && value.length > 0 && value.length <= LIMITS.target && !UNSEEN.test(value);
-const isAt = (at) => at === undefined || (Array.isArray(at) && at.length === 2 && at.every(Number.isFinite));
-const said = (value, max, unseen = UNSEEN_BUT_LINES) => (typeof value === 'string' && value.length <= max && !unseen.test(value) ? value.trim() : null);
+const isName = (value: unknown): boolean => typeof value === 'string' && value.length > 0 && value.length <= LIMITS.target && !UNSEEN.test(value);
+const isAt = (at: unknown): boolean => at === undefined || (Array.isArray(at) && at.length === 2 && at.every(Number.isFinite));
+const said = (value: unknown, max: number, unseen = UNSEEN_BUT_LINES): string | null => (typeof value === 'string' && value.length <= max && !unseen.test(value) ? value.trim() : null);
 
-function parseSlot(raw) {
+function parseSlot(raw: any) {
   const { target, type, seed, at } = raw ?? {};
   if (!isName(target) || typeof type !== 'string' || !Object.hasOwn(TYPES, type) || !Number.isSafeInteger(seed) || !isAt(at)) return null;
   return { target, type, seed, ...(at && { at }) };
 }
 
-function parseNote(raw) {
+function parseNote(raw: any) {
   const { target, what, at } = raw ?? {};
   const text = said(raw?.text, LIMITS.note);
   if (!isName(target) || !NOTES.includes(what) || text === null || !isAt(at)) return null;
   return { target, what, text, ...(at && { at }) };
 }
 
-export function parseHandmade(raw) {
+export function parseHandmade(raw: any) {
   const { player, slots, notes } = raw ?? {};
   const name = said(raw?.name ?? '', LIMITS.name, UNSEEN);
   const title = said(raw?.title ?? '', LIMITS.title, UNSEEN);
@@ -42,12 +43,12 @@ export function parseHandmade(raw) {
   return { player, ...day, name, title, remark };
 }
 
-export async function postHandmade(request, env, now = Date.now()) {
+export async function postHandmade(request: Request, env: Env, now = Date.now()): Promise<Response> {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   if (Number(request.headers.get('content-length')) > LONGEST) return json({ error: 'size' }, 413);
   const text = await request.text();
   if (new TextEncoder().encode(text).length > LONGEST) return json({ error: 'size' }, 413);
-  let raw;
+  let raw: unknown;
   try { raw = JSON.parse(text); } catch { return json({ error: 'json' }, 400); }
   const day = parseHandmade(raw);
   if (!day) return json({ error: 'invalid' }, 400);

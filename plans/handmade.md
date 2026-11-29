@@ -20,7 +20,7 @@ a day that was sent in, which gives it a date, and releases it.
   the day that happens, in a highlight under the score and the comparison
   that says why, and is gone the next day until it is earned again. The
   streak comes back with each posted result, counted back a day at a time by
-  key until the first day not played, `STREAK_MOST` days at most (`worker/results.mjs`). Anyone with the address can still use the page.
+  key until the first day not played, `STREAK_MOST` days at most (`worker/results.mts`). Anyone with the address can still use the page.
   It loads the game's own modules, the site's `quiz.json` and its own copy of
   everything in the data. The offline worker leaves it to the network, and
   its files are left out of the name of the game's code cache, so a change to

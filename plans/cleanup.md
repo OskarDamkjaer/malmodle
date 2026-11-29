@@ -86,7 +86,8 @@ Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
       build the map data stay as they are, with their types written beside
       them: they name the map data's release, so changing them rebuilds it
       from fresh OpenStreetMap data.
-- [ ] The Worker is typed.
+- [x] The Worker is typed, against the few parts of Cloudflare it uses,
+      written out in `types/worker.ts`.
 - [ ] `scripts/lib` is typed, then the scripts that are part of a release.
 - [ ] The Check type-checks, strictly, with no `any` it was not given.
 

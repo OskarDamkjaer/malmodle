@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ALL_DAY, LIMITS, LONGEST, PER_DAY, parseHandmade, postHandmade } from '../worker/handmade.mjs';
-import { playerKey } from '../worker/results.mjs';
+import { ALL_DAY, LIMITS, LONGEST, PER_DAY, parseHandmade, postHandmade } from '../worker/handmade.mts';
+import { playerKey } from '../worker/results.mts';
 import { localD1 } from '../scripts/lib/d1.mjs';
 import { dailySet, setId } from '../app/daily.mts';
-import worker from '../worker/index.mjs';
+import worker from '../worker/index.mts';
 import { fixture } from './fixture.mjs';
 
 const NOW = Date.parse('2026-11-21T12:00:00Z');

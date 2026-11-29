@@ -43,9 +43,9 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   - `app.js`: boot, the offline worker's handshake, and the screens. `sw.js`: the offline worker.
 - `types/game.ts`: the shapes everything shares: item, question, result, made day.
 - `bygg/`: the day builder at `/bygg/`. `handmade.mts` is its pure part.
-- `worker/`: the Cloudflare Worker behind `/api/`. `results.mjs` takes a result,
-  `sets.mjs` works out the day's set, `live.mjs` writes the day's numbers,
-  `handmade.mjs` stores a day sent in, `migrations/` is the schema.
+- `worker/`: the Cloudflare Worker behind `/api/`. `results.mts` takes a result,
+  `sets.mts` works out the day's set, `live.mts` writes the day's numbers,
+  `handmade.mts` stores a day sent in, `migrations/` is the schema.
 - `learn/`, `places/`, `landmarks/`, `config/`: the data. `CONTRIBUTING.md` says what each file holds.
 - `scripts/`: the build, the local server and the commands above. `scripts/lib/` is what they share.
 - `dev/`: pages for looking at things, served only by `serve.mjs`:
@@ -71,7 +71,7 @@ Each line is held by the test or script named after it.
   one, and the days before it stay as dealt. `scripts/handmade.mjs`, `scripts/lib/made.mjs`.
 - A new date is `SOONEST` days ahead or more. `scripts/check-dates.mjs`, in the Check.
 - The Worker takes a result only for the set it works out for that day
-  itself, so the page and the Worker have to deal alike. `worker/sets.mjs`,
+  itself, so the page and the Worker have to deal alike. `worker/sets.mts`,
   `test/results.test.mjs`.
 - A pull request that leaves the data alone builds the game `main` builds.
   `scripts/proof.mjs`, in the Check.

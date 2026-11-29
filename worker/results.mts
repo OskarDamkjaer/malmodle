@@ -1,22 +1,23 @@
 import { MAX_SCORE } from '../app/questions.mts';
 import { SET_SIZE } from '../app/daily.mts';
-import { claimingFor, dayFile, fileUrl, write } from './live.mjs';
-import { daySet } from './sets.mjs';
+import { claimingFor, dayFile, fileUrl, write } from './live.mts';
+import { daySet } from './sets.mts';
+import type { Context, Env } from '../types/worker.ts';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const PLAYER = /^[0-9a-f]{32}$/;
 const SET = /^[0-9a-f]{1,8}$/;
 const STREAK_MOST = 1000;
 
-const isScore = (n) => Number.isInteger(n) && n >= 0 && n <= MAX_SCORE;
+const isScore = (n: number): boolean => Number.isInteger(n) && n >= 0 && n <= MAX_SCORE;
 
-function nearToday(day, now) {
+function nearToday(day: string, now: number): boolean {
   const t = Date.parse(`${day}T00:00:00Z`);
   const today = Date.parse(`${new Date(now).toISOString().slice(0, 10)}T00:00:00Z`);
   return Number.isFinite(t) && Math.abs(t - today) <= 86400000;
 }
 
-export function parseResult(raw, now = Date.now()) {
+export function parseResult(raw: any, now = Date.now()): { day: string, set: string, player: string, scores: number[] } | null {
   const { day, set, player, scores } = raw ?? {};
   if (typeof day !== 'string' || !DAY.test(day) || !nearToday(day, now)) return null;
   if (typeof set !== 'string' || !SET.test(set)) return null;
@@ -25,21 +26,21 @@ export function parseResult(raw, now = Date.now()) {
   return { day, set, player, scores };
 }
 
-export async function playerKey(secret) {
+export async function playerKey(secret: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export const json = (body, status = 200) => new Response(JSON.stringify(body), {
+export const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), {
   status,
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
 });
 
-export async function postResult(request, env, ctx, now = Date.now()) {
+export async function postResult(request: Request, env: Env, ctx?: Context, now = Date.now()): Promise<Response> {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   const text = await request.text();
   if (text.length > 2048) return json({ error: 'size' }, 413);
-  let raw;
+  let raw: unknown;
   try { raw = JSON.parse(text); } catch { return json({ error: 'json' }, 400); }
   const result = parseResult(raw, now);
   if (!result) return json({ error: 'invalid' }, 400);
@@ -64,7 +65,7 @@ export async function postResult(request, env, ctx, now = Date.now()) {
   const set = mine.set_id;
   const { streak } = replies[2].results[0];
   const claimed = env.LIVE && replies[3].results.length > 0;
-  const [row] = replies.at(-1).results;
+  const [row] = replies.at(-1)!.results;
   const day = dayFile(result.day, set, row);
   if (claimed) {
     const writing = write(env, day, now);

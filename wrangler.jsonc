@@ -1,6 +1,6 @@
 {
   "name": "malmodle",
-  "main": "worker/index.mjs",
+  "main": "worker/index.mts",
   "compatibility_date": "2026-09-01",
   "assets": {
     "directory": "build/site",
