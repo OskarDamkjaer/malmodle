@@ -1,9 +1,9 @@
 {
   "name": "malmodle",
   "private": true,
-  "description": "Tools for working on the site. The site itself loads app/ as written and needs none of this.",
+  "description": "Tools for working on the site. The site itself loads app/ as written, less its types, and needs none of this.",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "test": "node --test 'test/*.test.mjs'",
@@ -12,7 +12,9 @@
     "quiz": "node scripts/build-quiz.mjs"
   },
   "devDependencies": {
+    "@types/node": "22.20.7",
     "playwright-core": "1.64.0",
+    "typescript": "7.0.2",
     "wrangler": "4.151.1"
   }
 }

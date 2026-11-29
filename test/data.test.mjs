@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { GROUP, LAUNCH, PRACTICE, PRACTICE_SIZE, SHOWN_GAP, SPACED, dailySet, dateKey, decoysOn, lasting, laterKey, practiceSet, setId } from '../app/daily.mjs';
+import { GROUP, LAUNCH, PRACTICE, PRACTICE_SIZE, SHOWN_GAP, SPACED, dailySet, dateKey, decoysOn, lasting, laterKey, practiceSet, setId } from '../app/daily.mts';
 import { contains, distanceTo } from '../app/geo.mjs';
-import { TYPES } from '../app/questions.mjs';
+import { TYPES } from '../app/questions.mts';
 import { WAIT } from '../scripts/lib/made.mjs';
 
 const QUIZ = 'build/data/quiz.json';

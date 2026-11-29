@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DECKS, dateKey, laterKey, targetsOn } from '../app/daily.mjs';
+import { DECKS, dateKey, laterKey, targetsOn } from '../app/daily.mts';
 import { coreWritten, move, pendingWritten, pick, placesWritten, undescribed } from './lib/join.mjs';
 import { LEAD, SOONEST } from './lib/made.mjs';
 import { PLAYED, pin, pinned } from './lib/played.mjs';

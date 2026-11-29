@@ -1,10 +1,10 @@
 import { Map, addProtocol } from '/vendor/maplibre-gl.mjs';
-import { BAND_COLORS, SET_SIZE, lasting, settled } from '/daily.mjs';
-import { MAX_SCORE, TYPES, answerOf, formatDistance, several } from '/questions.mjs';
+import { BAND_COLORS, SET_SIZE, lasting, settled } from '/daily.mts';
+import { MAX_SCORE, TYPES, answerOf, formatDistance, several } from '/questions.mts';
 import { around, bounds, metersBetween, union } from '/geo.mjs';
 import { applyPalette, clear, setupLayers, show, showTap } from '/map.js';
 import { LEVELS, reach } from '/bygg/falloff.js';
-import { GROUP_NAMES, LIMITS, TYPE_NAMES, WHAT, another, assemble, flags, pack, proposals, ready, sending, typical, unpack } from '/bygg/handmade.mjs';
+import { GROUP_NAMES, LIMITS, TYPE_NAMES, WHAT, another, assemble, flags, pack, proposals, ready, sending, typical, unpack } from '/bygg/handmade.mts';
 
 const el = (id) => document.getElementById(id);
 

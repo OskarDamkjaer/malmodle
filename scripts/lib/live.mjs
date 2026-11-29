@@ -1,4 +1,4 @@
-import { dailySet, laterKey, setId } from '../../app/daily.mjs';
+import { dailySet, laterKey, setId } from '../../app/daily.mts';
 
 export const AHEAD = 60;
 

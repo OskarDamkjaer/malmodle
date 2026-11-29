@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { dateKey } from '../app/daily.mjs';
+import { dateKey } from '../app/daily.mts';
 import { DATA, differs, proofOf } from './lib/proof.mjs';
 
 const args = process.argv.slice(2);

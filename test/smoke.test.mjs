@@ -1,10 +1,10 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync, utimesSync } from 'node:fs';
-import { PALETTE } from '../app/palette.mjs';
-import { SAVE_KEY, dailySet, guestDay, laterKey } from '../app/daily.mjs';
-import { TYPES } from '../app/questions.mjs';
-import { BUILDER_KEY, unlockedText } from '../app/crowd.mjs';
+import { PALETTE } from '../app/palette.mts';
+import { SAVE_KEY, dailySet, guestDay, laterKey } from '../app/daily.mts';
+import { TYPES } from '../app/questions.mts';
+import { BUILDER_KEY, unlockedText } from '../app/crowd.mts';
 import { chromium, clockOn, guess, launch, playThrough, serve, underway } from './browser.mjs';
 
 const NEEDED = ['build/style.json', 'build/data/quiz.json', 'build/data/quiz-all.json', 'data/cache/malmo.pmtiles', 'app/vendor/maplibre-gl.mjs', 'app/glyphs', 'app/sprite'];
@@ -302,7 +302,7 @@ async function until(check, what, ms = 60000) {
 }
 
 test('a new version is taken before the first answer, and waits after one', { skip }, async () => {
-  const touched = 'app/palette.mjs';
+  const touched = 'app/palette.mts';
   const { atime, mtime } = statSync(touched);
   const release = () => utimesSync(touched, atime, new Date());
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -492,7 +492,7 @@ test('a finished day is sent to the Worker once, under the player the game knows
     await page.goto(new globalThis.URL('/bygg/', URL).href);
     await page.waitForFunction(() => window.map?.loaded(), null, { timeout: 60000 });
     const code = await page.evaluate(async () => {
-      const { pack } = await import('/bygg/handmade.mjs');
+      const { pack } = await import('/bygg/handmade.mts');
       const { items } = await (await fetch('/data/quiz.json')).json();
       return pack({ slots: items.filter((it) => it.kind === 'area').slice(0, 10).map((it) => ({ target: it.name, type: 'point', seed: 1 })) });
     });

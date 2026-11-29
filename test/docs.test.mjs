@@ -9,7 +9,7 @@ const read = (file) => readFileSync(file, 'utf8');
 const names = new Set(tracked.map((f) => f.split('/').pop()));
 const BUILT = /^(build|data)\//;
 const BUILT_NAMES = new Set(['quiz.json', 'quiz-all.json']);
-const FILE = /^[\w.\-/]+\.(mjs|js|json|jsonc|md|sh|html|css|yml|sql)$/;
+const FILE = /^[\w.\-/]+\.(mjs|mts|js|ts|json|jsonc|md|sh|html|css|yml|sql)$/;
 
 const words = (doc) => [...read(doc).matchAll(/`([^`\n]+)`/g)]
   .flatMap(([, span]) => span.split(/\s+/))

@@ -6,9 +6,10 @@ the site is hosted. How a thing works is in the code it names, and
 
 ## Running it locally
 
-Needs Node 22 or later and the `gh` CLI. `npm install` fetches the tools:
-`playwright-core` for the browser tests and `wrangler` for the Worker. The
-site itself needs neither.
+Needs Node 22.18 or later and the `gh` CLI. `npm install` fetches the tools:
+`playwright-core` for the browser tests, `wrangler` for the Worker and
+`typescript` for the type check. The site itself needs none of them: Node
+takes the types away when it serves or builds the site.
 
 ```
 node scripts/prepare.mjs             # fetch and build what the site and the tests need
@@ -31,7 +32,7 @@ game at a phone's, a tablet's or a desktop's size) and `/dev/review.html`
 ## The day builder
 
 `/bygg/` is the day builder, also at malmodle.se/bygg. The end screen links to
-it on a day a player earns it (`UNLOCK` in `app/crowd.mjs`). A finished day
+it on a day a player earns it (`UNLOCK` in `app/crowd.mts`). A finished day
 is sent to the Worker, which stores it in the `handmade` table under the same
 player key as that browser's results. The builder stays out of the offline
 worker and out of the name of the game's code cache, so changing it never
@@ -74,7 +75,7 @@ skill in `.claude/skills/` takes the waiting days to a pull request.
   page on malmo.se, or the place's own site, with English Wikipedia where
   there is no Swedish article. A place without a link gets one to Google Maps
   instead, and a street, area or bridge none (`readMore` in
-  `app/questions.mjs`).
+  `app/questions.mts`).
 - `learn/regions.json`: the delområden in each of the ten stadsdelar. The
   build merges them into the outlines a chain is asked within.
 - `places/places.json`: the places the game asks about, each with its

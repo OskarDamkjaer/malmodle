@@ -1,6 +1,6 @@
-import { dailySet, dateKey, random } from '/daily.mjs';
-import { NEAR_SCORE, TYPES } from '/questions.mjs';
-import { summarize, tally } from '/crowd.mjs';
+import { dailySet, dateKey, random } from '/daily.mts';
+import { NEAR_SCORE, TYPES } from '/questions.mts';
+import { summarize, tally } from '/crowd.mts';
 import { crowdCard } from '/crowd-view.js';
 import { rounds, sum } from '/dev/fake.mjs';
 

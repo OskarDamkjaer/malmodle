@@ -1,4 +1,4 @@
-import { dailySet, laterKey } from '../../app/daily.mjs';
+import { dailySet, laterKey } from '../../app/daily.mts';
 
 export const WAIT = { area: 7, street: 14, place: 14 };
 export const LEAD = 7;

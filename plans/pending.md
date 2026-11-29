@@ -71,7 +71,7 @@ touching the days before its date:
   här?" and brings its own. The build works the decoys out again on each date
   a place joins or changes, and a decoy that comes or leaves on one carries
   it as `since` or `until`, so every day before keeps the decoys it had
-  (`scripts/build-quiz.mjs`, `decoysOn` in `app/daily.mjs`).
+  (`scripts/build-quiz.mjs`, `decoysOn` in `app/daily.mts`).
 - **Apart from a live place.** U3 names Teknikens och sjöfartens hus, Caroli
   kyrka names Kv. Caroli and Grand Italian names Malmö Live, and none of the
   three has an `apart`. A place named by another joins its group on the day

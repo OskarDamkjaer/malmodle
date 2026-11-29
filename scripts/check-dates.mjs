@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { dateKey } from '../app/daily.mjs';
+import { dateKey } from '../app/daily.mts';
 import { DATED, dateProblems, label } from './lib/dates.mjs';
 import { PLAYED } from './lib/played.mjs';
 

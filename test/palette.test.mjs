@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { PALETTE, paintFor } from '../app/palette.mjs';
+import { PALETTE, paintFor } from '../app/palette.mts';
 
 const STYLE = 'build/style.json';
 test('every coloured basemap layer is recoloured by the palette', { skip: existsSync(STYLE) ? false : `${STYLE} is missing` }, () => {

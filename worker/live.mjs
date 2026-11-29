@@ -1,4 +1,4 @@
-import { FEWEST_TO_RANK } from '../app/crowd.mjs';
+import { FEWEST_TO_RANK } from '../app/crowd.mts';
 
 const WRITE_GAP = 15000;
 export const CACHE = 'public, max-age=15';

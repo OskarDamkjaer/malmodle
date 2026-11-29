@@ -1,7 +1,7 @@
 # The day's comparison
 
 How the end screen's comparison card is meant to work, and why. The rules live
-in `app/crowd.mjs`, the card in `app/crowd-view.js`, and
+in `app/crowd.mts`, the card in `app/crowd-view.js`, and
 `/dev/crowd.html` on the local server shows it for many made-up crowds.
 
 ## Decisions

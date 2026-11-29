@@ -1,4 +1,18 @@
-import { MAX_SCORE, TYPES } from './questions.mjs';
+import { MAX_SCORE, TYPES } from './questions.mts';
+import type { Built, Decoy, Item, Kind, Made, MadeDay, Own, Question, Result, Rng, Slot, TypeName } from '../types/game.ts';
+
+type Group = 'area' | 'street' | 'place';
+type DeckName = 'area' | 'street' | 'food' | 'place';
+type Planned = { group: Group, deck: DeckName, type: TypeName };
+type Tally = Record<DeckName, number>;
+type Deck = { size: number, at: (n: number) => Item };
+type Dealt = { slots: Planned[] | null, targets: (Item | null)[] };
+type Era = { decks: Record<DeckName, Deck>, cursor: (key: string) => Tally, deal: (key: string) => { slots: Planned[], targets: Item[] } };
+type Mix = { point: [number, number], identify: [number, number], special: [number, number], type: TypeName };
+type Band = 'green' | 'yellow' | 'orange' | 'red';
+type Answer = { score: number, distance?: number, choice?: string };
+type Named = { target: { name: string } };
+type Round = { key: string, set: Question[], results: { q: Question, result: Result }[] };
 
 export const SPLITS = [
   { area: 4, street: 2, place: 4, weight: 4 },
@@ -16,11 +30,11 @@ const EPOCH = '2026-01-01';
 export const LAUNCH = '2026-10-10';
 export const SPACED = '2026-10-21';
 
-export const GROUP = { area: 'area', street: 'street', landmark: 'place', bridge: 'place' };
+export const GROUP: Record<Kind, Group> = { area: 'area', street: 'street', landmark: 'place', bridge: 'place' };
 
-const food = (it) => it.kind === 'landmark' && it.category === 'krog' && !it.apart;
+const food = (it: Item): boolean => it.kind === 'landmark' && it.category === 'krog' && !it.apart;
 
-export const DECKS = {
+export const DECKS: Record<DeckName, (it: Item) => boolean> = {
   area: (it) => it.kind === 'area',
   street: (it) => it.kind === 'street',
   food,
@@ -32,17 +46,17 @@ const APART_GAP = 6;
 const SPACING = 0.75;
 export const SHOWN_GAP = 3;
 
-export const MIXES = {
+export const MIXES: Record<'area' | 'street', Mix> = {
   area: { point: [1, 3], identify: [1, 2], special: [0, 1], type: 'neighbour' },
   street: { point: [1, 3], identify: [0, 2], special: [0, 1], type: 'route' },
 };
 
-export function dateKey(date = new Date()) {
-  const pad = (n) => String(n).padStart(2, '0');
+export function dateKey(date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export function hash(text) {
+export function hash(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
@@ -51,7 +65,7 @@ export function hash(text) {
   return h >>> 0;
 }
 
-export function random(seed) {
+export function random(seed: number): Rng {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -62,7 +76,7 @@ export function random(seed) {
   };
 }
 
-function shuffle(list, rng) {
+function shuffle<T>(list: T[], rng: Rng): T[] {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -71,7 +85,7 @@ function shuffle(list, rng) {
   return out;
 }
 
-function weighted(list, rng) {
+function weighted<T extends { weight?: number }>(list: T[], rng: Rng): T {
   let roll = rng() * list.reduce((sum, x) => sum + (x.weight ?? 1), 0);
   for (const x of list) {
     roll -= x.weight ?? 1;
@@ -80,13 +94,13 @@ function weighted(list, rng) {
   return list[0];
 }
 
-function mixFor(group, n, rng) {
+function mixFor(group: Group, n: number, rng: Rng): TypeName[] {
   if (group === 'place') {
     const identify = n >= 5 && rng() < 0.5 ? 2 : 1;
     return [...Array(n - identify).fill('point'), ...Array(identify).fill('identify')];
   }
   const m = MIXES[group];
-  const options = [];
+  const options: { p: number, i: number, sp: number }[] = [];
   for (let p = m.point[0]; p <= m.point[1]; p++) {
     for (let i = m.identify[0]; i <= m.identify[1]; i++) {
       const sp = n - p - i;
@@ -97,10 +111,10 @@ function mixFor(group, n, rng) {
   return [...Array(p).fill('point'), ...Array(i).fill('identify'), ...Array(sp).fill(m.type)];
 }
 
-export function plan(rng) {
+export function plan(rng: Rng): Planned[] {
   const split = weighted(SPLITS, rng);
-  const slots = [];
-  for (const group of ['area', 'street', 'place']) {
+  const slots: Planned[] = [];
+  for (const group of ['area', 'street', 'place'] as const) {
     for (const type of shuffle(mixFor(group, split[group], rng), rng)) {
       const deck = group === 'place' ? (rng() < FOOD_SHARE ? 'food' : 'place') : group;
       slots.push({ group, deck, type });
@@ -111,22 +125,22 @@ export function plan(rng) {
   return [lead, ...shuffle(slots, rng)];
 }
 
-const dayRandom = (key) => random(hash(`malmo:plan:${key}`));
+const dayRandom = (key: string): Rng => random(hash(`malmo:plan:${key}`));
 
-const utc = (key) => { const [y, m, d] = key.split('-').map(Number); return Date.UTC(y, m - 1, d); };
-const dayCount = (from, to) => Math.max(0, Math.round((utc(to) - utc(from)) / 86400000));
+const utc = (key: string): number => { const [y, m, d] = key.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const dayCount = (from: string, to: string): number => Math.max(0, Math.round((utc(to) - utc(from)) / 86400000));
 
-function daysBetween(from, to) {
-  const out = [];
+function daysBetween(from: string, to: string): string[] {
+  const out: string[] = [];
   for (let t = utc(from); t < utc(to); t += 86400000) out.push(new Date(t).toISOString().slice(0, 10));
   return out;
 }
 
-export const issue = (key) => dayCount(LAUNCH, key) + 1;
+export const issue = (key: string): number => dayCount(LAUNCH, key) + 1;
 
-const tally = [Object.fromEntries(Object.keys(DECKS).map((d) => [d, 0]))];
+const tally: Tally[] = [Object.fromEntries(Object.keys(DECKS).map((d) => [d, 0])) as Tally];
 
-export function dealt(key) {
+export function dealt(key: string): Tally {
   const at = dayCount(EPOCH, key);
   while (tally.length <= at) {
     const count = { ...tally[tally.length - 1] };
@@ -136,32 +150,32 @@ export function dealt(key) {
   return { ...tally[at] };
 }
 
-function deck(items, name) {
+function deck(items: Item[], name: DeckName): Deck {
   const cards = items.filter(DECKS[name]).sort((a, b) => (a.name < b.name ? -1 : 1));
-  const rounds = new Map();
-  const round = (r) => {
+  const rounds = new Map<number, Item[]>();
+  const round = (r: number): Item[] => {
     if (!rounds.has(r)) {
       const order = shuffle(cards, random(hash(`malmo:deck:${name}:${r}`)));
       for (let i = 0; i < order.length; i++) {
-        const clash = (it) => order.slice(Math.max(0, i - APART_GAP + 1), i).some((o) => o.apart && o.apart === it.apart);
+        const clash = (it: Item) => order.slice(Math.max(0, i - APART_GAP + 1), i).some((o) => o.apart && o.apart === it.apart);
         if (!order[i].apart || !clash(order[i])) continue;
         const j = order.findIndex((it, k) => k > i && (!it.apart || !clash(it)));
         if (j > 0) [order[i], order[j]] = [order[j], order[i]];
       }
       rounds.set(r, order);
     }
-    return rounds.get(r);
+    return rounds.get(r)!;
   };
   return { size: cards.length, at: (n) => round(Math.floor(n / cards.length))[n % cards.length] };
 }
 
-function drawn(items, key, decks) {
+function drawn(items: Item[], key: string, decks: Record<DeckName, Deck>): { slots: Planned[], targets: (Item | null)[] } {
   const slots = plan(dayRandom(key));
   const next = dealt(key);
-  const taken = new Set();
-  const apartTaken = new Set();
-  const fits = (it) => it && !taken.has(it.name) && !(it.apart && apartTaken.has(it.apart));
-  const draw = (name) => {
+  const taken = new Set<string>();
+  const apartTaken = new Set<string>();
+  const fits = (it: Item) => it && !taken.has(it.name) && !(it.apart && apartTaken.has(it.apart));
+  const draw = (name: DeckName): Item | null => {
     const d = decks[name].size ? decks[name] : decks.place;
     const from = d === decks[name] ? name : 'place';
     for (let tries = 0; tries < d.size * 2; tries++) {
@@ -178,31 +192,31 @@ function drawn(items, key, decks) {
   return { slots, targets };
 }
 
-function spacedRound(before, rng) {
+function spacedRound(before: Item[], rng: Rng): Item[] {
   const n = before.length;
   const wait = Math.ceil(n * SPACING);
   const left = before.map((card, p) => ({ card, ready: Math.max(0, p - (n - wait)) }));
-  const groups = new Map();
+  const groups = new Map<string, number>();
   for (const { card } of left) if (card.apart) groups.set(card.apart, (groups.get(card.apart) ?? 0) + 1);
-  const out = [];
+  const out: Item[] = [];
   for (let q = 0; q < n; q++) {
     const tail = out.length >= APART_GAP - 1 ? out.slice(1 - APART_GAP) : [...before.slice(before.length - (APART_GAP - 1 - out.length)), ...out];
     const lately = new Set(tail.map((o) => o.apart).filter(Boolean));
     const fits = left.filter((x) => !lately.has(x.card.apart));
     const ready = fits.filter((x) => x.ready <= q);
-    const due = fits.filter((x) => x.card.apart && (groups.get(x.card.apart) - 1) * APART_GAP >= n - q - 1);
+    const due = fits.filter((x) => x.card.apart && (groups.get(x.card.apart)! - 1) * APART_GAP >= n - q - 1);
     const pool = due.length ? due : ready.length ? ready : fits.length ? [fits.reduce((a, b) => (b.ready < a.ready ? b : a))] : left;
     const pick = pool[Math.floor(rng() * pool.length)];
     out.push(pick.card);
     left.splice(left.indexOf(pick), 1);
-    if (pick.card.apart) groups.set(pick.card.apart, groups.get(pick.card.apart) - 1);
+    if (pick.card.apart) groups.set(pick.card.apart, groups.get(pick.card.apart)! - 1);
   }
   return out;
 }
 
-function spacedDeck(cards, name, before) {
-  const rounds = [];
-  const round = (r) => {
+function spacedDeck(cards: Item[], name: string, before: Item[]): Deck {
+  const rounds: Item[][] = [];
+  const round = (r: number): Item[] => {
     while (rounds.length <= r) {
       const prev = rounds.length ? rounds[rounds.length - 1] : before;
       rounds.push(spacedRound(prev, random(hash(`malmo:spaced:${name}:${rounds.length}`))));
@@ -212,9 +226,9 @@ function spacedDeck(cards, name, before) {
   return { size: cards.length, at: (n) => round(Math.floor(n / cards.length))[n % cards.length] };
 }
 
-export const inPlay = (items, key) => items.filter((it) => !it.since || it.since <= key);
+export const inPlay = (items: Item[], key: string): Item[] => items.filter((it) => !it.since || it.since <= key);
 
-function asOf(it, key) {
+function asOf(it: Item, key: string): Item {
   if (!it.changes) return it;
   const change = it.changes.findLast((c) => c.on <= key);
   const { changes, ...base } = it;
@@ -223,21 +237,21 @@ function asOf(it, key) {
   return { ...base, ...fields };
 }
 
-export const onDay = (items, key) => items.map((it) => asOf(it, key));
+export const onDay = (items: Item[], key: string): Item[] => items.map((it) => asOf(it, key));
 
-export function grouped(items) {
+export function grouped(items: Item[]): Item[] {
   const groups = new Set(items.map((it) => it.apart).filter(Boolean));
   return items.map((it) => (!it.apart && groups.has(it.name) ? { ...it, apart: it.name } : it));
 }
 
-export const decoysOn = (decoys, key) => decoys.filter((d) => (!d.since || d.since <= key) && (!d.until || key < d.until));
+export const decoysOn = (decoys: Decoy[], key: string): Decoy[] => decoys.filter((d) => (!d.since || d.since <= key) && (!d.until || key < d.until));
 
-export const lasting = (decoys) => decoys.filter((d) => !d.until);
+export const lasting = (decoys: Decoy[]): Decoy[] => decoys.filter((d) => !d.until);
 
-export const settled = (items) => grouped(items.map((it) => asOf(it, it.changes?.at(-1).on)));
+export const settled = (items: Item[]): Item[] => grouped(items.map((it) => asOf(it, it.changes?.at(-1)!.on!)));
 
-function spread(old, fresh) {
-  const out = [];
+function spread<T>(old: T[], fresh: T[]): T[] {
+  const out: T[] = [];
   let f = 0;
   for (let i = 0; i < old.length + fresh.length; i++) {
     const due = Math.round(((i + 1) * fresh.length) / (old.length + fresh.length));
@@ -246,26 +260,26 @@ function spread(old, fresh) {
   return out;
 }
 
-const NONE = Object.freeze({});
+const NONE: Made = Object.freeze({});
 
-export const makeQuestion = (type, seed, target, items, decoys, avoid) => TYPES[type].build({ target, items, rng: random(seed), avoid, decoys, own: () => random(seed) });
+export const makeQuestion = (type: TypeName, seed: number, target: Item, items: Item[], decoys: Decoy[], avoid: Set<string>): Built | null => TYPES[type].build({ target, items, rng: random(seed), avoid, decoys, own: () => random(seed) });
 
-function madeSet(key, slots, items, decoys) {
+function madeSet(key: string, slots: Slot[], items: Item[], decoys: Decoy[]): Question[] {
   const byName = new Map(items.map((it) => [it.name, it]));
   const avoid = new Set(slots.map((s) => s.target));
   const set = slots.filter((s) => byName.has(s.target)).map(({ target, type, seed }) => {
-    const it = byName.get(target);
+    const it = byName.get(target)!;
     const q = makeQuestion(type, seed, it, items, decoys, avoid);
-    const built = q ? { type, ...q } : { type: 'point', ...TYPES.point.build({ target: it, own: () => random(seed) }) };
+    const built: Question = q ? { type, ...q } : { type: 'point', ...TYPES.point.build({ target: it, own: () => random(seed) }) };
     for (const shown of [built.from, built.to]) if (shown) avoid.add(shown.name);
     return built;
   });
   const most = Math.max(0, ...set.map((q) => q.options?.length ?? 0));
   const places = shuffle([...Array(most).keys()], random(hash(key)));
-  const taken = new Set();
+  const taken = new Set<number>();
   for (const q of set) {
     if (!q.options) continue;
-    const fits = places.filter((p) => p < q.options.length);
+    const fits = places.filter((p) => p < q.options!.length);
     const at = fits.find((p) => !taken.has(p)) ?? fits[0];
     taken.add(at);
     const rest = shuffle(q.options.filter((name) => name !== q.target.name), random(hash(`${key}:${q.target.name}`)));
@@ -274,15 +288,15 @@ function madeSet(key, slots, items, decoys) {
   return set;
 }
 
-function dealer(items, made) {
-  const madeOn = (key) => (key > SPACED && made[key]) || null;
+function dealer(items: Item[], made: Made) {
+  const madeOn = (key: string): MadeDay | null => (key > SPACED && made[key]) || null;
   const afterMade = Object.keys(made).filter(madeOn).map((d) => laterKey(d, 1));
-  const starts = [...new Set([SPACED, ...items.map((it) => it.since).filter((d) => d && d > SPACED), ...afterMade])].sort();
-  const eraOf = (key) => (key < SPACED ? '' : starts.findLast((s) => s <= key));
+  const starts = [...new Set([SPACED, ...items.map((it) => it.since).filter((d) => d && d > SPACED), ...afterMade])].sort() as string[];
+  const eraOf = (key: string): string => (key < SPACED ? '' : starts.findLast((s) => s <= key)!);
   const turns = [...new Set(items.flatMap((it) => (it.changes ?? []).map((c) => c.on)))].sort();
-  const turnOf = (key) => turns.findLast((t) => t <= key) ?? '';
-  const pools = new Map();
-  const version = (key) => {
+  const turnOf = (key: string): string => turns.findLast((t) => t <= key) ?? '';
+  const pools = new Map<string, { list: Item[], byName: Map<string, Item> }>();
+  const version = (key: string) => {
     const era = eraOf(key);
     const turn = turnOf(key);
     const id = `${era}|${turn}`;
@@ -290,36 +304,36 @@ function dealer(items, made) {
       const list = grouped(onDay(era ? inPlay(items, era) : items.filter((it) => !it.since), turn));
       pools.set(id, { list, byName: new Map(list.map((it) => [it.name, it])) });
     }
-    return pools.get(id);
+    return pools.get(id)!;
   };
-  const pool = (key) => version(key).list;
-  const days = new Map();
-  const shuffled = Object.fromEntries(Object.keys(DECKS).map((d) => [d, deck(pool(''), d)]));
-  const on = (key) => {
+  const pool = (key: string): Item[] => version(key).list;
+  const days = new Map<string, Dealt>();
+  const shuffled = Object.fromEntries((Object.keys(DECKS) as DeckName[]).map((d) => [d, deck(pool(''), d)])) as Record<DeckName, Deck>;
+  const on = (key: string): Dealt => {
     if (!days.has(key)) {
       const now = version(key).byName;
       if (madeOn(key)) {
-        days.set(key, { slots: null, targets: madeOn(key).slots.map((s) => now.get(s.target) ?? null) });
-        return days.get(key);
+        days.set(key, { slots: null, targets: madeOn(key)!.slots.map((s) => now.get(s.target) ?? null) });
+        return days.get(key)!;
       }
       const { slots, targets } = key < SPACED ? drawn(pool(key), key, shuffled) : spaced(key);
       days.set(key, { slots, targets: targets.map((it) => it && (now.get(it.name) ?? it)) });
     }
-    return days.get(key);
+    return days.get(key)!;
   };
-  const eras = new Map();
-  const era = (start) => {
-    if (eras.has(start)) return eras.get(start);
-    const last = new Map();
+  const eras = new Map<string, Era>();
+  const era = (start: string): Era => {
+    if (eras.has(start)) return eras.get(start)!;
+    const last = new Map<string, string>();
     for (const day of daysBetween(LAUNCH, start)) {
-      const shown = day >= laterKey(start, -SHOWN_GAP) ? dailySet(items, day, [], made) : on(day).targets.filter(Boolean).map((target) => ({ target }));
+      const shown: Built[] = day >= laterKey(start, -SHOWN_GAP) ? dailySet(items, day, [], made) : (on(day).targets.filter(Boolean) as Item[]).map((target) => ({ target }));
       for (const q of shown) for (const it of [q.target, q.from, q.to]) if (it) last.set(it.name, day);
     }
-    const asked = (it) => last.get(it.name) ?? '';
+    const asked = (it: Item) => last.get(it.name) ?? '';
     const prev = start === SPACED ? null : era(starts[starts.indexOf(start) - 1]);
-    const decks = {};
-    const carried = {};
-    for (const name of Object.keys(DECKS)) {
+    const decks = {} as Record<DeckName, Deck>;
+    const carried = {} as Tally;
+    for (const name of Object.keys(DECKS) as DeckName[]) {
       const cards = pool(start).filter(DECKS[name]).sort((a, b) => (a.name < b.name ? -1 : 1));
       const fresh = prev ? cards.filter((it) => it.since === start) : [];
       if (prev && !fresh.length && !madeOn(laterKey(start, -1))) {
@@ -331,9 +345,9 @@ function dealer(items, made) {
       decks[name] = spacedDeck(cards, prev ? `${name}:${start}` : name, spread(old, fresh));
       carried[name] = 0;
     }
-    const deckOf = (name) => (decks[name].size ? name : 'place');
+    const deckOf = (name: DeckName): DeckName => (decks[name].size ? name : 'place');
     const counts = [carried];
-    const cursor = (key) => {
+    const cursor = (key: string): Tally => {
       const at = dayCount(start, key);
       while (counts.length <= at) {
         const next = { ...counts[counts.length - 1] };
@@ -342,7 +356,7 @@ function dealer(items, made) {
       }
       return { ...counts[at] };
     };
-    const deal = (key) => {
+    const deal = (key: string) => {
       const slots = plan(dayRandom(key));
       const next = cursor(key);
       const targets = slots.map((slot) => {
@@ -355,33 +369,33 @@ function dealer(items, made) {
     eras.set(start, it);
     return it;
   };
-  function spaced(key) {
+  function spaced(key: string) {
     return era(eraOf(key)).deal(key);
   }
-  const ahead = (from, key) => (eraOf(from) === eraOf(key) && !madeOn(key) ? on(key) : era(eraOf(from)).deal(key)).targets.filter(Boolean);
+  const ahead = (from: string, key: string) => (eraOf(from) === eraOf(key) && !madeOn(key) ? on(key) : era(eraOf(from)).deal(key)).targets.filter(Boolean) as Item[];
   return { on, pool, ahead, madeOn };
 }
 
-const dealers = new WeakMap();
+const dealers = new WeakMap<Item[], WeakMap<Made, ReturnType<typeof dealer>>>();
 
-function dealerFor(items, made = NONE) {
+function dealerFor(items: Item[], made = NONE) {
   if (!dealers.has(items)) dealers.set(items, new WeakMap());
-  const byMade = dealers.get(items);
+  const byMade = dealers.get(items)!;
   if (!byMade.has(made)) byMade.set(made, dealer(items, made));
-  return byMade.get(made);
+  return byMade.get(made)!;
 }
 
-const names = (targets) => new Set(targets.filter(Boolean).map((it) => it.name));
+const names = (targets: (Item | null)[]) => new Set(targets.filter(Boolean).map((it) => it!.name));
 
-export function targetsOn(items, key, made = NONE) {
-  return dealerFor(items, made).on(key).targets.filter(Boolean);
+export function targetsOn(items: Item[], key: string, made = NONE): Item[] {
+  return dealerFor(items, made).on(key).targets.filter(Boolean) as Item[];
 }
 
-export function dailySet(items, key, decoys = [], made = NONE) {
+export function dailySet(items: Item[], key: string, decoys: Decoy[] = [], made = NONE): Question[] {
   const { on, pool, ahead, madeOn } = dealerFor(items, made);
   const { slots, targets } = on(key);
   const today = decoysOn(decoys, key);
-  if (madeOn(key)) return madeSet(key, madeOn(key).slots, pool(key), today);
+  if (madeOn(key)) return madeSet(key, madeOn(key)!.slots, pool(key), today);
   const avoid = names(targets);
   if (key >= SPACED) {
     for (let n = 1; n <= SHOWN_GAP; n++) {
@@ -389,31 +403,31 @@ export function dailySet(items, key, decoys = [], made = NONE) {
       for (const it of targetsOn(items, laterKey(key, -n), made)) avoid.add(it.name);
     }
   }
-  const own = (name) => random(hash(`malmo:${key}:${name}`));
-  return assemble(slots, [...targets], pool(key), random(hash(`malmo:${key}`)), avoid, today, own);
+  const own = (name: string) => random(hash(`malmo:${key}:${name}`));
+  return assemble(slots!, [...targets], pool(key), random(hash(`malmo:${key}`)), avoid, today, own);
 }
 
-function assemble(slots, targets, items, rng, avoid, decoys, own) {
-  const questions = [];
+function assemble(slots: { group: Group, type: TypeName }[], targets: (Item | null)[], items: Item[], rng: Rng, avoid: Set<string>, decoys: Decoy[], own: Own): Question[] {
+  const questions: Question[] = [];
   slots.forEach((slot, i) => {
     if (!targets[i]) return;
-    let q = TYPES[slot.type].build({ target: targets[i], items, rng, avoid, decoys, own });
+    let q: Built | null = TYPES[slot.type].build({ target: targets[i], items, rng, avoid, decoys, own });
     for (let j = i + 1; !q && j < slots.length; j++) {
       if (slots[j].group !== slot.group || !targets[j]) continue;
-      q = TYPES[slot.type].build({ target: targets[j], items, rng, avoid, decoys, own });
+      q = TYPES[slot.type].build({ target: targets[j]!, items, rng, avoid, decoys, own });
       if (q) [targets[i], targets[j]] = [targets[j], targets[i]];
     }
     const type = q ? slot.type : 'point';
-    q ??= TYPES.point.build({ target: targets[i], own });
+    q ??= TYPES.point.build({ target: targets[i]!, own });
     for (const shown of [q.from, q.to]) if (shown) avoid.add(shown.name);
     questions.push({ type, ...q });
   });
   return questions;
 }
 
-const among = (...categories) => (it) => it.kind === 'landmark' && categories.includes(it.category);
+const among = (...categories: string[]) => (it: Item): boolean => it.kind === 'landmark' && categories.includes(it.category!);
 
-export const PRACTICE = [
+export const PRACTICE: { id: string, label: string, group: Group, has: (it: Item) => boolean }[] = [
   { id: 'area', label: 'Stadsdelar', group: 'area', has: (it) => it.kind === 'area' },
   { id: 'street', label: 'Gator', group: 'street', has: (it) => it.kind === 'street' },
   { id: 'park', label: 'Parker', group: 'place', has: among('park') },
@@ -429,30 +443,30 @@ export const PRACTICE_SIZE = 10;
 export const SOON_DAYS = 14;
 export const SOON_SHARE = 5;
 
-export function laterKey(key, days) {
+export function laterKey(key: string, days: number): string {
   const [y, m, d] = key.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
 
 const FRIDAY = 5;
 
-export const guestDay = (key) => (new Date(`${key}T00:00Z`).getUTCDay() === FRIDAY ? 'Gästfredag' : 'Gästdag');
+export const guestDay = (key: string): string => (new Date(`${key}T00:00Z`).getUTCDay() === FRIDAY ? 'Gästfredag' : 'Gästdag');
 
-export function upcoming(items, key, days = SOON_DAYS, made = NONE) {
-  const soon = new Map();
+export function upcoming(items: Item[], key: string, days = SOON_DAYS, made = NONE): Map<string, number> {
+  const soon = new Map<string, number>();
   for (let n = days; n >= 1; n--) for (const it of targetsOn(items, laterKey(key, n), made)) soon.set(it.name, n);
   return soon;
 }
 
-export function practiceSet(all, { key, category, seed, decoys = [], made = NONE }) {
+export function practiceSet(all: Item[], { key, category, seed, decoys = [], made = NONE }: { key: string, category: string, seed: number, decoys?: Decoy[], made?: Made }): Question[] {
   const items = dealerFor(all, made).pool(key);
-  const kind = PRACTICE.find((c) => c.id === category);
+  const kind = PRACTICE.find((c) => c.id === category)!;
   const pool = items.filter(kind.has).sort((a, b) => (a.name < b.name ? -1 : 1));
   const soon = upcoming(all, key, SOON_DAYS, made);
   const today = names(targetsOn(all, key, made));
   const rng = random(seed);
   const coming = shuffle(pool.filter((it) => soon.has(it.name)), rng)
-    .sort((a, b) => soon.get(a.name) - soon.get(b.name))
+    .sort((a, b) => soon.get(a.name)! - soon.get(b.name)!)
     .slice(0, SOON_SHARE);
   const later = shuffle(pool.filter((it) => !soon.has(it.name) && !today.has(it.name)), rng);
   const rest = shuffle(pool.filter((it) => !coming.includes(it) && !later.includes(it)), rng);
@@ -460,11 +474,11 @@ export function practiceSet(all, { key, category, seed, decoys = [], made = NONE
   const half = Math.ceil(targets.length / 2);
   const mix = [...mixFor(kind.group, half, rng), ...mixFor(kind.group, targets.length - half, rng)];
   const slots = shuffle(mix, rng).map((type) => ({ group: kind.group, type }));
-  const own = (name) => random(hash(`practice:${seed}:${name}`));
+  const own = (name: string) => random(hash(`practice:${seed}:${name}`));
   return assemble(slots, targets, items, rng, new Set(targets.map((it) => it.name)), decoysOn(decoys, key), own);
 }
 
-export function band(score) {
+export function band(score: number): Band {
   if (score >= MAX_SCORE) return 'green';
   if (score >= 80) return 'yellow';
   if (score >= 40) return 'orange';
@@ -473,13 +487,13 @@ export function band(score) {
 
 export const BAND_COLORS = { green: '#2e9e4f', yellow: '#f2c230', orange: '#f08a24', red: '#db3a2f' };
 
-const SQUARES = { green: '🟩', yellow: '🟨', orange: '🟧', red: '🟥' };
+const SQUARES: Record<Band, string> = { green: '🟩', yellow: '🟨', orange: '🟧', red: '🟥' };
 
-export function square(score) {
+export function square(score: number): string {
   return SQUARES[band(score)];
 }
 
-export function shareText({ key, scores, url }) {
+export function shareText({ key, scores, url }: { key: string, scores: number[], url?: string }): string {
   const total = scores.reduce((sum, s) => sum + s, 0);
   return [
     `Malmödle ${key}`,
@@ -489,7 +503,7 @@ export function shareText({ key, scores, url }) {
   ].filter(Boolean).join('\n');
 }
 
-const VERDICTS = [
+const VERDICTS: [number, string, string][] = [
   [0.9, 'Snyggt!', 'Välkommen tillbaka imorgon.'],
   [0.7, 'Riktigt bra!', 'Ses imorgon.'],
   [0.5, 'Bra jobbat!', 'Ny omgång imorgon.'],
@@ -497,8 +511,8 @@ const VERDICTS = [
   [0, 'Öva en gång till.', 'Försök igen imorgon.'],
 ];
 
-export function verdict(total, max, daily) {
-  const [share, praise, tomorrow] = VERDICTS.find(([least]) => total / max >= least);
+export function verdict(total: number, max: number, daily?: boolean): string {
+  const [share, praise, tomorrow] = VERDICTS.find(([least]) => total / max >= least)!;
   if (!daily) return praise;
   return share ? `${praise} ${tomorrow}` : tomorrow;
 }
@@ -506,14 +520,14 @@ export function verdict(total, max, daily) {
 export const SAVE_KEY = 'malmodle';
 const SAVE_VERSION = 1;
 
-const targetsOf = (set) => set.map((q) => q.target.name);
+const targetsOf = (set: Named[]): string[] => set.map((q) => q.target.name);
 
-export const setId = (set) => hash(targetsOf(set).join('\n')).toString(16);
-const isScore = (n) => Number.isInteger(n) && n >= 0 && n <= MAX_SCORE;
-const isTotal = (n) => Number.isInteger(n) && n >= 0 && n <= SET_SIZE * MAX_SCORE;
-const totalOf = (answers) => answers.reduce((sum, a) => sum + a.score, 0);
+export const setId = (set: Named[]): string => hash(targetsOf(set).join('\n')).toString(16);
+const isScore = (n: number): boolean => Number.isInteger(n) && n >= 0 && n <= MAX_SCORE;
+const isTotal = (n: number): boolean => Number.isInteger(n) && n >= 0 && n <= SET_SIZE * MAX_SCORE;
+const totalOf = (answers: Answer[]): number => answers.reduce((sum, a) => sum + a.score, 0);
 
-function parseAnswer(raw, q) {
+function parseAnswer(raw: any, q: Question): Answer | null {
   if (!isScore(raw?.score)) return null;
   if (TYPES[q.type].input === 'map') {
     return Number.isFinite(raw.distance) && raw.distance >= 0 ? { score: raw.score, distance: raw.distance } : null;
@@ -521,17 +535,17 @@ function parseAnswer(raw, q) {
   return typeof raw.choice === 'string' ? { score: raw.score, choice: raw.choice } : null;
 }
 
-function parseAnswers(raw, set) {
+function parseAnswers(raw: any, set: Question[]): Answer[] | undefined {
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > set.length) return undefined;
   const answers = raw.map((a, i) => parseAnswer(a, set[i]));
-  return answers.every(Boolean) ? answers : undefined;
+  return answers.every(Boolean) ? answers as Answer[] : undefined;
 }
 
-function parseSaved(raw, key, set) {
+function parseSaved(raw: any, key: string, set: Question[]): { done?: Answer[], playing?: Answer[], rounds: number[] } | null {
   if (raw?.version !== SAVE_VERSION || raw.key !== key) return null;
   const targets = targetsOf(set);
   if (!Array.isArray(raw.targets) || raw.targets.length !== targets.length) return null;
-  if (raw.targets.some((t, i) => t !== targets[i])) return null;
+  if (raw.targets.some((t: unknown, i: number) => t !== targets[i])) return null;
   const done = parseAnswers(raw.done, set);
   const playing = parseAnswers(raw.playing, set);
   const finished = done?.length === set.length ? done : undefined;
@@ -539,8 +553,8 @@ function parseSaved(raw, key, set) {
   return finished || playing ? { done: finished, playing, rounds } : null;
 }
 
-export function remember(raw, { key, set, results, finished }) {
-  const answers = results.map(({ q, result }) => parseAnswer(result, q));
+export function remember(raw: any, { key, set, results, finished }: Round & { finished?: boolean }) {
+  const answers = results.map(({ q, result }) => parseAnswer(result, q)) as Answer[];
   const before = parseSaved(raw, key, set);
   const saved = { version: SAVE_VERSION, key, targets: targetsOf(set) };
   if (finished) {
@@ -550,24 +564,24 @@ export function remember(raw, { key, set, results, finished }) {
   return { ...saved, done: before?.done, playing: answers, rounds: before?.rounds ?? [] };
 }
 
-export const played = (raw, key, set) => parseSaved(raw, key, set)?.rounds ?? [];
+export const played = (raw: any, key: string, set: Question[]): number[] => parseSaved(raw, key, set)?.rounds ?? [];
 
-export function recall(raw, key, set) {
+export function recall(raw: any, key: string, set: Question[]) {
   const saved = parseSaved(raw, key, set);
   const answers = saved?.playing ?? saved?.done ?? [];
   return answers.map((result, i) => ({ q: set[i], result }));
 }
 
-const toCode = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const fromCode = (code) => new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+const toCode = (text: string): string => btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromCode = (code: string): string => new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
 
-export function carry({ key, set, results }) {
-  const packed = results.map(({ q, result }) => [result.score, TYPES[q.type].input === 'map' ? Math.round(result.distance) : result.choice]);
+export function carry({ key, set, results }: Round): string {
+  const packed = results.map(({ q, result }) => [result.score, TYPES[q.type].input === 'map' ? Math.round(result.distance!) : result.choice]);
   return toCode(JSON.stringify([key, setId(set), packed]));
 }
 
-export function arrive(raw, code, key, set) {
-  let day, id, packed;
+export function arrive(raw: any, code: string, key: string, set: Question[]) {
+  let day: unknown, id: unknown, packed: unknown;
   try { [day, id, packed] = JSON.parse(fromCode(code)); } catch { return raw; }
   if (day !== key || id !== setId(set) || parseSaved(raw, key, set)?.done || !Array.isArray(packed)) return raw;
   const done = packed.map((a, i) => Array.isArray(a) && set[i] && (TYPES[set[i].type].input === 'map' ? { score: a[0], distance: a[1] } : { score: a[0], choice: a[1] }));

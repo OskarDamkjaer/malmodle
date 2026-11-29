@@ -28,7 +28,7 @@ others finished in the last quarter hour.
   per 15 seconds per data centre.
 - **Your view on the client.** The post answers with your first round and
   streak, the day's numbers and the file's address. `summarize(day, you)` in
-  `app/crowd.mjs` works out your place, share and per-question counts.
+  `app/crowd.mts` works out your place, share and per-question counts.
 - **One post per player and day.** The device keeps the answer to its first
   post under `malmodle-posted`, with how many players it saw. A reload or a
   replay that day reads the file instead of posting, and the chart draws
@@ -47,7 +47,7 @@ others finished in the last quarter hour.
   appends each finish time to `finished` in the `days` row, and the file lists
   them. The client counts the others in the last 15 minutes against its own
   clock. From ten players on the list stops growing and the file says `null`.
-  The ten in the trigger is `FEWEST_TO_RANK` in `app/crowd.mjs`, and a test
+  The ten in the trigger is `FEWEST_TO_RANK` in `app/crowd.mts`, and a test
   keeps the two the same.
 
 ## Polling

@@ -5,9 +5,10 @@ import { resolve, normalize, extname, join } from 'node:path';
 import { DEV_MOUNTS, MIME, MOUNTS, MOVED, movedPage } from './lib/site.mjs';
 import { stampWorker } from './lib/stamp.mjs';
 import { shiftClock } from './lib/clock.mjs';
+import { built, sourceFor } from './lib/strip.mjs';
 import { localD1 } from './lib/d1.mjs';
 import { localR2 } from './lib/r2.mjs';
-import { dailySet, dateKey, random, setId } from '../app/daily.mjs';
+import { dailySet, dateKey, random, setId } from '../app/daily.mts';
 import worker from '../worker/index.mjs';
 import { catchUp } from '../worker/live.mjs';
 
@@ -79,7 +80,7 @@ function toFile(urlPath) {
       const file = resolve(root, m.dir, rel || 'index.html');
       if (!file.startsWith(resolve(root, m.dir))) return null;
       if (existsSync(file) && statSync(file).isDirectory()) return resolve(file, 'index.html');
-      if (existsSync(file)) return file;
+      if (sourceFor(file)) return sourceFor(file);
     }
   }
   return null;
@@ -148,6 +149,13 @@ createServer((req, res) => {
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end(`404 ${url.pathname}\n`);
     console.log(`404 ${url.pathname}`);
+    return;
+  }
+
+  const body = file.includes('vendor') ? null : built(file);
+  if (typeof body === 'string') {
+    res.writeHead(200, { 'content-type': MIME['.js'], 'cache-control': 'no-store', 'content-length': Buffer.byteLength(body) });
+    res.end(req.method === 'HEAD' ? undefined : body);
     return;
   }
 

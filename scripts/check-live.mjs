@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { dateKey, laterKey } from '../app/daily.mjs';
+import { dateKey, laterKey } from '../app/daily.mts';
 import { AHEAD, behind } from './lib/live.mjs';
 import { SOONEST } from './lib/made.mjs';
 

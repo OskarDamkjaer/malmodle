@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { dailySet, laterKey, setId } from '../../app/daily.mjs';
+import { dailySet, laterKey, setId } from '../../app/daily.mts';
 
 export function buildQuiz(out, ...extra) {
   try {

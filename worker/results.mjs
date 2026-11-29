@@ -1,5 +1,5 @@
-import { MAX_SCORE } from '../app/questions.mjs';
-import { SET_SIZE } from '../app/daily.mjs';
+import { MAX_SCORE } from '../app/questions.mts';
+import { SET_SIZE } from '../app/daily.mts';
 import { claimingFor, dayFile, fileUrl, write } from './live.mjs';
 import { daySet } from './sets.mjs';
 

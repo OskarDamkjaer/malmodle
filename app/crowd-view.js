@@ -1,7 +1,7 @@
 import {
   MAX_TOTAL, aside, beatenText, belowText, columns, countBelow, highlight, highlightText,
   pausedText, practiceTip, rankLabel, shown, standing, strongest, strongestText, waiting,
-} from './crowd.mjs';
+} from './crowd.mts';
 
 const W = 300;
 const H = 80;
