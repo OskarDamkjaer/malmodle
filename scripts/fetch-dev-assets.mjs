@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { devAssetsTag } from './lib/dev-assets.mts';
+import { asset, published, repository } from './lib/github.mts';
 
 const TAG = devAssetsTag();
 const FILE = 'dev-assets.tar.gz';
@@ -28,35 +29,9 @@ if (allPresent() && stamp === TAG) {
 
 const tmp = join('/tmp', `dev-assets-${process.pid}.tar.gz`);
 
-function repository() {
-  if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
-  const url = execSync('git remote get-url origin', { encoding: 'utf8' }).trim();
-  const match = url.match(/([^/:]+\/[^/]+?)(?:\.git)?$/);
-  if (!match) throw new Error(`cannot read the repository from ${url}`);
-  return match[1];
-}
-
-function published(repo, tag) {
-  try {
-    execSync(`gh api "repos/${repo}/releases/tags/${tag}" --silent`, { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function newest(repo) {
   return execSync(`gh release list --repo "${repo}" --limit 50 --json tagName --jq '.[].tagName'`, { encoding: 'utf8' })
     .split('\n').find((t) => t.startsWith('dev-assets-'));
-}
-
-function asset(repo, tag, name) {
-  const id = execSync(
-    `gh api "repos/${repo}/releases/tags/${tag}" --jq '.assets[] | select(.name == "${name}") | .id'`,
-    { encoding: 'utf8' },
-  ).trim();
-  if (!id) throw new Error(`${name} is not attached to ${tag}`);
-  return execSync(`gh api -H "Accept: application/octet-stream" "repos/${repo}/releases/assets/${id}"`, { maxBuffer: 1 << 30 });
 }
 
 let expected = '';

@@ -26,6 +26,8 @@ node scripts/join.mjs areas --dry      # what joining the waiting areas a week f
 node scripts/join.mjs areas            # and do it: pending.json to core.json, under a date in since
 node scripts/join.mjs landmarks --dry  # the same for places, whose entries move to places/places.json
 node scripts/check-dates.mjs           # the Check's test that no new date is too close
+node scripts/clip.mjs --day 261121     # clip that day's OpenStreetMap to the bounding box, to publish and pin
+node scripts/moved.mjs                 # what the clip builds, against the map data here
 node scripts/proof.mjs                 # that this build is the game main builds, unless the data differs
 node scripts/check-live.mjs            # that the live site deals the sets this build deals, as the Watch checks
 ```
