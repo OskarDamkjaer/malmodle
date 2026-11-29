@@ -90,8 +90,10 @@ function served(m) {
   return readdirSync(m.dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
 }
 
+let releases = 0;
+
 function stampedWorker() {
-  const code = createHash('sha256');
+  const code = createHash('sha256').update(String(releases));
   const map = createHash('sha256');
   for (const file of [...new Set(mounts.flatMap(served))].sort()) {
     if (file === join('app', 'sw.js')) continue;
@@ -128,6 +130,13 @@ createServer((req, res) => {
       res.writeHead(500);
       res.end();
     });
+    return;
+  }
+
+  if (url.pathname === '/dev/release' && req.method === 'POST') {
+    releases += 1;
+    res.writeHead(204);
+    res.end();
     return;
   }
 

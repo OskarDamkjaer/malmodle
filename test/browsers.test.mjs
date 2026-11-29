@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, statSync, utimesSync } from 'node:fs';
-import { ENGINES, chromium, clockOn, serve, underway } from './browser.mjs';
+import { existsSync } from 'node:fs';
+import { ENGINES, chromium, clockOn, release, serve, underway } from './browser.mjs';
 
 const NEEDED = ['build/style.json', 'build/data/quiz.json', 'data/cache/malmo.pmtiles', 'app/vendor/maplibre-gl.mjs'];
 const missing = NEEDED.filter((p) => !existsSync(p));
@@ -39,8 +39,6 @@ for (const [name, launch] of Object.entries(ENGINES)) {
   const skip = unready || (!browsers[name] && `no ${name} could be launched`);
 
   test(`the day starts in ${name}, on a first visit, on one the offline worker answers, and on one after a release`, { skip, timeout: 300000 }, async () => {
-    const touched = 'app/palette.mts';
-    const { atime, mtime } = statSync(touched);
     const context = await browsers[name].newContext({ viewport: { width: 390, height: 844 } });
     await clock.pin(context);
     const page = await context.newPage();
@@ -59,7 +57,7 @@ for (const [name, launch] of Object.entries(ENGINES)) {
       assert.ok(await soon(page.evaluate(() => Boolean(navigator.serviceWorker.controller)), 'the worker in control'));
       const first = await version();
 
-      utimesSync(touched, atime, new Date());
+      await release(URL);
       await soon(page.reload(), 'the reload after a release');
       replaced = visit;
       const deadline = Date.now() + 60000;
@@ -73,7 +71,6 @@ for (const [name, launch] of Object.entries(ENGINES)) {
       assert.ok(visit > replaced, 'the page the old worker answered was not replaced');
       assert.deepEqual(errors.filter(([at]) => at !== replaced), []);
     } finally {
-      utimesSync(touched, atime, mtime);
       await context.close();
     }
   });
