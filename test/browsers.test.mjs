@@ -39,7 +39,7 @@ for (const [name, launch] of Object.entries(ENGINES)) {
   const skip = unready || (!browsers[name] && `no ${name} could be launched`);
 
   test(`the day starts in ${name}, on a first visit, on one the offline worker answers, and on one after a release`, { skip, timeout: 300000 }, async () => {
-    const touched = 'app/palette.mjs';
+    const touched = 'app/palette.mts';
     const { atime, mtime } = statSync(touched);
     const context = await browsers[name].newContext({ viewport: { width: 390, height: 844 } });
     await clock.pin(context);

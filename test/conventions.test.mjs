@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { sources } from '../scripts/lib/dev-assets.mjs';
 
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
-const code = tracked.filter((f) => /\.(js|mjs)$/.test(f) && !f.startsWith('app/vendor/'));
+const code = tracked.filter((f) => /\.(js|mjs|ts|mts)$/.test(f) && !f.startsWith('app/vendor/'));
 const read = (file) => readFileSync(file, 'utf8');
 
 const SUBJECT = /^[A-ZÅÄÖ][^:]{1,30}: [a-zåäö0-9"'`”]/;
@@ -87,7 +87,7 @@ test('what the browser and the Worker load imports nothing from outside the repo
 });
 
 test('what a module exports is used by another', () => {
-  const texts = new Map(tracked.filter((f) => /\.(js|mjs|html)$/.test(f) && !f.startsWith('app/vendor/')).map((f) => [f, read(f)]));
+  const texts = new Map(tracked.filter((f) => /\.(js|mjs|ts|mts|html)$/.test(f) && !f.startsWith('app/vendor/')).map((f) => [f, read(f)]));
   const found = [];
   const mapInputs = new Set(sources());
   for (const file of code.filter((f) => !f.startsWith('test/') && !mapInputs.has(f))) {

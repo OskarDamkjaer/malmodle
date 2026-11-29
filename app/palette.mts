@@ -1,3 +1,8 @@
+type Colours = typeof PALETTE.map;
+type Key = keyof Colours;
+type Layer = { id: string, type: string, paint?: Record<string, unknown> };
+type Paint = Record<string, string | number>;
+
 export const PALETTE = {
   map: {
     background: '#f4f1ea',
@@ -18,7 +23,7 @@ export const PALETTE = {
   marks: { answer: '#2e9e4f', context: '#111111', hit: '#c8102e', tap: '#111111', outline: '#55524c' },
 };
 
-const GROUPS = [
+const GROUPS: [Key, RegExp, string][] = [
   ['background', /^background$/, 'background-color'],
   ['residential', /^landuse_residential$/, 'fill-color'],
   ['water', /^water$/, 'fill-color'],
@@ -34,8 +39,8 @@ const GROUPS = [
   ['boundary', /^boundary_/, 'line-color'],
 ];
 
-export function paintFor(layer, palette) {
-  const out = {};
+export function paintFor(layer: Layer, palette: Colours): Paint {
+  const out: Paint = {};
   for (const [key, pattern, property] of GROUPS) {
     if (!pattern.test(layer.id) || palette[key] == null) continue;
     if (property === 'line-color' && layer.type !== 'line') continue;

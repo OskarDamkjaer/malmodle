@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "lib": ["esnext", "dom", "dom.iterable", "webworker"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": false,
+    "skipLibCheck": true
+  },
+  "include": ["app/**/*.mts", "app/**/*.ts", "bygg/**/*.mts", "bygg/**/*.ts", "worker/**/*.mts", "scripts/**/*.mts", "test/**/*.mts", "types/**/*.ts"],
+  "exclude": ["app/vendor"]
+}

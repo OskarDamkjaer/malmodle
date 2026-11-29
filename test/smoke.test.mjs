@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync, utimesSync } from 'node:fs';
-import { PALETTE } from '../app/palette.mjs';
+import { PALETTE } from '../app/palette.mts';
 import { SAVE_KEY, dailySet, guestDay, laterKey } from '../app/daily.mjs';
 import { TYPES } from '../app/questions.mjs';
 import { BUILDER_KEY, unlockedText } from '../app/crowd.mjs';
@@ -302,7 +302,7 @@ async function until(check, what, ms = 60000) {
 }
 
 test('a new version is taken before the first answer, and waits after one', { skip }, async () => {
-  const touched = 'app/palette.mjs';
+  const touched = 'app/palette.mts';
   const { atime, mtime } = statSync(touched);
   const release = () => utimesSync(touched, atime, new Date());
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });

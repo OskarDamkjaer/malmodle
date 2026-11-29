@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PALETTE } from '../../app/palette.mjs';
+import { PALETTE } from '../../app/palette.mts';
 import { MOVED } from '../../scripts/lib/site.mjs';
 import { ENGINES, chromium, launch, underway } from '../browser.mjs';
 

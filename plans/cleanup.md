@@ -74,9 +74,10 @@ Checkpoint: a release by hand. Nothing in it reaches a player but the same site.
 
 ### 3. Types
 
-- [ ] `typescript` joins the tools, pinned. `serve.mjs` and `build-site.mjs`
+- [x] `typescript` joins the tools, pinned. `serve.mjs` and `build-site.mjs`
       strip types and change nothing else, and a test holds that the stripped
-      file differs from the source only where a type stood.
+      file differs from the source only where a type stood. `palette` is the
+      first typed module, and a test runs the type check.
 - [ ] The shapes everything shares are written once: item, place, question,
       slot, made day, result, the day's numbers.
 - [ ] The pure modules are typed, one pull request each: `questions`,
@@ -162,3 +163,5 @@ For the owner. Each is in a doc and rests on something outside the repo.
   installed and the old cache is still there a minute later
   (`test/browsers.test.mjs`). Either the test is impatient or Safari can be
   left on an old version until the next visit. Worth finding out which.
+- `stripTypeScriptTypes` is marked experimental in Node 22 and warns when a
+  script uses it. `test/strip.test.mjs` holds what it does.

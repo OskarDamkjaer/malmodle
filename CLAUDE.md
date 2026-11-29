@@ -32,14 +32,14 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
 
 ## Where things are
 
-- `app/`: the game, loaded by the browser as written.
+- `app/`: the game, loaded by the browser as written, less its types.
   - `questions.mjs`: the question types (`TYPES`): how each is built, asked, shown and graded.
   - `daily.mjs`: the day's set from the date, the deal, the saved round and the share text.
   - `geo.mjs`: distances and containment.
   - `tiles.mjs`: the streets read from the map's own tiles.
   - `crowd.mjs`: the day's numbers as the end screen reads them, and what unlocks the builder.
   - `crowd-view.js`: the comparison card on the end screen.
-  - `map.js`: layers, labels, framing and the pin. `palette.mjs`: the colours of the map.
+  - `map.js`: layers, labels, framing and the pin. `palette.mts`: the colours of the map.
   - `app.js`: boot, the offline worker's handshake, and the screens. `sw.js`: the offline worker.
 - `bygg/`: the day builder at `/bygg/`. `handmade.mjs` is its pure part.
 - `worker/`: the Cloudflare Worker behind `/api/`. `results.mjs` takes a result,
@@ -98,9 +98,14 @@ there (`build-basemap.sh`, `build-districts.mjs`, `build-streets.mjs`,
 tools, the shape of a commit's subject, and how long a file or a function may be.
 
 - No framework, bundler or runtime dependencies. The browser loads the modules
-  as written, and nothing under `app/` or `worker/` imports from `node_modules`.
-  `package.json` holds the tools only, pinned exactly: `playwright-core` and
-  `wrangler`. A new one needs a reason the standard library cannot meet.
+  as written, less their types, and nothing under `app/` or `worker/` imports
+  from `node_modules`. `package.json` holds the tools only, pinned exactly:
+  `playwright-core`, `wrangler`, `typescript` and `@types/node`. A new one needs a reason the standard library cannot meet.
+- Types are TypeScript's, in `.mts` and `.ts` files, written so that taking
+  them away leaves the JavaScript that runs (`erasableSyntaxOnly`). A typed
+  file is imported by its own name and served under `.mjs` or `.js`:
+  `scripts/lib/strip.mjs`, `test/strip.test.mjs`. `test/types.test.mjs` is
+  the type check.
 - No code comments.
 - No version history in docs or code: describe what is, not what was.
 - UI text is Swedish.

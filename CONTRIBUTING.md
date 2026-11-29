@@ -6,9 +6,10 @@ the site is hosted. How a thing works is in the code it names, and
 
 ## Running it locally
 
-Needs Node 22 or later and the `gh` CLI. `npm install` fetches the tools:
-`playwright-core` for the browser tests and `wrangler` for the Worker. The
-site itself needs neither.
+Needs Node 22.18 or later and the `gh` CLI. `npm install` fetches the tools:
+`playwright-core` for the browser tests, `wrangler` for the Worker and
+`typescript` for the type check. The site itself needs none of them: Node
+takes the types away when it serves or builds the site.
 
 ```
 node scripts/prepare.mjs             # fetch and build what the site and the tests need

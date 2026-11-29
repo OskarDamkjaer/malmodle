@@ -1,6 +1,6 @@
 import { Marker } from './vendor/maplibre-gl.mjs';
 import { around, bounds, union } from './geo.mjs';
-import { PALETTE, paintFor } from './palette.mjs';
+import { PALETTE, paintFor } from './palette.mts';
 
 let COLOR = {};
 let HALO = '#ffffff';
