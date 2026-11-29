@@ -1,0 +1,52 @@
+import { SET_SIZE } from '/daily.mts';
+import { el } from '/dom.mts';
+import { playerId } from '/storage.mts';
+import { ready, sending } from '/bygg/handmade.mts';
+import { SENT, SENT_SAY } from '/bygg/names.js';
+import { b, save } from '/bygg/state.js';
+
+export const draft = (player) => JSON.stringify(sending({ slots: b.slots, entries: b.entries, notes: b.notes, name: b.credit, title: b.dayTitle, remark: b.remark, player }));
+
+async function send() {
+  if (!ready(b.entries) || b.outcome?.state === 'sending') return;
+  const day = draft();
+  const body = draft(playerId());
+  b.outcome = { draft: day, state: 'sending' };
+  renderSend();
+  let state = 'error';
+  try {
+    const res = await fetch('/api/handmade', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+    state = res.ok ? 'sent' : SENT[res.status] ?? 'error';
+  } catch {}
+  b.outcome = { draft: day, state };
+  save();
+  renderSend();
+}
+
+export function renderSend() {
+  const ok = ready(b.entries);
+  const now = ok && b.outcome?.draft === draft() ? b.outcome.state : null;
+  const broken = b.entries.filter((e) => !e.q).length;
+  const left = SET_SIZE - b.entries.length;
+  const open = el('sendopen');
+  open.disabled = !ok || now === 'sent';
+  open.textContent = now === 'sent' ? 'Inskickad ✓' : ok ? 'Skicka in' : `Skicka in · ${b.entries.length}/${SET_SIZE}`;
+  open.style.setProperty('--done', `${(100 * Math.min(b.entries.length, SET_SIZE)) / SET_SIZE}%`);
+  open.title = ok ? ''
+    : left > 0 ? `${left === 1 ? 'En fråga' : `${left} frågor`} kvar`
+      : left < 0 ? `Dagen ska ha ${SET_SIZE} frågor, inte ${b.entries.length}`
+        : `${broken === 1 ? 'En fråga går' : `${broken} frågor går`} inte att bygga`;
+  el('sendstate').textContent = now ? SENT_SAY[now] : '';
+  el('sendstate').dataset.state = now === 'sent' ? 'ok' : now === 'sending' ? 'wait' : 'error';
+  el('submit').hidden = now === 'sent';
+  el('submit').disabled = !ok || (now !== null && now !== 'error');
+  el('sendclose').textContent = now === 'sent' ? 'Stäng' : 'Avbryt';
+  if (!ok && el('sendbox').open) el('sendbox').close();
+}
+
+el('credit').addEventListener('input', (e) => { b.credit = e.target.value; save(); renderSend(); });
+el('daytitle').addEventListener('input', (e) => { b.dayTitle = e.target.value; save(); renderSend(); });
+el('remark').addEventListener('input', (e) => { b.remark = e.target.value; save(); renderSend(); });
+el('submit').addEventListener('click', send);
+el('sendopen').addEventListener('click', () => { renderSend(); el('sendbox').showModal(); el('daytitle').focus(); });
+el('sendclose').addEventListener('click', () => el('sendbox').close());
