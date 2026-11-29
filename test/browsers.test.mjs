@@ -1,8 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { existsSync, statSync, utimesSync } from 'node:fs';
-import { ENGINES, chromium, underway } from './browser.mjs';
+import { ENGINES, chromium, clockOn, serve, underway } from './browser.mjs';
 
 const NEEDED = ['build/style.json', 'build/data/quiz.json', 'data/cache/malmo.pmtiles', 'app/vendor/maplibre-gl.mjs'];
 const missing = NEEDED.filter((p) => !existsSync(p));
@@ -11,15 +10,12 @@ const unready = !chromium ? 'playwright is not installed' : missing.length ? `mi
 const PORT = 9000 + Math.floor(Math.random() * 900);
 const URL = `http://127.0.0.1:${PORT}/`;
 let server;
+const clock = clockOn();
 const browsers = {};
 
 before(async () => {
   if (unready) return;
-  server = spawn(process.execPath, ['scripts/serve.mjs', '--port', String(PORT)], { stdio: 'ignore' });
-  for (let i = 0; i < 50; i++) {
-    try { if ((await fetch(URL)).ok) break; } catch {}
-    await new Promise((r) => setTimeout(r, 100));
-  }
+  server = await serve(PORT, clock);
 });
 
 after(async () => {
@@ -46,6 +42,7 @@ for (const [name, launch] of Object.entries(ENGINES)) {
     const touched = 'app/palette.mjs';
     const { atime, mtime } = statSync(touched);
     const context = await browsers[name].newContext({ viewport: { width: 390, height: 844 } });
+    await clock.pin(context);
     const page = await context.newPage();
     const errors = [];
     let visit = 0;

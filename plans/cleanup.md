@@ -43,8 +43,8 @@ break reads "To do" first, then "Ideas for a later pass".
 
 ### 1. A Check that can be trusted
 
-- [ ] The browser tests play pinned dates, not today's, and one test walks
-      the sets of the coming two weeks at a phone's and a desktop's size.
+- [x] The browser tests play a pinned day, not today's, and the Watch plays
+      the coming week at a phone's and a desktop's size.
 - [ ] One script builds everything the tests need. The Check, the deploy and
       the session hook call it.
 - [ ] A script writes the proof named above (the two data files and a year of
