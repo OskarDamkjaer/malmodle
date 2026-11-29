@@ -30,9 +30,10 @@ test('a run that makes a clip publishes the clip and builds no map data', () => 
   const workflow = readFileSync('.github/workflows/map-data.yml', 'utf8');
   const at = workflow.indexOf('\n  clip:\n');
   const [build, clip] = [workflow.slice(0, at), workflow.slice(at)];
-  assert.match(build, /\n  map-data:\n    if: \$\{\{ !inputs\.clip \}\}\n/);
+  assert.match(build, /\n  build:\n    if: \$\{\{ !inputs\.clip \}\}\n/);
+  assert.match(build, /\n  publish:\n    needs: build\n/);
   assert.match(clip, /^\n  clip:\n    if: \$\{\{ inputs\.clip \}\}\n/);
-  assert.doesNotMatch(clip, /gh release|dev-assets\.tar|build-basemap|build-quiz/);
+  assert.doesNotMatch(clip, /gh release|dev-assets\.tar|build-basemap|build-quiz|build-map-data/);
   assert.doesNotMatch(build, /clip\.mjs/);
   const order = ['scripts/clip.mjs --day', 'scripts/moved.mjs', 'scripts/clip.mjs --keep --publish', 'scripts/fetch-clip.mjs'].map((step) => clip.indexOf(step));
   assert.ok(order.every((n, i) => n > (order[i - 1] ?? 0)), order.join(' '));

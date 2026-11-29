@@ -8,8 +8,8 @@ import { PIN } from '../scripts/lib/clip.mts';
 import { PIPELINE, PROSE, devAssetsTag, read, sources } from '../scripts/lib/dev-assets.mts';
 
 test('the map data release covers every step of the workflow that builds it', () => {
-  const workflow = readFileSync('.github/workflows/map-data.yml', 'utf8');
-  const steps = workflow.slice(workflow.indexOf('Build the map data'), workflow.indexOf('Publish the map data'));
+  const workflow = readFileSync('.github/workflows/build-map-data.yml', 'utf8');
+  const steps = workflow.slice(workflow.indexOf('name: Build the map data'), workflow.indexOf('name: Pack the map data'));
   const run = [...steps.matchAll(/scripts\/[\w-]+\.(?:mjs|sh)/g)].map(([path]) => path).filter((p) => p !== 'scripts/build-quiz.mjs');
   assert.deepEqual([...new Set(run)].sort(), [...PIPELINE].sort());
 });
@@ -49,7 +49,56 @@ test('another clip is another map data release, and the build reads OpenStreetMa
 
 test('the fetch and the workflow use the same release name', () => {
   assert.match(readFileSync('scripts/fetch-dev-assets.mjs', 'utf8'), /const TAG = devAssetsTag\(\);/);
-  assert.match(readFileSync('.github/workflows/map-data.yml', 'utf8'), /m\.devAssetsTag\(\)/);
+  assert.match(readFileSync('.github/workflows/build-map-data.yml', 'utf8'), /m\.devAssetsTag\(\)/);
+});
+
+const workflow = (name) => readFileSync(`.github/workflows/${name}.yml`, 'utf8');
+const stepsOf = (text) => text.slice(text.indexOf('    steps:\n')).split(/\n(?=      - )/).slice(1);
+
+test('the map data is built only when the release its inputs name is missing', () => {
+  const steps = stepsOf(workflow('build-map-data'));
+  const find = steps.findIndex((step) => step.includes('id: release'));
+  assert.match(steps[find], /gh release view "\$tag" [^\n]*; then\n\s+echo "missing=false"[^\n]*\n\s+else\n\s+echo "missing=true"/);
+  assert.ok(steps.length > find + 4);
+  for (const step of steps.slice(find + 1)) assert.match(step, /\n        if: steps\.release\.outputs\.missing == 'true'\n|^      - if: steps\.release\.outputs\.missing == 'true'\n/, step);
+  for (const step of steps.slice(0, find)) assert.match(step, /actions\/(checkout|setup-node)@/);
+  assert.match(workflow('build-map-data'), /\n      built: \$\{\{ steps\.release\.outputs\.missing \}\}\n/);
+});
+
+test('the Check tests against the map data its run built, and publishes nothing', () => {
+  const check = workflow('check');
+  assert.match(check, /\n  map-data:\n    name: Map data\n    uses: \.\/\.github\/workflows\/build-map-data\.yml\n/);
+  assert.match(check, /\n  test:\n    name: Test\n    needs: map-data\n/);
+  for (const name of ['check', 'build-map-data']) {
+    assert.doesNotMatch(workflow(name), /: write\b/, name);
+    assert.doesNotMatch(workflow(name), /gh release (create|upload|edit|delete)|clip\.mjs/, name);
+  }
+  const steps = stepsOf(check);
+  const taken = steps.filter((step) => step.includes("if: needs.map-data.outputs.built == 'true'"));
+  assert.equal(taken.length, 2);
+  assert.match(taken[0], /actions\/download-artifact@[0-9a-f]{40}/);
+  assert.match(taken[1], /sha256sum --check\n\s+tar xzf dev-assets\.tar\.gz\n/);
+  assert.ok(steps.indexOf(taken[1]) < steps.findIndex((step) => step.includes('scripts/prepare.mjs')));
+  const fetch = readFileSync('scripts/fetch-dev-assets.mjs', 'utf8');
+  const stamp = fetch.match(/const STAMP = '([^']+)'/)[1];
+  assert.ok(taken[1].includes(`echo "$TAG" > ${stamp}\n`));
+  assert.match(taken[1], /TAG: \$\{\{ needs\.map-data\.outputs\.tag \}\}/);
+  assert.match(fetch, /if \(allPresent\(\) && stamp === TAG\) \{/);
+});
+
+test('what is packed is what the fetch expects, and the same archive is the artifact and the release', () => {
+  const build = workflow('build-map-data');
+  const packed = build.slice(build.indexOf('name: Pack the map data'), build.indexOf('sha256sum dev-assets.tar.gz'));
+  const fetch = readFileSync('scripts/fetch-dev-assets.mjs', 'utf8');
+  const expected = [...fetch.slice(fetch.indexOf('const CHECKS'), fetch.indexOf('];')).matchAll(/'([^']+)'/g)].map(([, file]) => file);
+  assert.deepEqual([...packed.matchAll(/(?:build|data)\/[\w./-]+/g)].map(([file]) => file).sort(), expected.sort());
+  assert.match(build, /name: map-data\n\s+path: \|\n\s+dev-assets\.tar\.gz\n\s+dev-assets\.tar\.gz\.sha256\n/);
+  const [, publish] = workflow('map-data').split('\n  publish:\n');
+  assert.match(publish, /^    needs: build\n    if: needs\.build\.outputs\.built == 'true'\n/);
+  assert.match(publish, /download-artifact@[0-9a-f]{40}[^\n]*\n\s+with:\n\s+name: map-data\n/);
+  assert.match(publish, /gh release create "\$TAG" dev-assets\.tar\.gz dev-assets\.tar\.gz\.sha256 /);
+  assert.match(publish, /TAG: \$\{\{ needs\.build\.outputs\.tag \}\}/);
+  assert.match(workflow('candidate'), /\n  map-data:\n    permissions:\n      contents: write\n    uses: \.\/\.github\/workflows\/map-data\.yml\n/);
 });
 
 test('an unquoted path in a pipeline script counts as an input', () => {

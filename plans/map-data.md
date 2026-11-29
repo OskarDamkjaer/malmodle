@@ -5,6 +5,8 @@ extract is pinned, the Check builds the map data when a pull request changes
 what it is built from, and the modules the build reads get their types. The
 first is built, and waits for its first clip: `config/osm.json` names a
 clip that is not there, and has to name the one the first run published.
+The second is built too, and has not run: its first run is the Check of the
+pull request that brings it. The third is planned.
 
 ## Why
 
@@ -17,12 +19,10 @@ reads (`scripts/lib/dev-assets.mts`).
   another day's OpenStreetMap each time. Then any change to a file the
   build reads, a type or a renamed variable included, moves shapes, and
   what an answer scores with them. The pin ends that.
-- That is why `app/geo.mjs`, `scripts/lib/geo.mjs` and the four build
-  scripts have their types written beside them and are otherwise left
-  alone, and why a change to them cannot be shown to change nothing.
-- A pull request that changes one of those inputs fails its Check at the
-  fetch, until the owner starts the Map data workflow by hand on its branch
-  (`CONTRIBUTING.md`).
+- Until a pinned build has been shown to come out the same twice,
+  `app/geo.mjs`, `scripts/lib/geo.mjs` and the four build scripts have
+  their types written beside them and are otherwise left alone: a change
+  to them cannot yet be shown to change nothing.
 
 ## 1. The extract is pinned
 
@@ -60,14 +60,23 @@ has not been checked, and a pin that can vanish is not one.
 
 With the clip pinned, building is cheap enough for a pull request.
 
-- When the release the inputs name is missing, the Check builds the map
-  data and tests against it.
-- It does not publish from a pull request. The Candidate workflow publishes
-  on `main`, as now. A pull request's build is kept as an artifact of its
-  run.
+- The steps that build the map data are a workflow of their own,
+  `.github/workflows/build-map-data.yml`. It builds only when the release
+  the inputs name is missing, and keeps the build as the artifact
+  `map-data` of its run. It can read the repository and write nothing.
+- The Check calls it and tests against the build it made. So does the
+  proof: a pull request that changes a build script and leaves the data
+  alone has to build the quiz files `main` builds.
+- The Map data workflow calls it too and publishes the artifact as the
+  release. The Candidate workflow runs that on `main`, as before, so a
+  release is written only from `main` or by a run started by hand.
+- `test/dev-assets.test.mjs` holds the decisions: nothing is built while
+  the release is there, the Check asks for no right to write and creates no
+  release, and what is packed is what the fetch expects.
 
-Not publishing keeps a pull request from writing to the repository's
-releases, which a Check has no business doing.
+A pull request whose inputs differ builds the map data on each run of its
+Check, until it is merged and the release is published. Keeping the build
+between runs would save those minutes.
 
 ## 3. Types for the modules the build reads
 

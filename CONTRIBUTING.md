@@ -133,8 +133,9 @@ Three checks hold this together:
 
 Needs `osmium` and Java 21. The Map data workflow
 (`.github/workflows/map-data.yml`) runs these on every push to `main`, as
-the first step of the Candidate workflow, and publishes the result as a
-release, which `fetch-dev-assets.mjs` fetches:
+the first step of the Candidate workflow, when the release their inputs name
+is missing, and publishes the result as that release, which
+`fetch-dev-assets.mjs` fetches:
 
 ```
 scripts/build-basemap.sh             # the pinned clip of OpenStreetMap → data/cache/malmo.pmtiles
@@ -147,10 +148,11 @@ The release is named after a hash of everything these steps read
 (`scripts/lib/dev-assets.mts`): the four scripts, the modules they import,
 and `places/places.json`, `learn/bridges.json`, `config/bbox.json` and
 `config/osm.json`, without the fields that hold only text and links.
-Changing any of them rebuilds the map data on the next push to `main`. Until
-then the Check of a pull request that changes one fails at the fetch: start
-the Map data workflow by hand on the pull request's branch, which publishes
-the release its inputs name, and run the Check again.
+Changing any of them names a release that is not there yet. The Check of
+such a pull request builds the map data itself, with the same steps
+(`.github/workflows/build-map-data.yml`), and tests against that build. It
+publishes nothing: the build is kept as the artifact `map-data` of the run,
+and the release is published on the push to `main`.
 
 Every step reads OpenStreetMap from one file, the clip to the bounding box,
 `data/cache/malmo.osm.pbf`. The clip is kept as a release of its own, named

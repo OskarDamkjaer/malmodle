@@ -87,6 +87,9 @@ Each line is held by the test or script named after it.
 - The map data is built from the clip of OpenStreetMap that
   `config/osm.json` names by date and hash, and from no other.
   `scripts/fetch-clip.mjs`, `test/clip.test.mjs`, `test/dev-assets.test.mjs`.
+- The Check builds the map data when the release its inputs name is
+  missing, tests against that build and publishes nothing. The Candidate
+  workflow publishes it on `main`. `test/dev-assets.test.mjs`.
 - A pull request that leaves the data alone builds the game `main` builds.
   `scripts/proof.mjs`, in the Check.
 - The browser tests play one pinned day, `DAY` in `test/browser.mjs`, so the

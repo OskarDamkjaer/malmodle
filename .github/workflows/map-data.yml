@@ -17,70 +17,34 @@ permissions:
   contents: read
 
 jobs:
-  map-data:
+  build:
     if: ${{ !inputs.clip }}
+    uses: ./.github/workflows/build-map-data.yml
+
+  publish:
+    needs: build
+    if: needs.build.outputs.built == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 90
+    timeout-minutes: 10
     permissions:
       contents: write
     concurrency:
       group: map-data
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '22'
-
-      - name: Find the release for these inputs
-        id: release
-        run: |
-          tag=$(node -e "import('./scripts/lib/dev-assets.mts').then((m) => console.log(m.devAssetsTag()))")
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - if: steps.release.outputs.exists == 'false'
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Install osmium
-        if: steps.release.outputs.exists == 'false'
-        run: sudo apt-get update && sudo apt-get install -y osmium-tool
-
-      - name: Build the map data
-        if: steps.release.outputs.exists == 'false'
-        run: |
-          scripts/build-basemap.sh
-          node scripts/build-districts.mjs
-          node scripts/build-streets.mjs
-          node scripts/build-shapes.mjs
-          node scripts/build-quiz.mjs
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: map-data
 
       - name: Publish the map data
-        if: steps.release.outputs.exists == 'false'
         run: |
-          tar --sort=name --owner=0 --group=0 --numeric-owner -czf dev-assets.tar.gz \
-            build/data/districts.geojson data/cache/malmo.pmtiles data/cache/streets.json \
-            data/cache/shapes.json
-          sha256sum dev-assets.tar.gz | cut -d' ' -f1 > dev-assets.tar.gz.sha256
-          gh release create "${{ steps.release.outputs.tag }}" dev-assets.tar.gz dev-assets.tar.gz.sha256 \
-            --prerelease --title "${{ steps.release.outputs.tag }}" \
+          gh release create "$TAG" dev-assets.tar.gz dev-assets.tar.gz.sha256 \
+            --prerelease --title "$TAG" \
             --notes "Map data for the quiz build: delområde polygons, the basemap archive and the street index."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
 
   clip:
     if: ${{ inputs.clip }}
