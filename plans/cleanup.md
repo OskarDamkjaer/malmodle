@@ -157,10 +157,6 @@ For the owner. Each is in a doc and rests on something outside the repo.
 - The "Open" sections of the plans as issues, so they are tracked in one place.
 - The browser tests take a minute and a half, in four files that run side by
   side, and wait on the page more than they work.
-- Types for `geo` and the map pipeline, in a pull request that is meant to
-  rebuild the map data.
-- The Check builds the map data itself when a pull request changes its
-  inputs, so the owner does not have to start the workflow by hand.
 - The streak reads up to `STREAK_MOST` rows a post, which the cost table in
   `plans/live.md` leaves out.
 - In WebKit the test of a release has failed once with the new offline
@@ -193,3 +189,6 @@ For the owner. Each is in a doc and rests on something outside the repo.
   (`scripts/lib/quiz/`).
 - Recorded days in place of dates, so data joins the game without one:
   `plans/freeze.md`. Planned, not built, and waits for the nightly release.
+- Map data that is built the same twice: the OpenStreetMap extract pinned,
+  the Check building the map data, and types for `geo` and the build
+  scripts. `plans/map-data.md`. Planned, not built.
