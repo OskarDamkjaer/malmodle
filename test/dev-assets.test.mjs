@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { PIN } from '../scripts/lib/clip.mts';
 import { PIPELINE, PROSE, devAssetsTag, read, sources } from '../scripts/lib/dev-assets.mts';
 
 test('the map data release covers every step of the workflow that builds it', () => {
@@ -15,7 +16,7 @@ test('the map data release covers every step of the workflow that builds it', ()
 
 test('the map data release is named after what the pipeline reads', () => {
   const read = sources();
-  for (const file of [...PIPELINE, 'places/places.json', 'learn/bridges.json', 'config/bbox.json', 'app/geo.mjs', 'scripts/lib/geo.mjs']) {
+  for (const file of [...PIPELINE, 'places/places.json', 'learn/bridges.json', 'config/bbox.json', PIN, 'scripts/fetch-clip.mjs', 'app/geo.mjs', 'scripts/lib/geo.mjs']) {
     assert.ok(read.includes(file), file);
   }
   assert.ok(!read.some((file) => /^(data|build)\//.test(file)));
@@ -33,6 +34,17 @@ test('a new description or link leaves the map data release as it is, and a new 
     const text = readFileSync(script, 'utf8');
     for (const field of PROSE) assert.doesNotMatch(text, new RegExp(`\\b${field}\\b`), `${script} reads ${field}`);
   }
+});
+
+test('another clip is another map data release, and the build reads OpenStreetMap from the pinned clip alone', () => {
+  const pin = { description: 'The clip.', date: '2026-11-21', sha256: 'a'.repeat(64) };
+  const doc = (p) => JSON.stringify(p, null, 2);
+  assert.notEqual(read(PIN, doc({ ...pin, sha256: 'b'.repeat(64) })), read(PIN, doc(pin)));
+  assert.notEqual(read(PIN, doc({ ...pin, date: '2026-12-21' })), read(PIN, doc(pin)));
+  assert.equal(read(PIN, doc({ ...pin, description: 'The same clip.' })), read(PIN, doc(pin)));
+  const basemap = readFileSync('scripts/build-basemap.sh', 'utf8');
+  assert.match(basemap, /^node scripts\/fetch-clip\.mjs$/m);
+  for (const script of PIPELINE) assert.doesNotMatch(readFileSync(script, 'utf8'), /geofabrik|osmium['"]?,? \[?['"]?extract/i, script);
 });
 
 test('the fetch and the workflow use the same release name', () => {

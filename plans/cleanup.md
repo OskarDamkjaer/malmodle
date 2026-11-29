@@ -191,5 +191,4 @@ For the owner. Each is in a doc and rests on something outside the repo.
   `plans/freeze.md`. Planned, not built, and waits for the nightly release.
 - Map data that is built the same twice: the OpenStreetMap extract pinned,
   the Check building the map data, and types for `geo` and the build
-  scripts. `plans/map-data.md`. A clip can be made and published; the rest
-  waits for the first clip.
+  scripts. `plans/map-data.md`. The extract is pinned; the rest is planned.

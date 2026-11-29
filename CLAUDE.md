@@ -84,6 +84,9 @@ Each line is held by the test or script named after it.
 - The Worker takes a result only for the set it works out for that day
   itself, so the page and the Worker have to deal alike. `worker/sets.mts`,
   `test/results.test.mjs`.
+- The map data is built from the clip of OpenStreetMap that
+  `config/osm.json` names by date and hash, and from no other.
+  `scripts/fetch-clip.mjs`, `test/clip.test.mjs`, `test/dev-assets.test.mjs`.
 - A pull request that leaves the data alone builds the game `main` builds.
   `scripts/proof.mjs`, in the Check.
 - The browser tests play one pinned day, `DAY` in `test/browser.mjs`, so the

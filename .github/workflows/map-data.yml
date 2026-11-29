@@ -66,6 +66,8 @@ jobs:
           node scripts/build-streets.mjs
           node scripts/build-shapes.mjs
           node scripts/build-quiz.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish the map data
         if: steps.release.outputs.exists == 'false'

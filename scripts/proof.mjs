@@ -3,6 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { dateKey } from '../app/daily.mts';
+import { PIN } from './lib/clip.mts';
 import { DATA, differs, proofOf } from './lib/proof.mts';
 import { arg } from './lib/args.mts';
 
@@ -10,7 +11,7 @@ const base = arg('--base', 'origin/main');
 const today = dateKey();
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' });
 
-const touched = git('diff', '--name-only', base, '--').split('\n').filter((file) => DATA.some((dir) => file.startsWith(dir)));
+const touched = git('diff', '--name-only', base, '--').split('\n').filter((file) => file !== PIN && DATA.some((dir) => file.startsWith(dir)));
 if (touched.length) {
   console.log(`proof: the data differs from ${base} (${touched.slice(0, 3).join(', ')}${touched.length > 3 ? ', …' : ''}), so the game is meant to`);
   process.exit(0);
