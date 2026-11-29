@@ -19,4 +19,4 @@ console.log(`What ${CLIP} builds, against the map data here (${readFileSync(stam
 for (const file of Object.keys(READ)) {
   console.log(report(file, readFileSync(file, 'utf8'), readFileSync(built[file], 'utf8')).join('\n'));
 }
-console.log('\nThe basemap archive is not compared: it is only drawn.');
+console.log('\nThe basemap archive is not built here. The lines of the streets are read from its tiles, so only a whole build says whether they moved.');

@@ -99,9 +99,12 @@ polygons, street index and shapes, byte for byte, and the same quiz files.
   goes.
 - Whether the basemap archive comes out the same twice. Planetiler also
   downloads sources of its own (`--download`), which are not pinned, and
-  its output may not be byte for byte the same on two runs. `moved.mjs`
-  and the proof in 3 compare the three files the quiz is built from and
-  leave the archive, which is only drawn. Two builds from one pin will say.
+  its output may not be byte for byte the same on two runs. The archive is
+  not only drawn: the quiz build reads the lines of the streets and the
+  roads a street view stands on from its tiles (`scripts/lib/quiz/`). So
+  `moved.mjs`, which builds no archive, cannot say that a clip moves
+  nothing. The proof of a whole build can: the quiz files come out the
+  same or they do not.
 - Whether two versions of osmium write the same files from one clip. The
   runner's comes from its image. If they do not, the version is an input
   that is not in the release's name.
