@@ -2,6 +2,15 @@ name: Map data
 
 on:
   workflow_dispatch:
+    inputs:
+      clip:
+        description: Publish a new clip of OpenStreetMap, and build no map data
+        type: boolean
+        default: false
+      day:
+        description: The day of Geofabrik's Sweden extract to clip, as 261127. Empty is the latest
+        type: string
+        default: ''
   workflow_call:
 
 permissions:
@@ -9,6 +18,7 @@ permissions:
 
 jobs:
   map-data:
+    if: ${{ !inputs.clip }}
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     permissions:
@@ -69,3 +79,56 @@ jobs:
             --notes "Map data for the quiz build: delområde polygons, the basemap archive and the street index."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  clip:
+    if: ${{ inputs.clip }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: clip
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Install osmium
+        run: sudo apt-get update && sudo apt-get install -y osmium-tool
+
+      - name: Fetch the map data the game has
+        run: node scripts/fetch-dev-assets.mjs
+
+      - name: Clip OpenStreetMap
+        run: node scripts/clip.mjs --day "${DAY:-latest}"
+        env:
+          DAY: ${{ inputs.day }}
+
+      - name: Say what the clip moves
+        run: node scripts/moved.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the clip
+        run: node scripts/clip.mjs --keep --publish
+
+      - name: Fetch the clip back by its hash
+        run: |
+          rm data/cache/malmo.osm.pbf
+          node scripts/fetch-clip.mjs
+
+      - name: Say what pins it
+        run: |
+          {
+            echo
+            echo 'The clip is published. `config/osm.json` that pins it:'
+            echo
+            echo '```json'
+            cat config/osm.json
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,9 +1,10 @@
 # Map data that is built the same twice
 
-A plan, not built. Three things that wait on each other, in this order: the
-OpenStreetMap extract is pinned, the Check builds the map data when a pull
-request changes what it is built from, and the modules the build reads get
-their types.
+Three things that wait on each other, in this order: the OpenStreetMap
+extract is pinned, the Check builds the map data when a pull request changes
+what it is built from, and the modules the build reads get their types. The
+tools of the first are built. The pin itself waits for the first clip to be
+published, and the rest waits for the pin.
 
 ## Why
 
@@ -29,17 +30,30 @@ Every step reads one file: the clip to the bounding box,
 `data/cache/malmo.osm.pbf`. `build-basemap.sh` makes it from the Sweden
 extract, and the three other scripts read it.
 
-- The clip is kept as a release of its own, named by its date, with its
-  SHA-256 beside it.
-- A file under `config/` names the date and the hash. It is an input of the
-  map data like `config/bbox.json`, so it is in the name of the map data's
+Built:
+
+- `scripts/clip.mjs` clips a Sweden extract from Geofabrik, the latest or a
+  day's, and with `--publish` keeps the clip as a release of its own with
+  its SHA-256 beside it. The release is named `osm-` and the day of the
+  newest edit in the clip, which the clip itself says, whichever extract it
+  was cut from.
+- It writes the date and the hash to a file under `config/`, the pin.
+- `scripts/fetch-clip.mjs` fetches the clip the pin names and takes only
+  the bytes with that hash (`scripts/lib/clip.mts`, `test/clip.test.mjs`).
+- `scripts/moved.mjs` builds the polygons, the street index and the shapes
+  from a clip and says by name what differs from the map data at hand. That
+  is what a refresh has to show, as `plans/release.md` asks of one.
+- The Map data workflow, started by hand with `clip` ticked, does all four
+  and builds no map data.
+
+Waiting for the first clip:
+
+- The pin is committed. `build-basemap.sh` fetches the clip it names and
+  downloads nothing from Geofabrik. The pin is then an input of the map
+  data like `config/bbox.json`, so it is in the name of the map data's
   release.
-- The build fetches the clip that file names and checks the hash. It
-  downloads nothing from Geofabrik.
-- Refreshing OpenStreetMap is a pull request that changes the date: a
-  script downloads the Sweden extract, clips it, publishes the clip and
-  writes the file. What moved is then that pull request's to show, as
-  `plans/release.md` asks of a refresh.
+- Refreshing OpenStreetMap is then a pull request that changes the pin, and
+  what moved is that pull request's to show.
 
 Then the same inputs build the same OpenStreetMap, and a build takes
 minutes, since the 772 MB download and the clip are gone from it.
@@ -72,15 +86,28 @@ polygons, street index and shapes, byte for byte, and the same quiz files.
 
 ## Open
 
+- Whether the first pinned clip is the one the live map data was built
+  from. The files in `dev-assets-c9059d872891` carry a local user's id and
+  two dates, 22 and 28 November 2026, so it was built on the owner's
+  machine and not by the workflow, and the clip it was built from is on
+  that machine if anywhere. `node scripts/moved.mjs` there says whether it
+  is, and `node scripts/clip.mjs --keep --publish` pins it. Failing that,
+  the Sweden extract of 21 or 22 November is the likeliest, while Geofabrik
+  keeps it. If no clip builds the same three files, the first pin moves
+  shapes once, like any refresh, and what an answer scores near a moved
+  edge with them. Which days are dealt does not move unless a name comes or
+  goes.
 - Whether the basemap archive comes out the same twice. Planetiler also
   downloads sources of its own (`--download`), which are not pinned, and
-  its output may not be byte for byte the same on two runs. If not, the
-  proof in 3 compares the three files the quiz is built from and leaves the
-  archive, which is only drawn.
-- How large the clip is. It has to fit as a release asset, which it will
-  unless it is far larger than the 10 MB archive made from it.
-- Whether the first pinned clip can be the one the live map data was built
-  from. If that file is gone, the first pin moves shapes once, like any
-  refresh.
+  its output may not be byte for byte the same on two runs. `moved.mjs`
+  and the proof in 3 compare the three files the quiz is built from and
+  leave the archive, which is only drawn. Two builds from one pin will say.
+- Whether two versions of osmium write the same files from one clip. The
+  runner's comes from its image. If they do not, the version is an input
+  that is not in the release's name.
+- A change under `config/` counts as a change to the data, so
+  `scripts/proof.mjs` steps aside for a pull request that changes the pin.
+  For the first pin and for 3 the map data is meant to stay the same, and
+  the proof should say so.
 - How often to refresh. `CONTRIBUTING.md` says every few months, and
   `plans/handmade.md` wants one before people are asked to build days.

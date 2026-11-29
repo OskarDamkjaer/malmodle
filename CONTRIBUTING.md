@@ -151,6 +151,23 @@ extract. Until then the Check of a pull request that changes one fails at the
 fetch: start the Map data workflow by hand on the pull request's branch,
 which publishes the release its inputs name, and run the Check again.
 
+Every step reads one file, the clip of OpenStreetMap to the bounding box,
+`data/cache/malmo.osm.pbf`. A clip can be kept as a release of its own, named
+`osm-` and the day of its newest edit, so that the map data can be built
+from the same OpenStreetMap twice (`plans/map-data.md`):
+
+```
+node scripts/clip.mjs                   # clip Geofabrik's latest Sweden extract, and write the date and hash that pin it under config/
+node scripts/clip.mjs --day 261121      # or the extract of that day
+node scripts/moved.mjs                  # what the clip builds, against the map data here
+node scripts/clip.mjs --keep --publish  # publish the clip that is there
+node scripts/fetch-clip.mjs             # fetch the pinned clip, and refuse one with another hash
+```
+
+The Map data workflow does the same when it is started by hand with `clip`
+ticked: it publishes the clip, says in its summary what the clip moves and
+what pins it, and builds no map data.
+
 Locally, `build-basemap.sh` downloads a new extract once the one it has is a
 month old. `node scripts/places-collect.mjs --refresh` fetches the long list
 anew.
