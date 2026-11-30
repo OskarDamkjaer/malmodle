@@ -121,9 +121,9 @@ Checkpoint: a release by hand, watched on a phone and a desktop.
 - [ ] A nightly run releases the newest candidate if it is newer than what is
       live, at midnight in Malmö, before the new day's first player, and checks the live site after.
       A failed check puts the previous candidate back.
-- [ ] The deploy does not run the tests again; it releases what the candidate
+- [x] The deploy does not run the tests again; it releases what the candidate
       tested.
-- [ ] The live checks block on malmodle.se, and report on the mirror.
+- [x] The live checks block on malmodle.se, and report on the mirror.
 
 ## Open
 

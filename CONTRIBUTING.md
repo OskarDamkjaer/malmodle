@@ -185,17 +185,18 @@ built site as static assets, `worker/` for `/api/`, a D1 database for the
 results, and an R2 bucket at data.malmodle.se for the day's numbers the end
 screen polls. Setting up the bucket is in `plans/live.md`.
 
-A release is started by hand: the Deploy workflow
-(`.github/workflows/deploy.yml`), run on `main`, builds and tests the site
-once, migrates the database, deploys the Worker, publishes the same build to
-GitHub Pages at malmoe.damk.eu, and then runs `test/live` against both.
-Nothing is released by a push. A failure after the release means fixing
-forward; nothing is rolled back.
-
 Every push to `main` builds a release candidate
 (`.github/workflows/candidate.yml`): the site as tested in three browsers,
 kept for 30 days as an artifact named `site-` and the commit it was built
-from.
+from. Nothing is released by a push.
+
+A release is started by hand: the Deploy workflow
+(`.github/workflows/deploy.yml`), run on `main`, takes the newest candidate
+and the commit it was built from, migrates the database, deploys the Worker,
+publishes the same build to GitHub Pages at malmoe.damk.eu, and then runs
+`test/live` against both. It builds and tests nothing itself. A failed check
+of malmodle.se fails the release; one of the mirror is only reported. A
+failure after the release means fixing forward; nothing is rolled back.
 
 `node scripts/build-site.mjs` builds the same folder locally in `build/site`.
 Addresses the site no longer has, `MOVED` in `scripts/lib/site.mts`, get a
