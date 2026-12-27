@@ -52,7 +52,7 @@
 
     { "name": "Neptunigatan", "description": "Löper förbi Malmö västra station, ungefär 400 meter väster om Centralstationen.", "source": "https://sv.wikipedia.org/wiki/Malmö_västra_station", "verified": true },
     { "name": "Stapelbäddsgatan", "description": "Har namn efter varvets stapelbäddar. Skateparken intill bär samma namn.", "source": null, "verified": false },
-    { "name": "Sundspromenaden", "description": "Kajpromenad längs Öresund.", "source": null, "verified": false },
+    { "name": "Sundspromenaden", "description": "Strandpromenad i Västra Hamnen med ett tvåhundra meter brett trädäck mot Öresund, ritat av landskapsarkitekten Jeppe Aagaard Andersen till bomässan Bo01 år 2001.", "source": "https://malmo.se/Uppleva-och-gora/Bada-och-simma/Strander-och-badplatser/Sundspromenaden.html", "verified": true },
     { "name": "Dockplatsen", "description": "Uppkallad efter varvets gamla docka.", "source": null, "verified": false },
     { "name": "Citadellsvägen", "description": "Här öppnade World Maritime University 1983 i en egen byggnad vid Ribersborg, intill Teknikens och sjöfartens hus. Universitetet flyttade 2015 till Tornhuset.", "source": "https://sv.wikipedia.org/wiki/World_Maritime_University", "verified": true },
     { "name": "Isbergs gata", "description": null, "source": null, "verified": false },
@@ -135,7 +135,7 @@
     { "name": "Gamla Lundavägen", "description": null, "source": null, "verified": false },
     { "name": "Segemöllegatan", "description": null, "source": null, "verified": false },
     { "name": "Segevägen", "description": null, "source": null, "verified": false },
-    { "name": "Södra Bulltoftavägen", "description": null, "source": null, "verified": false },
+    { "name": "Södra Bulltoftavägen", "description": "Gata i Kirseberg med bevarad bebyggelse från tiden före första världskriget. Här ligger också Östergård, ett bostadskomplex med 192 smålägenheter som staden byggde under bostadsbristen efter kriget.", "source": "https://sv.wikipedia.org/wiki/Kirsebergsstaden", "verified": true },
 
     { "name": "Almviksvägen", "description": null, "source": null, "verified": false },
     { "name": "Borrebackevägen", "description": null, "source": null, "verified": false },

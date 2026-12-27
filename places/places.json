@@ -3083,6 +3083,114 @@
    "why": "The park behind Malmö Opera. Asked for in day #8 sent in from the builder.",
    "description": "Parken bakom Malmö Opera, där Intiman och teaterns kontorsbyggnader ligger insmugna bakom grönskan.",
    "source": "https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Malmos-historia/Platser-och-byggnader/Byggnader-A-O/Stadsteatern-Malmo-Opera.html"
+  },
+  {
+   "name": "Broderstugan Kök & Bar",
+   "category": "krog",
+   "osm": [
+    "node/444879772"
+   ],
+   "lat": 55.60627,
+   "lon": 13.02136,
+   "why": "Restaurant by Värnhem, on the map since 2009. Asked for in day #10 sent in from the builder.",
+   "description": "Familjeägd restaurang vid Värnhem som har serverat mat och dryck sedan 1997.",
+   "source": "https://broderstugan.se/"
+  },
+  {
+   "name": "Asino",
+   "category": "krog",
+   "osm": [
+    "node/7283161483"
+   ],
+   "lat": 55.59178,
+   "lon": 13.01234,
+   "why": "Pasta bar on Möllan. Asked for in day #15 sent in from the builder.",
+   "description": "Liten pastabar på Möllan med handgjord pasta och naturviner. Tar inga bokningar.",
+   "source": "https://asino.se/"
+  },
+  {
+   "name": "Dashi",
+   "category": "krog",
+   "osm": [
+    "node/6301869950"
+   ],
+   "lat": 55.59789,
+   "lon": 12.99886,
+   "why": "Ramen restaurant on Holmgatan. Asked for in day #15 sent in from the builder.",
+   "description": "Nudelrestaurang med både ramen och pho på menyn.",
+   "source": "https://www.dashi-malmo.se/"
+  },
+  {
+   "name": "Square Side",
+   "category": "krog",
+   "osm": [
+    "node/5239326041"
+   ],
+   "lat": 55.59077,
+   "lon": 13.00786,
+   "why": "Pub on Möllan since 1993. Asked for in day #18 sent in from the builder.",
+   "description": "Kvarterskrog på Möllan sedan 1993, ett stenkast från Möllevångstorget, med en jukebox där gästerna väljer musiken.",
+   "source": "https://squareside.se/"
+  },
+  {
+   "name": "Luftkastellet",
+   "category": "krog",
+   "osm": [
+    "way/99519490"
+   ],
+   "lat": 55.56938,
+   "lon": 12.89682,
+   "why": "Event venue at the foot of Öresundsbron, in the building Utsikten. Asked for in day #18 sent in from the builder.",
+   "description": "Eventlokal vid Öresundsbrons fäste sedan 2003. Byggnaden, Utsikten, invigdes 1998 med utsikt över brobygget och en utställning om det.",
+   "source": "https://sv.wikipedia.org/wiki/Utsikten%2C%20Malm%C3%B6"
+  },
+  {
+   "name": "Kanotisten",
+   "category": "konst",
+   "osm": [
+    "node/8818264710"
+   ],
+   "lat": 55.60418,
+   "lon": 12.98281,
+   "why": "Sculpture by Malmö Kanotklubb. Asked for in day #18 sent in from the builder.",
+   "description": "Skulptur av Carl-Bertil Widell, avtäckt 2007 vid Malmö Kanotklubb. Widell var själv tävlingskanotist och hedersmedlem i klubben.",
+   "source": "https://planteringsforeningen.se/projekt/kanotistskulptur/"
+  },
+  {
+   "name": "Teater JaLaDa",
+   "category": "scen",
+   "osm": [
+    "node/9571378009"
+   ],
+   "lat": 55.57177,
+   "lon": 13.02083,
+   "why": "Multilingual theatre in Nydalaparken. Asked for in day #19 sent in from the builder.",
+   "description": "Flerspråkig teater, grundad 2013 av regissören Rayam Al Jazairi och dramaturgen Vanja Hamidi Isacson. Spelar främst för barn, men också för ungdomar och vuxna.",
+   "source": "https://www.jalada.se/"
+  },
+  {
+   "name": "World Maritime University",
+   "category": "byggnad",
+   "osm": [
+    "relation/7759683"
+   ],
+   "lat": 55.60781,
+   "lon": 12.99638,
+   "why": "The UN maritime university in Tornhuset, with its own Wikipedia article. Asked for in day #19 sent in from the builder.",
+   "description": "FN-universitet för global sjöfart, grundat 1983. Flyttade 2015 till Tornhuset, som byggdes om och till efter ritningar av Kim Utzon och Tyrone James Cobcroft.",
+   "source": "https://sv.wikipedia.org/wiki/World%20Maritime%20University"
+  },
+  {
+   "name": "Rönnens sporthall",
+   "category": "idrott",
+   "osm": [
+    "way/231512008"
+   ],
+   "lat": 55.60103,
+   "lon": 13.02861,
+   "why": "Sports hall from 2010. Asked for in day #19 sent in from the builder.",
+   "description": "Sporthall från 2010 med planer för handboll, volleyboll, basket, badminton och tennis.",
+   "source": "https://www.se.weber/golvavjamning/ronnens-sporthall-malmo"
   }
  ]
 }

@@ -166,9 +166,9 @@
       "verified": true
     },
     "Östra Kyrkogården": {
-      "text": "Sigurd Lewerentz kyrkogård från 1920-talet, med sina kapell.",
-      "source": null,
-      "verified": false
+      "text": "Malmös största begravningsplats. Sigurd Lewerentz vann arkitekttävlingen 1917 och ritade för kyrkogården fram till 1969, då blomsterkiosken i rå betong blev hans sista byggnad.",
+      "source": "https://sv.wikipedia.org/wiki/%C3%96stra%20kyrkog%C3%A5rden%2C%20Malm%C3%B6",
+      "verified": true
     },
     "Svågertorp": {
       "text": "Handels- och verksamhetsområde med egen station.",
@@ -508,6 +508,26 @@
     "Valdemarsro": {
       "text": "Bostads- och industriområde mellan Inre ringvägen och Sege å. En del av Bulltofta flygplats startbana finns kvar som halkbana.",
       "source": "https://sv.wikipedia.org/wiki/Valdemarsro",
+      "verified": true
+    },
+    "Herrgården": {
+      "text": "Flerfamiljshus i gult tegel på tre, sex och nio våningar, färdigställda 1967. Här ligger också Rosengård herrgård, som stadsdelen är uppkallad efter.",
+      "source": "https://sv.wikipedia.org/wiki/Herrg%C3%A5rden",
+      "verified": true
+    },
+    "Apelgården": {
+      "text": "Bostadsrätter byggda 1968–1970, i niovåningshus vid Amiralsgatan och lamellhus på tre våningar. Föreningarna Ida och Hilda har namn efter medlemmar av släkten Kockum, som ägde marken.",
+      "source": "https://sv.wikipedia.org/wiki/Apelg%C3%A5rden",
+      "verified": true
+    },
+    "Riseberga": {
+      "text": "Småhus av varierande ålder i öster, de äldsta i egnahemsområdet Kungshälla. En stor del upptas av Bulltoftaparken, och längst i väster finns byggnader från Bulltofta flygplats.",
+      "source": "https://sv.wikipedia.org/wiki/Riseberga%2C%20Malm%C3%B6%20kommun",
+      "verified": true
+    },
+    "Mellersta Hamnen": {
+      "text": "Hamnområde med industrier och lagerlokaler. Stora ytor används för uppställning av importerade bilar.",
+      "source": "https://sv.wikipedia.org/wiki/Malm%C3%B6_hamn#Mellersta_hamnen",
       "verified": true
     }
   }

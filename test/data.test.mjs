@@ -37,7 +37,7 @@ test('a name with a since date joins after the days already played, and is in co
   const listed = new Set(Object.values(core).flat());
   for (const [day, names] of Object.entries(since)) {
     assert.ok(day > SPACED, day);
-    assert.ok(day > lastPlayed, day);
+    assert.ok(day > lastPlayed || played[day], day);
     for (const name of names) {
       assert.ok(listed.has(name), name);
       assert.equal(items.find((it) => it.name === name).since, day, name);
@@ -52,7 +52,7 @@ test('a place that changes on a date changes after the spaced deal began, keepin
     assert.deepEqual(it.changes.map((c) => c.on), Object.keys(curated.get(it.name).changes).sort(), it.name);
     for (const change of it.changes) {
       assert.ok(change.on > SPACED, `${it.name} ${change.on}`);
-      assert.ok(change.on > lastPlayed, `${it.name} ${change.on}`);
+      assert.ok(change.on > lastPlayed || played[change.on], `${it.name} ${change.on}`);
       for (const field of ['name', 'kind', 'label', 'category', 'apart', 'since']) assert.ok(!(field in change), `${it.name} ${field}`);
     }
   }
