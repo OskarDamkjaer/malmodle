@@ -135,7 +135,7 @@
     { "name": "Gamla Lundavägen", "description": null, "source": null, "verified": false },
     { "name": "Segemöllegatan", "description": null, "source": null, "verified": false },
     { "name": "Segevägen", "description": null, "source": null, "verified": false },
-    { "name": "Södra Bulltoftavägen", "description": "Gata i Kirseberg med bevarad bebyggelse från tiden före första världskriget. Här ligger också Östergård, ett bostadskomplex med 192 smålägenheter som staden byggde under bostadsbristen efter kriget.", "source": "https://sv.wikipedia.org/wiki/Kirsebergsstaden", "verified": true },
+    { "name": "Södra Bulltoftavägen", "description": "Gata i Kirseberg med bevarad bebyggelse från tiden före första världskriget och bostadskomplexet Östergård. Har byggts om för att MalmöExpressen linje 4 ska gå här i stället för på Vattenverksvägen.", "source": "https://sv.wikipedia.org/wiki/Kirsebergsstaden", "verified": true },
 
     { "name": "Almviksvägen", "description": null, "source": null, "verified": false },
     { "name": "Borrebackevägen", "description": null, "source": null, "verified": false },
