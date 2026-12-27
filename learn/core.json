@@ -20,7 +20,9 @@
       "Kroksbäck", "Kryddgården", "Kvarnby", "Lockarp", "Lönngården",
       "Örtagården", "Rosenvång", "Rostorp", "Segevång", "Skumparp",
       "Södertorp", "Södra Sallerup", "Solbacken", "Stenkällan", "Toarp",
-      "Västervång", "Ärtholmen", "Virentofta", "Almhög", "Valdemarsro"
+      "Västervång", "Ärtholmen", "Virentofta", "Almhög", "Valdemarsro",
+      "Herrgården", "Apelgården", "Riseberga", "Mellersta Hamnen",
+      "Östra Kyrkogården"
     ],
     "streets": [
       "Adelgatan", "Skomakaregatan", "Kalendegatan", "Södergatan",
@@ -48,7 +50,7 @@
       "Bellevuevägen", "Geijersgatan", "Ärtholmsvägen", "Linnégatan",
       "Kalkbrottsgatan", "Strandgatan", "Eriksfältsgatan", "Munkhättegatan",
       "Lindängsvägen", "Axel Danielssons väg", "Hyllie boulevard",
-      "Vattenverksvägen"
+      "Vattenverksvägen", "Södra Bulltoftavägen", "Sundspromenaden"
     ],
     "bridges": [
       "Skeppsbron", "Petribron", "Suellsbron", "Slottsbron",
@@ -115,7 +117,9 @@
       "Clas Ohlson", "St. Jakobs Stenugnsbageri",
       "Kampen – sport- och kulturcenter", "Hästhagens Idrottsplats",
       "Betaniakyrkan", "Nakenbadet", "Spårvägstorget", "Enskifteshagen",
-      "Stadshuset", "Sachi Sushi", "Teaterparken"
+      "Stadshuset", "Sachi Sushi", "Teaterparken", "Broderstugan Kök & Bar",
+      "Asino", "Dashi", "Square Side", "Luftkastellet", "Kanotisten",
+      "Teater JaLaDa", "World Maritime University", "Rönnens sporthall"
     ]
   },
   "since": {
@@ -166,6 +170,13 @@
       "La Nonnina", "Mutantur", "Åhléns", "Spoonery", "Boulebar", "Surfshack",
       "McDonald's", "Max", "Burger King", "Espresso House", "Systembolaget",
       "Clas Ohlson", "St. Jakobs Stenugnsbageri"
+    ],
+    "2027-01-03": [
+      "Herrgården", "Apelgården", "Riseberga", "Mellersta Hamnen",
+      "Östra Kyrkogården", "Södra Bulltoftavägen", "Sundspromenaden",
+      "Broderstugan Kök & Bar", "Asino", "Dashi", "Square Side",
+      "Luftkastellet", "Kanotisten", "Teater JaLaDa",
+      "World Maritime University", "Rönnens sporthall"
     ]
   }
 }

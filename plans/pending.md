@@ -40,6 +40,14 @@ before its date alone.
   A day can be played once its names are in the game, so they join first, on
   2026-12-05. Each description is written from its Wikipedia article, the
   city's page or the place's own, which is its link.
+- **Asked for by players, the second time (16).** Every name the days sent
+  in through December asked that the game did not: the areas Herrgården,
+  Apelgården, Riseberga, Mellersta Hamnen and Östra Kyrkogården, the streets
+  Södra Bulltoftavägen and Sundspromenaden, and nine places from the long
+  list: Broderstugan Kök & Bar, Asino, Dashi, Square Side, Luftkastellet,
+  Kanotisten, Teater JaLaDa, World Maritime University and Rönnens
+  sporthall. A harbour and the cemetery are left out by the rule for areas
+  above, and are in because a player asked. They join on 2027-01-03.
 - **Streets, shops, cafés, restaurants and chains.** `plans/streets.md` and
   `plans/chains.md`.
 
